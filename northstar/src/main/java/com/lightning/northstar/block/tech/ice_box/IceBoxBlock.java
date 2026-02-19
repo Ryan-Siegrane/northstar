@@ -36,12 +36,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 @SuppressWarnings("removal")
 public class IceBoxBlock extends Block implements IBE<IceBoxBlockEntity>, IWrenchable {
@@ -84,17 +84,18 @@ public class IceBoxBlock extends Block implements IBE<IceBoxBlockEntity>, IWrenc
 					|| GenericItemFilling.canItemBeFilled(worldIn, heldItem))
 					return InteractionResult.SUCCESS;
 				if (heldItem.getItem()
-					.equals(Items.SPONGE)
-					&& !be.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-						.map(iFluidHandler -> iFluidHandler.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE))
-						.orElse(FluidStack.EMPTY)
+					.equals(Items.SPONGE)) {
+					IFluidHandler fluidHandler = be.getCapability(Capabilities.FluidHandler.BLOCK, null);
+					if (fluidHandler != null && !fluidHandler
+						.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)
 						.isEmpty()) {
 					return InteractionResult.SUCCESS;
+					}
 				}
 				return InteractionResult.PASS;
 			}
 
-			IItemHandlerModifiable inv = be.itemCapability.orElse(new ItemStackHandler(1));
+			IItemHandlerModifiable inv = be.itemCapability;
 			boolean success = false;
 			for (int slot = 0; slot < inv.getSlots(); slot++) {
 				ItemStack stackInSlot = inv.getStackInSlot(slot);

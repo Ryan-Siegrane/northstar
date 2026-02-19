@@ -1,0 +1,45 @@
+{
+  "components": [
+    {
+      "type": "modopedia:crafting_arrow",
+      "x": 22,
+      "y": 2
+    },
+    {
+      "type": "modopedia:crafting_flame",
+      "x": 23,
+      "y": 25
+    },
+    {
+      "type": "modopedia:tooltip",
+      "height": 13,
+      "tooltip": [
+        "tooltip.enchanted.byproduct_recipe"
+      ],
+      "width": 16,
+      "x": 22,
+      "y": 3
+    },
+    {
+      "display": "#p_inputs",
+      "template": "modopedia:framed_item_gallery"
+    },
+    {
+      "display": "#p_jars",
+      "template": "modopedia:framed_item_gallery",
+      "y": 24
+    },
+    {
+      "display": "#p_output",
+      "template": "modopedia:framed_item_gallery",
+      "x": 44
+    },
+    {
+      "display": "#p_byproduct",
+      "template": "modopedia:framed_item_gallery",
+      "x": 44,
+      "y": 24
+    }
+  ],
+  "processor": "enchanted:byproduct_recipe"
+}

@@ -27,7 +27,7 @@ import com.simibubi.create.content.contraptions.behaviour.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
-import com.simibubi.create.foundation.utility.VecHelper;
+import net.createmod.catnip.utility.VecHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -56,12 +56,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.NetworkHooks;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class RocketContraptionEntity extends AbstractContraptionEntity implements IEntityAdditionalSpawnData  {
 	
@@ -222,8 +222,11 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		{int volume = NorthstarPlanets.getPlanetAtmosphereCost(level.dimension()) / 400;
 		//this is so stupid
 		int final_vol = volume < 1 ? 1 : volume;
-		DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-		() -> () -> tickAirSound(final_vol));}}
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			tickAirSound(final_vol);
+		}
+		}
+		}
 		
 		if (slowing && landing) 
 		{this.level.playLocalSound(this.getX(), this.getY() - 8, this.getZ(), NorthstarSounds.ROCKET_LANDING.get(), SoundSource.BLOCKS, 4, 0, false); 
@@ -490,8 +493,8 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 					}
 				}
 				
-				if (!collidedState.getMaterial()
-					.isReplaceable() && !emptyCollider) {
+				if (!collidedState
+					.canBeReplaced() && !emptyCollider) {
 					return true;
 				}
 

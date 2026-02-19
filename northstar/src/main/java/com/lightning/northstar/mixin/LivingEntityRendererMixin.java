@@ -15,7 +15,7 @@ import com.google.common.collect.Lists;
 import com.lightning.northstar.world.dimension.NorthstarPlanets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -53,7 +53,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)
 	private void render(T pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight, CallbackInfo info) {		
 		if(!NorthstarPlanets.hasNormalGrav(pEntity.level.dimension()) && !pEntity.isVisuallySwimming() && !pEntity.isFallFlying() && pEntity instanceof Player) {
-			if (net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.RenderLivingEvent.Pre<T, M>(pEntity, (LivingEntityRenderer)(Object) this, pPartialTicks, pMatrixStack, pBuffer, pPackedLight))) return;
+			if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<T, M>(pEntity, (LivingEntityRenderer)(Object) this, pPartialTicks, pMatrixStack, pBuffer, pPackedLight))) return;
 			pMatrixStack.pushPose();
 			this.model.attackTime = this.getAttackAnim2(pEntity, pPartialTicks);
 			
@@ -144,7 +144,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	
 			pMatrixStack.popPose();
 			super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
-			net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.RenderLivingEvent.Post<T, M>(pEntity, (LivingEntityRenderer)(Object) this, pPartialTicks, pMatrixStack, pBuffer, pPackedLight));
+			net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<T, M>(pEntity, (LivingEntityRenderer)(Object) this, pPartialTicks, pMatrixStack, pBuffer, pPackedLight));
 			info.cancel();
 		}
 	}

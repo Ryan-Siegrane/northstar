@@ -7,8 +7,8 @@ import com.jozufozu.flywheel.core.Materials;
 import com.jozufozu.flywheel.core.materials.oriented.OrientedData;
 import com.lightning.northstar.block.tech.NorthstarPartialModels;
 import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
-import com.simibubi.create.foundation.utility.AngleHelper;
+import org.joml.Vector3f;
+import net.createmod.catnip.utility.math.AngleHelper;
 
 public class RocketControlsInstance extends BlockEntityInstance<RocketControlsBlockEntity> implements DynamicInstance {
 

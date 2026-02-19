@@ -3,7 +3,7 @@ package com.lightning.northstar.client.renderer.armor;
 import com.lightning.northstar.client.model.armor.IronSpaceSuitArmorModel;
 import com.lightning.northstar.item.armor.IronSpaceSuitArmorItem;
 
-import software.bernie.geckolib3.renderers.geo.GeoArmorRenderer;
+// REMOVED: GeoArmorRenderer removed in GeckoLib 4
 
 public class IronSpaceSuitModelRenderer extends GeoArmorRenderer<IronSpaceSuitArmorItem> {
 	public IronSpaceSuitModelRenderer() {

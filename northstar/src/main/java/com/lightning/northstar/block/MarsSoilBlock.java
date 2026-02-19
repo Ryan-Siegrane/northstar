@@ -7,9 +7,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.PlantType;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.PlantType;
+import net.neoforged.neoforge.common.ToolAction;
+import net.neoforged.neoforge.common.ToolActions;
 
 public class MarsSoilBlock extends Block{
 	
@@ -25,8 +25,8 @@ public class MarsSoilBlock extends Block{
 		return null;
 	}
 	@Override
-	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, net.minecraft.core.Direction facing, net.minecraftforge.common.IPlantable plantable) {
-		net.minecraftforge.common.PlantType plantType = plantable.getPlantType(world, pos.relative(facing));
+	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, net.minecraft.core.Direction facing, net.neoforged.neoforge.common.IPlantable plantable) {
+		net.neoforged.neoforge.common.PlantType plantType = plantable.getPlantType(world, pos.relative(facing));
 		return plantType != PlantType.CROP && plantType != PlantType.WATER;
 	}
 

@@ -4,9 +4,9 @@ import com.simibubi.create.foundation.networking.SimplePacketBase;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent.Context;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.NetworkEvent.Context;
 
 public class RocketContraptionSyncPacket extends SimplePacketBase {
 	RocketContraptionEntity entity;
@@ -60,8 +60,11 @@ public class RocketContraptionSyncPacket extends SimplePacketBase {
 
 	@Override
 	public boolean handle(Context context) {
-		context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-				() -> () -> RocketContraptionEntity.handleSyncPacket(this)));
+		context.enqueueWork(() -> {
+			if (FMLEnvironment.dist == Dist.CLIENT) {
+				RocketContraptionEntity.handleSyncPacket(this);
+			}
+		});
 		return true;
 	}
 

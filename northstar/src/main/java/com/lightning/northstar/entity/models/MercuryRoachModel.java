@@ -7,10 +7,10 @@ import com.lightning.northstar.entity.MoonLunargradeEntity;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
-import software.bernie.geckolib3.core.processor.IBone;
-import software.bernie.geckolib3.model.AnimatedTickingGeoModel;
-import software.bernie.geckolib3.model.provider.data.EntityModelData;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.core.processor.IBone;
+import software.bernie.geckolib.model.AnimatedTickingGeoModel;
+import software.bernie.geckolib.model.provider.data.EntityModelData;
 
 public class MercuryRoachModel extends AnimatedTickingGeoModel<MercuryRoachEntity> {
 	@Override
@@ -28,11 +28,11 @@ public class MercuryRoachModel extends AnimatedTickingGeoModel<MercuryRoachEntit
 		return NorthstarEntityResources.ROACH_TEXTURE;
 	}
 	@Override
-	public void setCustomAnimations(MercuryRoachEntity animatable, int instanceId, AnimationEvent animationEvent) {
-		super.setCustomAnimations(animatable, instanceId, animationEvent);
+	public void setCustomAnimations(MercuryRoachEntity animatable, int instanceId, AnimationState AnimationState) {
+		super.setCustomAnimations(animatable, instanceId, AnimationState);
 		IBone head = this.getAnimationProcessor().getBone("neck");
 
-		EntityModelData extraData = (EntityModelData) animationEvent.getExtraDataOfType(EntityModelData.class).get(0);
+		EntityModelData extraData = (EntityModelData) AnimationState.getExtraDataOfType(EntityModelData.class).get(0);
 		if (head != null) {
 			head.setRotationX(extraData.headPitch * Mth.DEG_TO_RAD);
 			head.setRotationY(extraData.netHeadYaw * Mth.DEG_TO_RAD);

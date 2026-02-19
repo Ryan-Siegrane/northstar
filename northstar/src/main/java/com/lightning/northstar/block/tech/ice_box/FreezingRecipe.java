@@ -11,22 +11,21 @@ import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.Pro
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.item.SmartInventory;
 import com.simibubi.create.foundation.recipe.DummyCraftingContainer;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
-import com.simibubi.create.foundation.utility.Iterate;
+import net.createmod.catnip.utility.Iterate;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 @SuppressWarnings("removal")
 public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
@@ -60,10 +59,8 @@ public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
 
 	private static boolean apply(IceBoxBlockEntity icebox, Recipe<?> recipe, boolean test) {
 		boolean isFreezingRecipe = recipe instanceof FreezingRecipe;
-		IItemHandler availableItems = icebox.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			.orElse(null);
-		IFluidHandler availableFluids = icebox.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			.orElse(null);
+		IItemHandler availableItems = icebox.getCapability(Capabilities.ItemHandler.BLOCK, null);
+		IFluidHandler availableFluids = icebox.getCapability(Capabilities.FluidHandler.BLOCK, null);
 
 		if (availableItems == null || availableFluids == null)
 			return false;
@@ -72,7 +69,7 @@ public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
 		List<FluidStack> recipeOutputFluids = new ArrayList<>();
 
 		List<Ingredient> ingredients = new LinkedList<>(recipe.getIngredients());
-		List<FluidIngredient> fluidIngredients =
+		List<SizedFluidIngredient> fluidIngredients =
 			isFreezingRecipe ? ((FreezingRecipe) recipe).getFluidIngredients() : Collections.emptyList();
 
 		for (boolean simulate : Iterate.trueAndFalse) {
@@ -105,14 +102,14 @@ public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
 
 			boolean fluidsAffected = false;
 			FluidIngredients: for (int i = 0; i < fluidIngredients.size(); i++) {
-				FluidIngredient fluidIngredient = fluidIngredients.get(i);
-				int amountRequired = fluidIngredient.getRequiredAmount();
+				SizedFluidIngredient SizedFluidIngredient = fluidIngredients.get(i);
+				int amountRequired = SizedFluidIngredient.amount();
 
 				for (int tank = 0; tank < availableFluids.getTanks(); tank++) {
 					FluidStack fluidStack = availableFluids.getFluidInTank(tank);
 					if (simulate && fluidStack.getAmount() <= extractedFluidsFromTank[tank])
 						continue;
-					if (!fluidIngredient.test(fluidStack))
+					if (!SizedFluidIngredient.test(fluidStack))
 						continue;
 					int drainedAmount = Math.min(amountRequired, fluidStack.getAmount());
 					if (!simulate) {

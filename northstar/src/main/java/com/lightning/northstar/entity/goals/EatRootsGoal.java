@@ -80,7 +80,7 @@ public class EatRootsGoal extends Goal {
 	      if (this.eatAnimationTick == this.adjustedTickDelay(4)) {
 	         BlockPos blockpos = this.mob.blockPosition();
 	         if (IS_EDIBLE.test(this.level.getBlockState(blockpos))) {
-	            if (net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level, this.mob)) {
+	            if (net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.level, this.mob)) {
 	               this.level.destroyBlock(blockpos, false);
 	            }
 

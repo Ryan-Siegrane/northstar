@@ -4,12 +4,13 @@ import java.util.List;
 
 import com.lightning.northstar.NorthstarTags;
 import com.lightning.northstar.block.tech.oxygen_concentrator.OxygenConcentratorBlock;
-import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
+import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.LangBuilder;
+import net.createmod.catnip.utility.lang.Lang;
+import net.createmod.catnip.utility.lang.LangBuilder;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -19,11 +20,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 @SuppressWarnings("removal")
 public class CombustionEngineBlockEntity extends GeneratingKineticBlockEntity implements IHaveGoggleInformation  {
@@ -78,13 +78,15 @@ public class CombustionEngineBlockEntity extends GeneratingKineticBlockEntity im
 		behaviours.add(tank);
 	}
 	
-	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-		if (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY && side == getBlockState().getValue(OxygenConcentratorBlock.HORIZONTAL_FACING))
-			return tank.getCapability()
-				.cast();
-		tank.getCapability().cast();
-		return super.getCapability(cap, side);
+
+	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, NorthstarBlockEntityTypes.COMBUSTION_ENGINE.get(),
+			(be, side) -> {
+				Direction allowed = be.getBlockState().getValue(OxygenConcentratorBlock.HORIZONTAL_FACING);
+				if (side != null && side != allowed)
+					return null;
+				return be.tank.getCapability();
+			});
 	}
 	
 	@Override

@@ -9,13 +9,14 @@ import com.lightning.northstar.fluids.NorthstarFluids;
 import com.lightning.northstar.particle.OxyFlowParticleData;
 import com.lightning.northstar.sound.NorthstarSounds;
 import com.lightning.northstar.world.OxygenStuff;
-import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
+import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.equipment.goggles.IHaveHoveringInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.LangBuilder;
+import net.createmod.catnip.utility.lang.Lang;
+import net.createmod.catnip.utility.lang.LangBuilder;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.ChatFormatting;
@@ -26,11 +27,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 @SuppressWarnings("removal")
 public class OxygenGeneratorBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, IHaveHoveringInformation{
@@ -102,7 +102,8 @@ public class OxygenGeneratorBlockEntity extends KineticBlockEntity implements IH
       }else if(i % 40L == 0L && (Math.abs(this.speed) == 0 || isOverStressed()) || !hasOxy){
     	  removeOxy(this, OXYGEN_BLOBS);
       }
-	}	public void removeOxy(OxygenGeneratorBlockEntity entity, Set<BlockPos> newlist) {
+	}
+	public void removeOxy(OxygenGeneratorBlockEntity entity, Set<BlockPos> newlist) {
 		OxygenStuff.removeSource(source, level, entity.OXYGEN_BLOBS, newlist);
 		entity.OXYGEN_BLOBS.clear();
 	}
@@ -164,12 +165,14 @@ public class OxygenGeneratorBlockEntity extends KineticBlockEntity implements IH
 		tank = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.INPUT, this, 1, 10000, true);
 		behaviours.add(tank);
 	}
-	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-		if (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY && side == getBlockState().getValue(OxygenGeneratorBlock.HORIZONTAL_FACING).getOpposite())
-			return tank.getCapability()
-				.cast();
-		tank.getCapability().cast();
-		return super.getCapability(cap, side);
+
+	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, NorthstarBlockEntityTypes.OXYGEN_GENERATOR.get(),
+			(be, side) -> {
+				Direction allowed = be.getBlockState().getValue(OxygenGeneratorBlock.HORIZONTAL_FACING).getOpposite();
+				if (side != null && side != allowed)
+					return null;
+				return be.tank.getCapability();
+			});
 	}
 }

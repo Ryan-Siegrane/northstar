@@ -17,11 +17,11 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderArmEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(value = Dist.CLIENT)
 public class SpaceSuitFirstPersonRenderer{
@@ -31,8 +31,12 @@ public class SpaceSuitFirstPersonRenderer{
 	
 	public static void clientTick() {
 		Minecraft mc = Minecraft.getInstance(); 
+		if (mc.player == null) {
+			rendererActive = false;
+			return;
+		}
 		rendererActive =
-			mc.player != null && IronSpaceSuitArmorItem.hasChestplateOn(mc.player) && mc.player.getInventory().getArmor(2).is(NorthstarTags.NorthstarItemTags.OXYGEN_SOURCES.tag) || mc.player.getInventory().getArmor(2).getItem() == NorthstarItems.BROKEN_IRON_SPACE_SUIT_CHESTPIECE.get();
+			IronSpaceSuitArmorItem.hasChestplateOn(mc.player) && mc.player.getInventory().getArmor(2).is(NorthstarTags.NorthstarItemTags.OXYGEN_SOURCES.tag) || mc.player.getInventory().getArmor(2).getItem() == NorthstarItems.BROKEN_IRON_SPACE_SUIT_CHESTPIECE.get();
 		if(mc.player != null && mc.player.getInventory().getArmor(2).getItem() == NorthstarItems.IRON_SPACE_SUIT_CHESTPIECE.get()) {
 			activeHand = NorthstarEntityResources.IRONSPACESUIT_ARMOR_ARM;
 		}

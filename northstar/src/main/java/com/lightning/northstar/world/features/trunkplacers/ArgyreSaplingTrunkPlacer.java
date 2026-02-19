@@ -189,7 +189,7 @@ public class ArgyreSaplingTrunkPlacer extends TrunkPlacer {
 		   @Override
 		   protected boolean validTreePos(LevelSimulatedReader pLevel, BlockPos pPos) {
 			      return pLevel.isStateAtPosition(pPos, (p_226232_) -> {
-			          return p_226232_.getMaterial().isReplaceable();
+			          return p_226232_.canBeReplaced();
 			       });
 		   }
 }

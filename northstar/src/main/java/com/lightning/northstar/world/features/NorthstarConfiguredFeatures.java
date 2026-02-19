@@ -41,16 +41,16 @@ import net.minecraft.world.level.levelgen.feature.rootplacers.AboveRootPlacement
 import net.minecraft.world.level.levelgen.feature.rootplacers.MangroveRootPlacement;
 import net.minecraft.world.level.levelgen.feature.rootplacers.MangroveRootPlacer;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.function.Supplier;
 
 public class NorthstarConfiguredFeatures {
     public static final DeferredRegister<ConfiguredFeature<?, ?>> CONFIGURED_FEATURES =
             DeferredRegister.create(Registry.CONFIGURED_FEATURE_REGISTRY, Northstar.MOD_ID);
     
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> COILER =
+	public static final Supplier<ConfiguredFeature<?, ?>> COILER =
             CONFIGURED_FEATURES.register("coiler", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.COILER_LOG.get()),
@@ -64,7 +64,7 @@ public class NorthstarConfiguredFeatures {
                     new TwoLayersFeatureSize(3, 0, 2)).build()));
 	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> WILTER =
+	public static final Supplier<ConfiguredFeature<?, ?>> WILTER =
             CONFIGURED_FEATURES.register("wilter", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.WILTER_LOG.get()),
@@ -75,7 +75,7 @@ public class NorthstarConfiguredFeatures {
                     new TwoLayersFeatureSize(2, 0, 2)).build()));
 	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> ARGYRE =
+	public static final Supplier<ConfiguredFeature<?, ?>> ARGYRE =
             CONFIGURED_FEATURES.register("argyre", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LOG.get()),
@@ -85,7 +85,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> SPIKE_FUNGUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> SPIKE_FUNGUS =
             CONFIGURED_FEATURES.register("spike_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.SPIKE_FUNGUS_BLOCK.get()),
@@ -94,7 +94,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> BLOOM_FUNGUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> BLOOM_FUNGUS =
             CONFIGURED_FEATURES.register("bloom_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_STEM_BLOCK.get()),
@@ -103,7 +103,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> ROOF_BLOOM_FUNGUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> ROOF_BLOOM_FUNGUS =
             CONFIGURED_FEATURES.register("roof_bloom_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_STEM_BLOCK.get()),
@@ -112,7 +112,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> PLATE_FUNGUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> PLATE_FUNGUS =
             CONFIGURED_FEATURES.register("plate_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_STEM_BLOCK.get()),
@@ -121,7 +121,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> ROOF_PLATE_FUNGUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> ROOF_PLATE_FUNGUS =
             CONFIGURED_FEATURES.register("roof_plate_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_STEM_BLOCK.get()),
@@ -130,7 +130,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> TOWER_FUNGUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> TOWER_FUNGUS =
             CONFIGURED_FEATURES.register("tower_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_STEM_BLOCK.get()),
@@ -139,7 +139,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> ROOF_TOWER_FUNGUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> ROOF_TOWER_FUNGUS =
             CONFIGURED_FEATURES.register("roof_tower_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_STEM_BLOCK.get()),
@@ -149,7 +149,7 @@ public class NorthstarConfiguredFeatures {
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
 	
 	@SuppressWarnings({ "deprecation", "unchecked" })
-	public static final RegistryObject<ConfiguredFeature<?, ?>> ARGYRE_CEILING =
+	public static final Supplier<ConfiguredFeature<?, ?>> ARGYRE_CEILING =
             CONFIGURED_FEATURES.register("argyre_ceiling", () ->
             new ConfiguredFeature<>((Feature<AlienTreeConfig>) NorthstarFeatures.NATURAL_ARGYRE.get(), new AlienTreeConfig.AlienTreeConfigBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LOG.get()),
@@ -159,7 +159,7 @@ public class NorthstarConfiguredFeatures {
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> ARGYRE_SMALL =
+	public static final Supplier<ConfiguredFeature<?, ?>> ARGYRE_SMALL =
             CONFIGURED_FEATURES.register("argyre_small", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LOG.get()),
@@ -169,7 +169,7 @@ public class NorthstarConfiguredFeatures {
                     new CoilerFoliagePlacer(ConstantInt.of(4), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(3, 0, 2)).build()));	
 	@SuppressWarnings("deprecation")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> CALORIAN_VINES =
+	public static final Supplier<ConfiguredFeature<?, ?>> CALORIAN_VINES =
             CONFIGURED_FEATURES.register("calorian_vines", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.CALORIAN_LOG.get()),
@@ -180,23 +180,23 @@ public class NorthstarConfiguredFeatures {
                     new TwoLayersFeatureSize(2, 0, 2)).build()));
 	
 	@SuppressWarnings("unchecked" )
-	public static final RegistryObject<ConfiguredFeature<?, ?>> MERCURY_CACTUS =
+	public static final Supplier<ConfiguredFeature<?, ?>> MERCURY_CACTUS =
             CONFIGURED_FEATURES.register("mercury_cactus", () ->  
             new ConfiguredFeature<>((Feature<NoneFeatureConfiguration>)NorthstarFeatures.MERCURY_CACTUS.get(), new NoneFeatureConfiguration()));
             
 	@SuppressWarnings("unchecked")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> CRIMSITE_COLUMN =
+	public static final Supplier<ConfiguredFeature<?, ?>> CRIMSITE_COLUMN =
 			CONFIGURED_FEATURES.register("crimsite_column", () ->
             new ConfiguredFeature<>((Feature<StoneColumnConfiguration>)NorthstarFeatures.STONE_COLUMN.get(), 
             new StoneColumnConfiguration(36, UniformInt.of(3, 6), UniformFloat.of(0.4F, 2.0F), 0.45F, UniformFloat.of(0.3F, 0.9F),
             UniformFloat.of(0.4F, 1.0F), UniformFloat.of(0.0F, 0.3F), 4, 0.6F, BlockStateProvider.simple(AllPaletteStoneTypes.CRIMSITE.baseBlock.get().defaultBlockState()))));
 	@SuppressWarnings("unchecked")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> GLOWSTONE_BRANCH =
+	public static final Supplier<ConfiguredFeature<?, ?>> GLOWSTONE_BRANCH =
 			CONFIGURED_FEATURES.register("glowstone_branch", () ->
             new ConfiguredFeature<>((Feature<GlowstoneBranchConfig>)NorthstarFeatures.GLOWSTONE_BRANCH.get(), 
             new GlowstoneBranchConfig(BlockStateProvider.simple(Blocks.GLOWSTONE.defaultBlockState()))));
 	@SuppressWarnings("unchecked")
-	public static final RegistryObject<ConfiguredFeature<?, ?>> GLOWSTONE_UPSIDE_DOWN_BRANCH =
+	public static final Supplier<ConfiguredFeature<?, ?>> GLOWSTONE_UPSIDE_DOWN_BRANCH =
 			CONFIGURED_FEATURES.register("glowstone_upside_down_branch", () ->
             new ConfiguredFeature<>((Feature<GlowstoneBranchConfig>)NorthstarFeatures.GLOWSTONE_UPSIDE_DOWN_BRANCH.get(), 
             new GlowstoneBranchConfig(BlockStateProvider.simple(Blocks.GLOWSTONE.defaultBlockState()))));

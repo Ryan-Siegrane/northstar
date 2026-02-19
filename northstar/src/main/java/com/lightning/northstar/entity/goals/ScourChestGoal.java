@@ -41,7 +41,7 @@ public class ScourChestGoal extends MoveToBlockGoal {
 	    */
 	   @Override
 	   public boolean canUse() {
-	      if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.disruptor.level, this.disruptor)) {
+	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.disruptor.level, this.disruptor)) {
 	         return false;
 	      } else if (disruptor.stealTimer > 0) {
 	    	  return false;

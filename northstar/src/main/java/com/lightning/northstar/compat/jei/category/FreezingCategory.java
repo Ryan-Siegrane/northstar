@@ -12,10 +12,10 @@ import com.lightning.northstar.compat.jei.animations.AnimatedIceBox;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.item.ItemHelper;
-import com.simibubi.create.foundation.utility.Pair;
+import net.createmod.catnip.utility.Pair;
 
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -26,7 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 @ParametersAreNonnullByDefault
 public class FreezingCategory extends CreateRecipeCategory<FreezingRecipe>  {
@@ -59,12 +59,12 @@ public class FreezingCategory extends CreateRecipeCategory<FreezingRecipe>  {
 					.addItemStacks(stacks);
 			i++;
 		}
-		for (FluidIngredient fluidIngredient : recipe.getFluidIngredients()) {
+		for (SizedFluidIngredient SizedFluidIngredient : recipe.getFluidIngredients()) {
 			builder
 					.addSlot(RecipeIngredientRole.INPUT, 17 + xOffset + (i % 3) * 19, 51 - (i / 3) * 19)
 					.setBackground(getRenderedSlot(), -1, -1)
-					.addIngredients(ForgeTypes.FLUID_STACK, withImprovedVisibility(fluidIngredient.getMatchingFluidStacks()))
-					.addTooltipCallback(addFluidTooltip(fluidIngredient.getRequiredAmount()));
+					.addIngredients(ForgeTypes.FLUID_STACK, withImprovedVisibility(SizedFluidIngredient.getFluids()))
+					.addTooltipCallback(addFluidTooltip(SizedFluidIngredient.amount()));
 			i++;
 		}
 

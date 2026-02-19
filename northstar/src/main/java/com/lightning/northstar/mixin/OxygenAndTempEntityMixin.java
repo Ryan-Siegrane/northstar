@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 public class OxygenAndTempEntityMixin {
 	int oxyHurtBuffer = 70;
 	int tempHurtBuffer = 70;
-	protected Object2DoubleMap<net.minecraftforge.fluids.FluidType> forgeFluidTypeHeight = new Object2DoubleArrayMap<>(net.minecraftforge.fluids.FluidType.SIZE.get());
+	protected Object2DoubleMap<net.neoforged.neoforge.fluids.FluidType> forgeFluidTypeHeight = new Object2DoubleArrayMap<>(net.neoforged.neoforge.fluids.FluidType.SIZE.get());
 
     @Inject(method = "tick", at = @At("TAIL"))
     public void northstar$tick(CallbackInfo ci) {
@@ -111,7 +111,7 @@ public class OxygenAndTempEntityMixin {
 	@Nullable
 	public Entity changeDimensionCustom(ServerLevel pDestination) {
 		Entity entity = (Entity) (Object) this;
-		if (!net.minecraftforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
+		if (!net.neoforged.neoforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
         entity.level.getProfiler().push("changeDimension");
         entity.level.getProfiler().push("reposition");
         BlockPos blockpos = entity.blockPosition();

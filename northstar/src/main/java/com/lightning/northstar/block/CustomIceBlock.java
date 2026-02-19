@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Material;
+// REMOVED: Material class removed in 1.20+
 import net.minecraft.world.level.material.PushReaction;
 
 public class CustomIceBlock extends HalfTransparentBlock {
@@ -39,8 +39,8 @@ public class CustomIceBlock extends HalfTransparentBlock {
 		            return;
 		    }
 		if(TemperatureStuff.getFreezingPoint(fluid.defaultFluidState()) > TemperatureStuff.getTemp(pPos, pLevel)){
-		    Material material = pLevel.getBlockState(pPos.below()).getMaterial();
-		   	if (material.blocksMotion() || material.isLiquid()) {
+		    BlockState belowState = pLevel.getBlockState(pPos.below());
+		   	if (!belowState.isAir() && !belowState.canBeReplaced()) {
 		   		pLevel.setBlockAndUpdate(pPos, fluid.getFluidType().getBlockForFluidState(pLevel, pPos, fluid.defaultFluidState()));
 		       }
 		    }

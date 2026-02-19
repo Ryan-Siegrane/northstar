@@ -3,10 +3,10 @@ package com.lightning.northstar.compat.jei.animations;
 import com.lightning.northstar.block.NorthstarTechBlocks;
 import com.lightning.northstar.block.tech.NorthstarPartialModels;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
-import com.simibubi.create.foundation.utility.AnimationTickHolder;
+import net.createmod.catnip.utility.AnimationTickHolder;
 
 import net.minecraft.core.Direction.Axis;
 

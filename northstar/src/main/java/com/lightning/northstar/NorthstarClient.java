@@ -4,25 +4,21 @@ import com.lightning.northstar.block.tech.rocket_controls.RocketControlsHandler;
 import com.lightning.northstar.item.armor.RemainingOxygenOverlay;
 import com.lightning.northstar.particle.NorthstarParticles;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.event.TickEvent.ClientTickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.resources.ResourceLocation;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class NorthstarClient {
 	
 	@SubscribeEvent
-	public static void onTick(ClientTickEvent event) {
-		
-		if (event.phase == Phase.START) {
-			RocketControlsHandler.tick();
-		}
-		
+	public static void onTick(ClientTickEvent.Pre event) {
+		RocketControlsHandler.tick();
 	}
 	
 	public static void onCtorClient(IEventBus modEventBus, IEventBus forgeEventBus) {
@@ -32,8 +28,9 @@ public class NorthstarClient {
 	@EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 	public static class ModBusEvents {
 		@SubscribeEvent
-		public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
-			event.registerAbove(VanillaGuiOverlay.AIR_LEVEL.id(), "remaining_oxygen", RemainingOxygenOverlay.INSTANCE);
+		public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+			// TODO: Verify NeoForge 1.21.1 GUI layer registration API
+			event.registerAbove(VanillaGuiLayers.AIR_LEVEL, ResourceLocation.fromNamespaceAndPath("northstar", "remaining_oxygen"), RemainingOxygenOverlay.INSTANCE);
 		}
 		
 	}

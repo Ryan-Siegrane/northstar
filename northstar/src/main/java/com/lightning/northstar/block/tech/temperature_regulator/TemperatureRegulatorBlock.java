@@ -24,9 +24,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 public class TemperatureRegulatorBlock extends HorizontalKineticBlock implements IBE<TemperatureRegulatorBlockEntity> {
 	protected static final VoxelShape AABB = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 10.0D, 16.0D);
@@ -38,11 +38,15 @@ public class TemperatureRegulatorBlock extends HorizontalKineticBlock implements
 	@Override
 	public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
 		BlockEntity entity = pLevel.getBlockEntity(pPos);
-		if(entity instanceof TemperatureRegulatorBlockEntity) {
-			DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-				() -> () -> withBlockEntityDo(pLevel, pPos, be -> this.displayScreen(be, pPlayer)));
-			return InteractionResult.SUCCESS;	
-	    }
+		if (entity instanceof TemperatureRegulatorBlockEntity) {
+			if (pLevel.isClientSide) {
+				if (FMLEnvironment.dist == Dist.CLIENT) {
+					withBlockEntityDo(pLevel, pPos, be -> this.displayScreen(be, pPlayer));
+				}
+				return InteractionResult.SUCCESS;
+			}
+			return InteractionResult.CONSUME;
+		}
 		return InteractionResult.sidedSuccess(pLevel.isClientSide());
 	}
 	@Override

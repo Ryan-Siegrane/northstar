@@ -1,0 +1,121 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "block/cube",
+    "render_type": "minecraft:cutout",
+    "textures": {
+		"1": "enchanted:block/kettle_top",
+		"2": "enchanted:block/kettle_hanging",
+		"3": "enchanted:block/kettle_sides",
+		"4": "minecraft:block/oak_planks",
+		"particle": "enchanted:block/kettle_sides"
+	},
+	"elements": [
+		{
+			"name": "Bottom",
+			"from": [4, 0, 4],
+			"to": [12, 1, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [4, 0, 4]},
+			"faces": {
+				"north": {"uv": [0, 5, 8, 6], "texture": "#3"},
+				"east": {"uv": [8, 5, 16, 6], "texture": "#3"},
+				"south": {"uv": [0, 11, 8, 12], "texture": "#3"},
+				"west": {"uv": [8, 11, 16, 12], "texture": "#3"},
+				"up": {"uv": [8, 8, 0, 0], "texture": "#1"},
+				"down": {"uv": [8, 8, 0, 16], "texture": "#1"}
+			}
+		},
+		{
+			"name": "NWall",
+			"from": [4, 1, 4],
+			"to": [12, 6, 5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [4, 1, 4]},
+			"faces": {
+				"north": {"uv": [0, 0, 8, 5], "texture": "#3"},
+				"east": {"uv": [15, 0, 16, 5], "texture": "#3"},
+				"south": {"uv": [8, 0, 0, 5], "texture": "#3"},
+				"west": {"uv": [8, 6, 9, 11], "texture": "#3"},
+				"up": {"uv": [0, 0, 1, 8], "rotation": 90, "texture": "#1"}
+			}
+		},
+		{
+			"name": "SWall",
+			"from": [4, 1, 11],
+			"to": [12, 6, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [4, 1, 11]},
+			"faces": {
+				"north": {"uv": [8, 6, 0, 11], "texture": "#3"},
+				"east": {"uv": [8, 0, 9, 5], "texture": "#3"},
+				"south": {"uv": [0, 6, 8, 11], "texture": "#3"},
+				"west": {"uv": [15, 6, 16, 11], "texture": "#3"},
+				"up": {"uv": [7, 0, 8, 8], "rotation": 90, "texture": "#1"}
+			}
+		},
+		{
+			"name": "EWall",
+			"from": [11, 1, 5],
+			"to": [12, 6, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [11, 1, 5]},
+			"faces": {
+				"east": {"uv": [9, 0, 15, 5], "texture": "#3"},
+				"west": {"uv": [15, 0, 9, 5], "texture": "#3"},
+				"up": {"uv": [1, 0, 7, 1], "rotation": 90, "texture": "#1"}
+			}
+		},
+		{
+			"name": "WWall",
+			"from": [4, 1, 5],
+			"to": [5, 6, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [4, 1, 5]},
+			"faces": {
+				"east": {"uv": [15, 6, 9, 11], "texture": "#3"},
+				"west": {"uv": [9, 6, 15, 11], "texture": "#3"},
+				"up": {"uv": [1, 7, 7, 8], "rotation": 90, "texture": "#1"}
+			}
+		},
+		{
+			"name": "WString",
+			"from": [4.5, 5.5, 4.5],
+			"to": [4.5, 15.5, 11.5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [4.5, 5.5, 4.5]},
+			"faces": {
+				"east": {"uv": [7, 0, 0, 10], "texture": "#2"},
+				"west": {"uv": [0, 0, 7, 10], "texture": "#2"}
+			}
+		},
+		{
+			"name": "EString",
+			"from": [11.5, 5.5, 4.5],
+			"to": [11.5, 15.5, 11.5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [11.5, 5.5, 4.5]},
+			"faces": {
+				"east": {"uv": [7, 0, 14, 10], "texture": "#2"},
+				"west": {"uv": [14, 0, 7, 10], "texture": "#2"}
+			}
+		},
+		{
+			"name": "Beam1",
+			"from": [-4, 13, 7],
+			"to": [8, 15, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-4, 13, 7]},
+			"faces": {
+				"north": {"uv": [4, 1, 16, 3], "texture": "#4"},
+				"south": {"uv": [1, 6, 13, 4], "texture": "#4"},
+				"up": {"uv": [4, 8, 16, 10], "texture": "#4"},
+				"down": {"uv": [4, 9, 16, 11], "texture": "#4"}
+			}
+		},
+		{
+			"name": "Beam2",
+			"from": [8, 13, 7],
+			"to": [20, 15, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 13, 7]},
+			"faces": {
+				"north": {"uv": [0, 0, 12, 2], "texture": "#4"},
+				"south": {"uv": [3, 6, 15, 4], "texture": "#4"},
+				"up": {"uv": [0, 8, 12, 10], "texture": "#4"},
+				"down": {"uv": [4, 12, 16, 14], "texture": "#4"}
+			}
+		}
+	]
+}

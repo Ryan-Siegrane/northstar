@@ -21,39 +21,41 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import software.bernie.geckolib3.core.IAnimatable;
-import software.bernie.geckolib3.core.PlayState;
-import software.bernie.geckolib3.core.builder.AnimationBuilder;
-import software.bernie.geckolib3.core.builder.ILoopType.EDefaultLoopTypes;
-import software.bernie.geckolib3.core.controller.AnimationController;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
-import software.bernie.geckolib3.core.manager.AnimationData;
-import software.bernie.geckolib3.core.manager.AnimationFactory;
-import software.bernie.geckolib3.item.GeoArmorItem;
-import software.bernie.geckolib3.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.util.GeckoLibUtil;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.item.GeoArmorItem;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MartianSteelSpaceSuitArmorItem extends GeoArmorItem implements IAnimatable{
-	private AnimationFactory factory = GeckoLibUtil.createFactory(this);
+public class MartianSteelSpaceSuitArmorItem extends GeoArmorItem implements GeoAnimatable{
+	private AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 	public static final EquipmentSlot SLOT = EquipmentSlot.CHEST;
 	
 	public MartianSteelSpaceSuitArmorItem(ArmorMaterial materialIn, EquipmentSlot slot, Properties builder) {
-		super(materialIn, slot, builder.tab(NorthstarCreativeModeTab.NORTHSTAR_TAB));
+		super(materialIn, slot, builder);
 	}
 
 	// Predicate runs every frame
-    private <P extends IAnimatable> PlayState predicate(AnimationEvent<P> event) {
-        event.getController().setAnimation(new AnimationBuilder().addAnimation("idle", EDefaultLoopTypes.LOOP));
+    private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
+        event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
         return PlayState.CONTINUE;
     }
 
 	// All you need to do here is add your animation controllers to the
-	// AnimationData
+	// AnimatableManager.ControllerRegistrar
 	@Override
-	public void registerControllers(AnimationData data) {
+	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
 		data.addAnimationController(new AnimationController<MartianSteelSpaceSuitArmorItem>(this, "controller", 20, this::predicate));
 	}
 	@Override
-	public AnimationFactory getFactory() {
+	public AnimatableInstanceCache getFactory() {
 		return this.factory;
 	}
 	

@@ -89,9 +89,9 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	         int i = this.getAge(pState);
 	         if (i < this.getMaxAge()) {
 	            float f = getGrowthSpeed(this, pLevel, pPos);
-	            if (net.minecraftforge.common.ForgeHooks.onCropsGrowPre(pLevel, pPos, pState, pRandom.nextInt((int)(25.0F / f) + 1) == 0)) {
+	            if (net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPre(pLevel, pPos, pState, pRandom.nextInt((int)(25.0F / f) + 1) == 0)) {
 	               pLevel.setBlock(pPos, this.getStateForAge(i + 1), 2);
-	               net.minecraftforge.common.ForgeHooks.onCropsGrowPost(pLevel, pPos, pState);
+	               net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPost(pLevel, pPos, pState);
 	            }
 	         }
 	      }
@@ -136,7 +136,7 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	         for(int j = -1; j <= 1; ++j) {
 	            float f1 = 0.0F;
 	            BlockState blockstate = pLevel.getBlockState(blockpos.offset(i, 0, j));
-	            if (blockstate.canSustainPlant(pLevel, blockpos.offset(i, 0, j), net.minecraft.core.Direction.UP, (net.minecraftforge.common.IPlantable) pBlock)) {
+	            if (blockstate.canSustainPlant(pLevel, blockpos.offset(i, 0, j), net.minecraft.core.Direction.UP, (net.neoforged.neoforge.common.IPlantable) pBlock)) {
 	               f1 = 1.0F;
 	               if (blockstate.isFertile(pLevel, pPos.offset(i, 0, j))) {
 	                  f1 = 3.0F;
@@ -174,7 +174,7 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	   }
 
 	   public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-	      if (pEntity instanceof Ravager && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(pLevel, pEntity)) {
+	      if (pEntity instanceof Ravager && net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(pLevel, pEntity)) {
 	         pLevel.destroyBlock(pPos, true, pEntity);
 	      }
 

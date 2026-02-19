@@ -150,11 +150,11 @@ public class TallFungusBlock extends TallFlowerBlock {
 		pLevel.setBlock(pPos, Blocks.AIR.defaultBlockState(), 0);
 		pLevel.setBlock(placePos, Blocks.AIR.defaultBlockState(), 0);
 		
-		net.minecraftforge.event.level.SaplingGrowTreeEvent event;
-		event = net.minecraftforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, placePos, this.featureSupplier.get());
+		net.neoforged.neoforge.event.level.SaplingGrowTreeEvent event;
+		event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, placePos, this.featureSupplier.get());
 		if(pState.getValue(IS_ON_CEILING)) 
-		{event = net.minecraftforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, placePos, this.ceilingFeatureSupplier.get());}
-		if (event.getResult().equals(net.minecraftforge.eventbus.api.Event.Result.DENY)) return false;
+		{event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, placePos, this.ceilingFeatureSupplier.get());}
+		if (event.getResult().equals(net.neoforged.bus.api.Event.Result.DENY)) return false;
 
 		if (event.getFeature().value().place(pLevel, pLevel.getChunkSource().getGenerator(), pRandom, placePos)) {
 			return true;

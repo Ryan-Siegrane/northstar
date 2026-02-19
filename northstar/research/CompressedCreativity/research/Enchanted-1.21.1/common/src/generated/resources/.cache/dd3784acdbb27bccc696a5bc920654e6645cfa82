@@ -1,0 +1,4 @@
+// 1.21.1	2025-06-26T18:35:43.0319663	Tags for minecraft:entity_type mod id enchanted
+36a5a1176f454b7a678f2cffeb39a765286c4f2e data/enchanted/tags/entity_type/grotesque_immune.json
+586f20f3d30811a2fd7824d707510e40590927a8 data/enchanted/tags/entity_type/monsters.json
+978df2c4f24e7822177617f22bb00f4854869896 data/enchanted/tags/entity_type/taglock_blacklist.json

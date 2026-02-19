@@ -37,11 +37,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.portal.PortalForcer;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.LevelData;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.EventBusSubscriber.Bus;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = Northstar.MOD_ID, bus = Bus.FORGE)
 public class RocketHandler {
@@ -150,9 +150,9 @@ public class RocketHandler {
 		
 	}
 	
-	public static Entity changeDimensionCustom(ServerLevel pDestination, Entity entity, net.minecraftforge.common.util.ITeleporter teleporter,
+	public static Entity changeDimensionCustom(ServerLevel pDestination, Entity entity, net.neoforged.neoforge.common.util.ITeleporter teleporter,
 			HashMap<Entity,Integer> seatMap, Map<Entity, MutableInt> colliders,RocketContraption contrap, RocketContraptionEntity contrapEnt, UUID controller) {
-	      if (!net.minecraftforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
+	      if (!net.neoforged.neoforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
 	      if (entity.level instanceof ServerLevel && !entity.isRemoved()) {
 	    	  entity.level.getProfiler().push("changeDimension");
 	    	  int seatNumber = -12345;
@@ -230,8 +230,8 @@ public class RocketHandler {
 	         return null;
 	      }
 	}
-	public static Entity changePlayerDimension(ServerLevel pDestination, ServerPlayer entity, net.minecraftforge.common.util.ITeleporter teleporter, HashMap<Entity,Integer> seatMap, RocketContraption contrap, RocketContraptionEntity contrapEnt, UUID controller) {
-	      if (!net.minecraftforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
+	public static Entity changePlayerDimension(ServerLevel pDestination, ServerPlayer entity, net.neoforged.neoforge.common.util.ITeleporter teleporter, HashMap<Entity,Integer> seatMap, RocketContraption contrap, RocketContraptionEntity contrapEnt, UUID controller) {
+	      if (!net.neoforged.neoforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
 	      ((ServerPlayer) entity).isChangingDimension();
 
 	      ServerLevel serverlevel = entity.getLevel();

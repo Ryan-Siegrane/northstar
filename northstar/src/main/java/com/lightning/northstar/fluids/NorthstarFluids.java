@@ -9,10 +9,9 @@ import org.jetbrains.annotations.NotNull;
 
 import com.lightning.northstar.Northstar;
 import com.lightning.northstar.NorthstarTags;
-import com.lightning.northstar.item.NorthstarCreativeModeTab;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.content.fluids.VirtualFluid;
 import com.simibubi.create.foundation.utility.Color;
@@ -28,16 +27,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
 public class NorthstarFluids {
 	
-	static {
-		Northstar.REGISTRATE_CUSTOM.creativeModeTab(() -> NorthstarCreativeModeTab.NORTHSTAR_TAB);
-	}
+	// TODO: Creative tab registration changed in 1.20+. Register using BuildCreativeModeTabContentsEvent instead.
 	
 	//thanks, create, for making this simple :]
 	
@@ -63,7 +60,7 @@ public class NorthstarFluids {
 			.tag(AllTags.forgeFluidTag("strawberry_ice_cream"))
 			.register();
 	
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> LIQUID_HYDROGEN =
+	public static final FluidEntry<BaseFlowingFluid.Flowing> LIQUID_HYDROGEN =
 			REGISTRATE.standardFluid("liquid_hydrogen",
 					SolidRenderedPlaceableFluidType.create(0xa59999,0xdeffffff,
 						() -> 1f / 8f * 0.8f))
@@ -74,11 +71,11 @@ public class NorthstarFluids {
 					.tickRate(5)
 					.slopeFindDistance(3)
 					.explosionResistance(100f))
-				.source(ForgeFlowingFluid.Source::new)
+				.source(BaseFlowingFluid.Source::new)
 				.bucket().properties(t -> t.craftRemainder(Items.BUCKET))
 				.build()
 				.register();
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> LIQUID_OXYGEN =
+	public static final FluidEntry<BaseFlowingFluid.Flowing> LIQUID_OXYGEN =
 			REGISTRATE.standardFluid("liquid_oxygen",
 					SolidRenderedPlaceableFluidType.create(0x96AFAF,0xdeffffff,
 						() -> 1f / 8f * 0.8f))
@@ -89,12 +86,12 @@ public class NorthstarFluids {
 					.tickRate(5)
 					.slopeFindDistance(3)
 					.explosionResistance(100f))
-				.source(ForgeFlowingFluid.Source::new)
+				.source(BaseFlowingFluid.Source::new)
 				.bucket().properties(t -> t.craftRemainder(Items.BUCKET))
 				.build()
 				.register();
 	
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> METHANE =
+	public static final FluidEntry<BaseFlowingFluid.Flowing> METHANE =
 			REGISTRATE.standardFluid("methane",
 					SolidRenderedPlaceableFluidType.create(0x41E08E,0xf8ffffff,
 						() -> 1f / 8f * 0.8f))
@@ -105,12 +102,12 @@ public class NorthstarFluids {
 					.tickRate(5)
 					.slopeFindDistance(3)
 					.explosionResistance(100f))
-				.source(ForgeFlowingFluid.Source::new)
+				.source(BaseFlowingFluid.Source::new)
 				.tag(NorthstarTags.NorthstarFluidTags.TIER_1_ROCKET_FUEL.tag)
 				.bucket()
 				.build()
 				.register();
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> SULFURIC_ACID =
+	public static final FluidEntry<BaseFlowingFluid.Flowing> SULFURIC_ACID =
 			REGISTRATE.standardFluid("sulfuric_acid",
 					SolidRenderedPlaceableFluidType.create(0xA5EC00,0xffffffff,
 						() -> 1f / 8f * 0.8f))
@@ -121,11 +118,11 @@ public class NorthstarFluids {
 					.tickRate(5)
 					.slopeFindDistance(3)
 					.explosionResistance(100f))
-				.source(ForgeFlowingFluid.Source::new)
+				.source(BaseFlowingFluid.Source::new)
 				.bucket()
 				.build()
 				.register();
-	public static final FluidEntry<ForgeFlowingFluid.Flowing> HYDROCARBON =
+	public static final FluidEntry<BaseFlowingFluid.Flowing> HYDROCARBON =
 			REGISTRATE.standardFluid("hydrocarbon",
 					SolidRenderedPlaceableFluidType.create(0x070505,0xffffffff,
 						() -> 1f / 8f * 0.25f))
@@ -136,7 +133,7 @@ public class NorthstarFluids {
 					.tickRate(25)
 					.slopeFindDistance(3)
 					.explosionResistance(100f))
-				.source(ForgeFlowingFluid.Source::new)
+				.source(BaseFlowingFluid.Source::new)
 				.tag(NorthstarTags.NorthstarFluidTags.TIER_1_ROCKET_FUEL.tag)
 				.bucket()
 				.build()

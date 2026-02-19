@@ -6,7 +6,7 @@ import java.util.function.UnaryOperator;
 import com.google.gson.JsonObject;
 import com.lightning.northstar.Northstar;
 import com.simibubi.create.Create;
-import com.simibubi.create.foundation.utility.Components;
+import net.createmod.catnip.utility.lang.Components;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
 
 import net.minecraft.advancements.Advancement;

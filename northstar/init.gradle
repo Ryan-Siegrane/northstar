@@ -1,0 +1,10 @@
+gradle.projectsLoaded {
+    rootProject.allprojects {
+        repositories {
+            maven {
+                name = "gradle-toolchains"
+                url = "https://repo.gradle.org/gradle/libs-releases-local"
+            }
+        }
+    }
+}

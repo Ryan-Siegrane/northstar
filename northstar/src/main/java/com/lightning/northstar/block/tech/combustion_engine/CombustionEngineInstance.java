@@ -6,9 +6,9 @@ import com.jozufozu.flywheel.core.Materials;
 import com.jozufozu.flywheel.core.materials.oriented.OrientedData;
 import com.lightning.northstar.block.tech.NorthstarPartialModels;
 import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 import com.simibubi.create.content.kinetics.base.ShaftInstance;
-import com.simibubi.create.foundation.utility.AngleHelper;
+import net.createmod.catnip.utility.math.AngleHelper;
 
 public class CombustionEngineInstance extends ShaftInstance<CombustionEngineBlockEntity> implements DynamicInstance{
 	

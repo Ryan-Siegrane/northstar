@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.favouriteless.enchanted.fabric.mixin",
+  "refmap": "enchanted.refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "common.LivingEntityMixin",
+    "common.PersistentEntitySectionManagerMixin",
+    "common.PlayerListMixin",
+    "common.PlayerMixin",
+    "common.ServerPlayerGameModeMixin"
+  ],
+  "client": [
+    "client.MinecraftMixin",
+    "client.MultiPlayerGameModeMixin",
+    "client.ParticleEngineMixin",
+    "client.SoundEngineMixin"
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

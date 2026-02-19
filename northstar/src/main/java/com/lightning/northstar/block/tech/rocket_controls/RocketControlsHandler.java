@@ -12,7 +12,7 @@ import com.lightning.northstar.NorthstarPackets;
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.foundation.utility.ControlsUtil;
-import com.simibubi.create.foundation.utility.Lang;
+import net.createmod.catnip.utility.lang.Lang;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;

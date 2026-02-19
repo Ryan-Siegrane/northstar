@@ -1,12 +1,12 @@
 package com.lightning.northstar;
 
 
-import java.util.Collections;
-
-import com.simibubi.create.foundation.utility.Lang;
+import net.createmod.catnip.utility.lang.Lang;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -22,32 +22,29 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
 
 @SuppressWarnings("unused")
 public class NorthstarTags {
-	public static <T> TagKey<T> optionalTag(IForgeRegistry<T> registry,
-			ResourceLocation id) {
-			return registry.tags()
-				.createOptionalTagKey(id, Collections.emptySet());
-		}
+	// TODO: Consider changing "forge" namespace to "c" (common) for NeoForge 1.21+ convention
+	public static <T> TagKey<T> optionalTag(ResourceKey<? extends Registry<T>> registryKey, ResourceLocation id) {
+		return TagKey.create(registryKey, id);
+	}
 
-		public static <T> TagKey<T> forgeTag(IForgeRegistry<T> registry, String path) {
-			return optionalTag(registry, new ResourceLocation("forge", path));
-		}
+	public static <T> TagKey<T> forgeTag(ResourceKey<? extends Registry<T>> registryKey, String path) {
+		return optionalTag(registryKey, ResourceLocation.fromNamespaceAndPath("forge", path));
+	}
 
-		public static TagKey<Block> forgeBlockTag(String path) {
-			return forgeTag(ForgeRegistries.BLOCKS, path);
-		}
+	public static TagKey<Block> forgeBlockTag(String path) {
+		return forgeTag(Registries.BLOCK, path);
+	}
 
-		public static TagKey<Item> forgeItemTag(String path) {
-			return forgeTag(ForgeRegistries.ITEMS, path);
-		}
+	public static TagKey<Item> forgeItemTag(String path) {
+		return forgeTag(Registries.ITEM, path);
+	}
 
-		public static TagKey<Fluid> forgeFluidTag(String path) {
-			return forgeTag(ForgeRegistries.FLUIDS, path);
-		}
+	public static TagKey<Fluid> forgeFluidTag(String path) {
+		return forgeTag(Registries.FLUID, path);
+	}
 
 		public enum NameSpace {
 			
@@ -101,9 +98,9 @@ public class NorthstarTags {
 			}
 
 			NorthstarFluidTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
-				ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
 				if (optional) {
-					tag = optionalTag(ForgeRegistries.FLUIDS, id);
+					tag = TagKey.create(Registries.FLUID, id);
 				} else {
 					tag = FluidTags.create(id);
 				}
@@ -159,9 +156,9 @@ public class NorthstarTags {
 			}
 
 			NorthstarBlockTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
-				ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
 				if (optional) {
-					tag = optionalTag(ForgeRegistries.BLOCKS, id);
+					tag = TagKey.create(Registries.BLOCK, id);
 				} else {
 					tag = BlockTags.create(id);
 				}
@@ -213,9 +210,9 @@ public class NorthstarTags {
 			}
 
 			NorthstarItemTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
-				ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
 				if (optional) {
-					tag = optionalTag(ForgeRegistries.ITEMS, id);
+					tag = TagKey.create(Registries.ITEM, id);
 				} else {
 					tag = ItemTags.create(id);
 				}
@@ -261,12 +258,8 @@ public class NorthstarTags {
 			}
 
 			NorthstarEntityTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
-				ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
-				if (optional) {
-					tag = optionalTag(ForgeRegistries.ENTITY_TYPES, id);
-				} else {
-					tag = TagKey.create(Registry.ENTITY_TYPE_REGISTRY, id);
-				}
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
+				tag = TagKey.create(Registries.ENTITY_TYPE, id);
 				this.alwaysDatagen = alwaysDatagen;
 			}
 
@@ -303,12 +296,8 @@ public class NorthstarTags {
 			}
 
 			NorthstarBiomeTags(NameSpace namespace, String path, boolean optional, boolean alwaysDatagen) {
-				ResourceLocation id = new ResourceLocation(namespace.id, path == null ? Lang.asId(name()) : path);
-				if (optional) {
-					tag = optionalTag(ForgeRegistries.BIOMES, id);
-				} else {
-					tag = TagKey.create(Registry.BIOME_REGISTRY, id);
-				}
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace.id, path == null ? Lang.asId(name()) : path);
+				tag = TagKey.create(Registries.BIOME, id);
 				this.alwaysDatagen = alwaysDatagen;
 			}
 

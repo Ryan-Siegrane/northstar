@@ -83,12 +83,12 @@ public class VenusMushroomBlock extends BushBlock implements BonemealableBlock {
 		this.growMushroom(pLevel, pPos, pState, pRandom);
 	}
 	public boolean growMushroom(ServerLevel pLevel, BlockPos pPos, BlockState pState, RandomSource pRandom) {
-		net.minecraftforge.event.level.SaplingGrowTreeEvent event;
+		net.neoforged.neoforge.event.level.SaplingGrowTreeEvent event;
 		if(pState.getValue(IS_ON_CEILING))
-			{event = net.minecraftforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, pPos, this.upsideDownSupplier.get());}
+			{event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, pPos, this.upsideDownSupplier.get());}
 		else
-			{event = net.minecraftforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, pPos, this.featureSupplier.get());}
-		if (event.getResult().equals(net.minecraftforge.eventbus.api.Event.Result.DENY)) return false;
+			{event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, pPos, this.featureSupplier.get());}
+		if (event.getResult().equals(net.neoforged.bus.api.Event.Result.DENY)) return false;
 		pLevel.removeBlock(pPos, false);
 		if (event.getFeature().value().place(pLevel, pLevel.getChunkSource().getGenerator(), pRandom, pPos)) {
 			return true;

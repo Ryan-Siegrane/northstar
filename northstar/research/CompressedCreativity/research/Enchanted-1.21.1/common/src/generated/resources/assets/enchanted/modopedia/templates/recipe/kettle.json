@@ -1,0 +1,36 @@
+{
+  "components": [
+    {
+      "type": "enchanted:cauldron",
+      "x": 5,
+      "y": 49
+    },
+    {
+      "type": "modopedia:separator",
+      "y": 10
+    },
+    {
+      "type": "modopedia:header",
+      "text": "book.header.enchanted.kettle_recipe"
+    },
+    {
+      "type": "modopedia:item_gallery",
+      "display": "#p_inputs",
+      "x": 50,
+      "y": "#p_inputs_y"
+    },
+    {
+      "type": "modopedia:item_gallery",
+      "display": "#p_output",
+      "x": 42,
+      "y": 84
+    },
+    {
+      "type": "modopedia:text",
+      "justify": "center",
+      "text": "#p_power",
+      "y": 126
+    }
+  ],
+  "processor": "enchanted:kettle_recipe"
+}

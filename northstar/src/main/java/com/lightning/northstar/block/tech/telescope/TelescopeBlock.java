@@ -4,9 +4,9 @@ import javax.annotation.Nullable;
 
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.lightning.northstar.world.dimension.NorthstarPlanets;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.utility.Lang;
+import net.createmod.catnip.utility.lang.Lang;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.neoforge.network.NetworkHooks;
 
 public class TelescopeBlock extends BaseEntityBlock implements IBE<TelescopeBlockEntity>{
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;

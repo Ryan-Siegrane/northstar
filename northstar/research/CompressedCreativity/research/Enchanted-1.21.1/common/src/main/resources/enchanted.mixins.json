@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.favouriteless.enchanted.mixin",
+  "refmap": "enchanted.refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "common.LivingEntityMixin",
+    "common.LootTableMixin",
+    "common.MobMixin",
+    "common.ServerLevelMixin"
+  ],
+  "client": [
+    "client.LocalPlayerMixin"
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
+

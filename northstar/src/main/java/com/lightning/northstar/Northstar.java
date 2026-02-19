@@ -9,6 +9,13 @@ import com.lightning.northstar.block.NorthstarTechBlocks;
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.lightning.northstar.block.tech.NorthstarPartialModels;
 import com.lightning.northstar.block.tech.astronomy_table.AstronomyTableScreen;
+import com.lightning.northstar.block.tech.combustion_engine.CombustionEngineBlockEntity;
+import com.lightning.northstar.block.tech.electrolysis_machine.ElectrolysisMachineBlockEntity;
+import com.lightning.northstar.block.tech.ice_box.IceBoxBlockEntity;
+import com.lightning.northstar.block.tech.oxygen_concentrator.OxygenConcentratorBlockEntity;
+import com.lightning.northstar.block.tech.oxygen_filler.OxygenFillerBlockEntity;
+import com.lightning.northstar.block.tech.oxygen_generator.OxygenGeneratorBlockEntity;
+import com.lightning.northstar.block.tech.rocket_station.RocketStationBlockEntity;
 import com.lightning.northstar.block.tech.rocket_station.RocketStationScreen;
 import com.lightning.northstar.block.tech.telescope.TelescopeScreen;
 import com.lightning.northstar.client.renderer.armor.BrokenIronSpaceSuitLayerRenderer;
@@ -37,6 +44,7 @@ import com.lightning.northstar.entity.VenusVultureEntity;
 import com.lightning.northstar.fluids.NorthstarFluids;
 import com.lightning.northstar.item.NorthstarEnchantments;
 import com.lightning.northstar.item.NorthstarItems;
+import com.lightning.northstar.item.NorthstarCreativeModeTab;
 import com.lightning.northstar.item.NorthstarPotions;
 import com.lightning.northstar.item.NorthstarRecipeTypes;
 import com.lightning.northstar.item.armor.BrokenIronSpaceSuitArmorItem;
@@ -60,28 +68,27 @@ import com.simibubi.create.foundation.item.TooltipHelper.Palette;
 import com.simibubi.create.foundation.item.TooltipModifier;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.ForgeRegistries;
-import software.bernie.geckolib3.GeckoLib;
-import software.bernie.geckolib3.renderers.geo.GeoArmorRenderer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+
+import software.bernie.geckolib.GeckoLib;
 
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(Northstar.MOD_ID)
@@ -108,13 +115,11 @@ public class Northstar
 		});
 	}
 
-    public Northstar()
+    public Northstar(IEventBus modEventBus)
     {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        
-		IEventBus forgeEventBus = MinecraftForge.EVENT_BUS;
 
         REGISTRATE.registerEventListeners(modEventBus);
+        NorthstarCreativeModeTab.register(modEventBus);
         NorthstarItems.register(modEventBus);
         NorthstarBlocks.register(modEventBus);
         NorthstarPotions.register(modEventBus);
@@ -144,18 +149,21 @@ public class Northstar
         
         RocketHandler.register();
         
-        GeckoLib.initialize();
+        GeckoLib.initialize(modEventBus);
         // Register the commonSetup method for modloading
 		modEventBus.addListener(Northstar::init);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerSpawnPlacements);
+        modEventBus.addListener(Northstar::registerCapabilities);
         
-		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NorthstarClient.onCtorClient(modEventBus, forgeEventBus));
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			NorthstarClient.onCtorClient(modEventBus, NeoForge.EVENT_BUS);
+		}
 
 
 
         // Register ourselves for server and other game events we are interested in
-        MinecraftForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(this);
     }
 	public static void init(final FMLCommonSetupEvent event) {
 		NorthstarPackets.registerPackets();
@@ -165,12 +173,22 @@ public class Northstar
 			NorthstarTriggers.register();
 		});
 	}
+
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        OxygenGeneratorBlockEntity.registerCapabilities(event);
+        OxygenFillerBlockEntity.registerCapabilities(event);
+        OxygenConcentratorBlockEntity.registerCapabilities(event);
+        ElectrolysisMachineBlockEntity.registerCapabilities(event);
+        CombustionEngineBlockEntity.registerCapabilities(event);
+        RocketStationBlockEntity.registerCapabilities(event);
+        IceBoxBlockEntity.registerCapabilities(event);
+    }
     
     private void commonSetup(final FMLCommonSetupEvent event)
     {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
-        LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
+        LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
 
     }
 	
@@ -212,7 +230,7 @@ public class Northstar
     }
 
     // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-    @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents
     {
         @SubscribeEvent
@@ -221,17 +239,16 @@ public class Northstar
             // Some client setup code
             LOGGER.info("HELLO FROM CLIENT SETUP");
             LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
-            MenuScreens.register(NorthstarMenuTypes.TELESCOPE_MENU.get(), TelescopeScreen::new);
-            MenuScreens.register(NorthstarMenuTypes.ASTRONOMY_TABLE_MENU.get(), AstronomyTableScreen::new);
-            MenuScreens.register(NorthstarMenuTypes.ROCKET_STATION.get(), RocketStationScreen::new);
+        }
+        @SubscribeEvent
+        public static void registerMenuScreens(RegisterMenuScreensEvent event) {
+            event.register(NorthstarMenuTypes.TELESCOPE_MENU.get(), TelescopeScreen::new);
+            event.register(NorthstarMenuTypes.ASTRONOMY_TABLE_MENU.get(), AstronomyTableScreen::new);
+            event.register(NorthstarMenuTypes.ROCKET_STATION.get(), RocketStationScreen::new);
         }
     	@SubscribeEvent
     	public static void registerRenderers(final EntityRenderersEvent.AddLayers event) {
-    		{
-    			GeoArmorRenderer.registerArmorRenderer(BrokenIronSpaceSuitArmorItem.class, () -> new BrokenIronSpaceSuitModelRenderer());
-    			GeoArmorRenderer.registerArmorRenderer(IronSpaceSuitArmorItem.class, () -> new IronSpaceSuitModelRenderer());
-    			GeoArmorRenderer.registerArmorRenderer(MartianSteelSpaceSuitArmorItem.class, () -> new MartianSteelSpaceSuitModelRenderer());
-    		}
+    		// TODO: GeckoLib 4 armor rendering works differently - implement via GeoItem interface
     	}
 		@SubscribeEvent	
 		public static void addEntityRendererLayers(EntityRenderersEvent.AddLayers event) {
@@ -241,51 +258,10 @@ public class Northstar
 				BrokenIronSpaceSuitLayerRenderer.registerOnAll(dispatcher);
 				MartianSteelSpaceSuitLayerRenderer.registerOnAll(dispatcher);
 		}
-    	@SuppressWarnings("removal")
-    	@SubscribeEvent
-    	public static void registerRenderers(final FMLClientSetupEvent event) {
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.LUNAR_SAPPHIRE_CLUSTER.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.ARGYRE_LEAVES.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.COILER_VINES.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARS_ROOTS.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.POINTED_CRIMSITE.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.ICICLE.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MERCURY_CACTUS.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.FROST.get(), RenderType.translucent());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARTIAN_TALL_GRASS.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARTIAN_STRAWBERRY_BUSH.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARS_TULIP.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARS_PALM.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARS_SPROUT.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARS_SPROUT_BIG.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.GLOWING_MARS_ROOTS.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.SMALL_LUNAR_SAPPHIRE_BUD.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MEDIUM_LUNAR_SAPPHIRE_BUD.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.LARGE_LUNAR_SAPPHIRE_BUD.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARS_WORM_NEST.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MERCURY_SHELF_FUNGUS.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.METHANE_ICE.get(), RenderType.translucent());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.IRON_GRATE.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.MARTIAN_STEEL_GRATE.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.TUNGSTEN_GRATE.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarBlocks.VENT_BLOCK.get(), RenderType.cutout());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.SULFURIC_ACID.get().getSource(), RenderType.translucent());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.SULFURIC_ACID.get(), RenderType.translucent());
-    		
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.LIQUID_HYDROGEN.get().getSource(), RenderType.translucent());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.LIQUID_HYDROGEN.get(), RenderType.translucent());
-    		
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.LIQUID_OXYGEN.get().getSource(), RenderType.translucent());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.LIQUID_OXYGEN.get(), RenderType.translucent());
-    		
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.METHANE.get().getSource(), RenderType.translucent());
-    		ItemBlockRenderTypes.setRenderLayer(NorthstarFluids.METHANE.get(), RenderType.translucent());
-    		
-    		
-
-    	}
+    	// TODO: Render types are now set in block model JSONs using "render_type": "minecraft:cutout" or "minecraft:translucent"
+    	// All ItemBlockRenderTypes.setRenderLayer() calls have been removed as this API no longer exists in 1.21
     }
 	public static ResourceLocation asResource(String path) {
-		return new ResourceLocation(Northstar.MOD_ID, path);
+		return ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, path);
 	}
 }

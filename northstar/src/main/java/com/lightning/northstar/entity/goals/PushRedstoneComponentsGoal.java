@@ -46,7 +46,7 @@ public class PushRedstoneComponentsGoal extends MoveToBlockGoal {
 	    */
 	   @Override
 	   public boolean canUse() {
-	      if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.disruptor.level, this.disruptor)) {
+	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.disruptor.level, this.disruptor)) {
 	         return false;
 	      } else if (disruptor.disruptTimer > 0 && disruptor.timeSpentAttacking < 300) {
 	    	  return false;

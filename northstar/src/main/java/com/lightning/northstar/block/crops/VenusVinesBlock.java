@@ -43,11 +43,11 @@ public class VenusVinesBlock extends Block implements BonemealableBlock {
 	}
 	
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource rando) {
-		if (state.getValue(AGE) < 25 && net.minecraftforge.common.ForgeHooks.onCropsGrowPre(level, pos.relative(Direction.DOWN), level.getBlockState(pos.relative(Direction.DOWN)),rando.nextDouble() < 0.5f)) {
+		if (state.getValue(AGE) < 25 && net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPre(level, pos.relative(Direction.DOWN), level.getBlockState(pos.relative(Direction.DOWN)),rando.nextDouble() < 0.5f)) {
 			BlockPos blockpos = pos.relative(Direction.DOWN);
 			if (level.getBlockState(blockpos).isAir()) {
 				level.setBlockAndUpdate(blockpos, this.getGrowIntoState(state, level.random));
-				net.minecraftforge.common.ForgeHooks.onCropsGrowPost(level, blockpos, level.getBlockState(blockpos));
+				net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPost(level, blockpos, level.getBlockState(blockpos));
 			}
 		}
 	}

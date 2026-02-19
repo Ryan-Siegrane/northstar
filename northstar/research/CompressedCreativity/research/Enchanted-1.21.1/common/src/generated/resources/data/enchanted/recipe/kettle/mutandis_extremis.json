@@ -1,0 +1,20 @@
+{
+  "type": "enchanted:kettle",
+  "cook_colour": "541818",
+  "final_colour": "801D1D",
+  "ingredients": [
+    {
+      "count": 1,
+      "id": "enchanted:mutandis"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:nether_wart"
+    }
+  ],
+  "power": 7000,
+  "result": {
+    "count": 1,
+    "id": "enchanted:mutandis_extremis"
+  }
+}

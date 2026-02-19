@@ -11,8 +11,9 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 
 @SuppressWarnings({"unused", "removal"})
 public class TelescopeMenu extends AbstractContainerMenu {
@@ -33,11 +34,12 @@ public class TelescopeMenu extends AbstractContainerMenu {
 	     this.data = data;
 	     this.inv = inv;
 
-         this.blockEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY).ifPresent(handler -> {
-         this.addSlot(new SlotItemHandler(handler, 0, 12, 15));
-         this.addSlot(new SlotItemHandler(handler, 1, 86, 15));
-         this.addSlot(new SlotItemHandler(handler, 2, 86, 60));
-         });
+	     IItemHandler handler = this.blockEntity.getCapability(Capabilities.ItemHandler.BLOCK, null);
+	     if (handler != null) {
+	     	this.addSlot(new SlotItemHandler(handler, 0, 12, 15));
+	     	this.addSlot(new SlotItemHandler(handler, 1, 86, 15));
+	     	this.addSlot(new SlotItemHandler(handler, 2, 86, 60));
+	     }
          addDataSlots(data);
    }
 

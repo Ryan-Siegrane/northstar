@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.lightning.northstar.world.dimension.NorthstarDimensions;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -26,8 +26,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 @Mixin(FogRenderer.class)
@@ -44,13 +44,14 @@ public abstract class FogRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "setupColor", at = @At("HEAD"), cancellable = true)
 	 private static void setupColor(Camera pActiveRenderInfo, float pPartialTicks, ClientLevel pLevel, int pRenderDistanceChunks, float pBossColorModifier, CallbackInfo info) {
+		if (Minecraft.getInstance().level == null || Minecraft.getInstance().player == null) return;
 		ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();
 		boolean isSubmerged = !Minecraft.getInstance().gameRenderer.getMainCamera().getBlockAtCamera().getFluidState().isEmpty();
 		if(!isSubmerged) {
 			if (player_dim == NorthstarDimensions.MARS_DIM_KEY)
 			{float playerEyeLevel = (float) Minecraft.getInstance().player.getEyePosition(3).y;
 			if (playerEyeLevel > 400) {info.cancel();
-	    	      Vector3f fogColor = net.minecraftforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
+	    	      Vector3f fogColor = net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
 	    	      
 	              fogRed = (float) (fogColor.x() - ((playerEyeLevel - 400) / 300));
 	              fogGreen = (float) (fogColor.y() - ((playerEyeLevel - 400) / 300));
@@ -61,7 +62,7 @@ public abstract class FogRendererMixin {
 	
 	    	      RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);}else {
 	    	  info.cancel();
-	  	      Vector3f fogColor = net.minecraftforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
+	  	      Vector3f fogColor = net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
 	  	      
 	            fogRed = (float) fogColor.x();
 	            fogGreen = (float) fogColor.y();
@@ -77,7 +78,7 @@ public abstract class FogRendererMixin {
 	    		if (playerEyeLevel > 450) {info.cancel();
 			 	  ClientLevel level = Minecraft.getInstance().level;
 			 	  Vec3 toad = level.getSkyColor(Minecraft.getInstance().player.getEyePosition(3), pPartialTicks);
-	    	      Vector3f fogColor = net.minecraftforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
+	    	      Vector3f fogColor = net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
 	    	      
 	              fogRed = (float) (toad.x() - ((playerEyeLevel - 500) / 250));
 	              fogGreen = (float) (toad.y() - ((playerEyeLevel - 500) / 250));
@@ -127,6 +128,7 @@ public abstract class FogRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "setupFog", at = @At("HEAD"), cancellable = true)
 	private static void setupFog(Camera pCamera, FogRenderer.FogMode pFogMode, float pFarPlaneDistance, boolean p_234176_, float p_234177_, CallbackInfo info) {
+		if (Minecraft.getInstance().level == null || Minecraft.getInstance().player == null) return;
 		float pPartialTicks = 3;
 	    FogType fogtype = pCamera.getFluidInCamera();
 	    Fluid fluidInCam = pCamera.getBlockAtCamera().getFluidState().getType();
@@ -151,7 +153,7 @@ public abstract class FogRendererMixin {
 	 		 	 RenderSystem.setShaderFogStart(-8.0F);
 	 		     RenderSystem.setShaderFogEnd(fog_dist);
 	 		     RenderSystem.setShaderFogShape(FogShape.SPHERE);
-	 		     net.minecraftforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.WATER, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.SPHERE);
+	 		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.WATER, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.SPHERE);
 	      }
 
     		Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
@@ -205,7 +207,7 @@ public abstract class FogRendererMixin {
             fogGreen = (float) fogColor.y();
             fogBlue = (float) fogColor.z();}
   	        
-		     net.minecraftforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
+		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
 
             RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);}
     	if (player_dim == Level.OVERWORLD)
@@ -259,7 +261,7 @@ public abstract class FogRendererMixin {
             
 		 	 RenderSystem.setShaderFogStart(-8.0F);
  		     RenderSystem.setShaderFogShape(FogShape.CYLINDER);
- 		     net.minecraftforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
+ 		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
             
             
 
@@ -318,7 +320,7 @@ public abstract class FogRendererMixin {
             fogGreen = (float) fogColor.y();
             fogBlue = (float) fogColor.z();
             
-            net.minecraftforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
+            net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
 
             if(fogtype == FogType.NONE && fluidInCam == Fluids.EMPTY) {
             RenderSystem.setShaderFogStart(-8.0F);
@@ -333,6 +335,7 @@ public abstract class FogRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "levelFogColor", at = @At("HEAD"), cancellable = true)
 	   private static void levelFogColor(CallbackInfo info) {
+		if (Minecraft.getInstance().level == null) return;
 		boolean isSubmerged = !Minecraft.getInstance().gameRenderer.getMainCamera().getBlockAtCamera().getFluidState().isEmpty();
 		if(!isSubmerged) {
 			ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();

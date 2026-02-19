@@ -7,15 +7,16 @@ import com.lightning.northstar.NorthstarTags.NorthstarItemTags;
 import com.lightning.northstar.fluids.NorthstarFluids;
 import com.lightning.northstar.sound.NorthstarSounds;
 import com.lightning.northstar.world.OxygenStuff;
+import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.simibubi.create.AllSoundEvents;
-import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.particle.AirParticleData;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.LangBuilder;
-import com.simibubi.create.foundation.utility.VecHelper;
+import net.createmod.catnip.utility.lang.Lang;
+import net.createmod.catnip.utility.lang.LangBuilder;
+import net.createmod.catnip.utility.VecHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -34,14 +35,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 @SuppressWarnings("removal")
 public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
@@ -52,7 +50,6 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 	private int audioTick = 0;
 	
 
-	protected LazyOptional<IItemHandlerModifiable> itemCapability;
 	SmartFluidTankBehaviour tank;
 	public Container container = new SimpleContainer(1) {
 	      public void setChanged() {
@@ -65,7 +62,6 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 	public OxygenFillerBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
 		super(typeIn, pos, state);
 		inventory = new ItemStackHandler();
-		itemCapability = LazyOptional.of(() -> new CombinedInvWrapper(inventory));
 	}
 	
 	
@@ -238,13 +234,15 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 		return true;
 	}
 	
-	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-		if (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY && side == getBlockState().getValue(OxygenFillerBlock.HORIZONTAL_FACING).getOpposite())
-			return tank.getCapability()
-				.cast();
-		tank.getCapability().cast();
-		return super.getCapability(cap, side);
+
+	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, NorthstarBlockEntityTypes.OXYGEN_FILLER.get(),
+			(be, side) -> {
+				Direction allowed = be.getBlockState().getValue(OxygenFillerBlock.HORIZONTAL_FACING).getOpposite();
+				if (side != null && side != allowed)
+					return null;
+				return be.tank.getCapability();
+			});
 	}
 
 }

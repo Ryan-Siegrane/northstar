@@ -97,32 +97,32 @@ public class TestSaplingTrunkPlacer extends TrunkPlacer {
 				   int Xpos = mutable.getX();
 				   int Zpos = mutable.getZ();
 				   boolean moveFlag = false;
-				   if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below());}) && pLevel.isStateAtPosition(mutable, block -> {return block.getMaterial().isReplaceable();})) {
+				   if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below());}) && pLevel.isStateAtPosition(mutable, block -> {return block.canBeReplaced();})) {
 					   yPos = mutable.getY();
 					   moveFlag = true;
 					   this.placeLog(pLevel, pBlockSetter, pRandom, mutable.set(Xpos, yPos, Zpos), treeconfiguration, dir);
-				   }else if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.canBeReplaced();})) {
 					   this.placeLog(pLevel, pBlockSetter, pRandom, new BlockPos(mutable.set(Xpos, yPos, Zpos)), treeconfiguration, Direction.DOWN);
 					   mutable.move(Direction.DOWN);
-				   }else if(pLevel.isStateAtPosition(mutable, block -> {return block.isSolidRender((BlockGetter) pLevel, mutable);}) && pLevel.isStateAtPosition(mutable.above(), block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable, block -> {return block.isSolidRender((BlockGetter) pLevel, mutable);}) && pLevel.isStateAtPosition(mutable.above(), block -> {return block.canBeReplaced();})) {
 					   mutable.move(0, 1, 0);
 					   moveFlag = true;
 					   yPos = mutable.getY();
 					   this.placeLog(pLevel, pBlockSetter, pRandom, mutable.set(Xpos, yPos, Zpos), treeconfiguration, dir);
-				   }else if(pLevel.isStateAtPosition(mutable.below().below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below().below());}) && pLevel.isStateAtPosition(mutable.below(), block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable.below().below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below().below());}) && pLevel.isStateAtPosition(mutable.below(), block -> {return block.canBeReplaced();})) {
 					   mutable.move(0, -1, 0);
 					   moveFlag = true;
 					   yPos = mutable.getY();
 					   this.placeLog(pLevel, pBlockSetter, pRandom, mutable.set(Xpos, yPos, Zpos), treeconfiguration, dir);
-				   }else if(pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.relative(dir));}) && pLevel.isStateAtPosition(mutable, block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.relative(dir));}) && pLevel.isStateAtPosition(mutable, block -> {return block.canBeReplaced();})) {
 					   this.placeLog(pLevel, pBlockSetter, pRandom, new BlockPos(mutable.set(Xpos, yPos, Zpos)), treeconfiguration, Direction.UP);
 					   mutable.move(Direction.UP);
 				   }else {
 					   i += 999999999;
 				   }
-				   if((pLevel.isStateAtPosition(mutable.relative(dir).below(), block -> {return block.getMaterial().isReplaceable();}) 
-				   || pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.getMaterial().isReplaceable();})
-				   || pLevel.isStateAtPosition(mutable.relative(dir).above(), block -> {return block.getMaterial().isReplaceable();})) && moveFlag) {
+				   if((pLevel.isStateAtPosition(mutable.relative(dir).below(), block -> {return block.canBeReplaced();}) 
+				   || pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.canBeReplaced();})
+				   || pLevel.isStateAtPosition(mutable.relative(dir).above(), block -> {return block.canBeReplaced();})) && moveFlag) {
 					   mutable.move(dir);
 				   }
 				   i++;
@@ -152,32 +152,32 @@ public class TestSaplingTrunkPlacer extends TrunkPlacer {
 				   if(i <= dist) {
 					   newDir = offshootDir;
 				   }
-				   if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below());}) && pLevel.isStateAtPosition(mutable, block -> {return block.getMaterial().isReplaceable();})) {
+				   if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below());}) && pLevel.isStateAtPosition(mutable, block -> {return block.canBeReplaced();})) {
 					   yPos = mutable.getY();
 					   moveFlag = true;
 					   this.placeLog(pLevel, pBlockSetter, pRandom, new BlockPos(mutable.set(Xpos, yPos, Zpos)), treeconfiguration, newDir);
-				   }else if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable.below(), block -> {return block.canBeReplaced();})) {
 					   this.placeLog(pLevel, pBlockSetter, pRandom, new BlockPos(mutable.set(Xpos, yPos, Zpos)), treeconfiguration, Direction.DOWN);
 					   mutable.move(Direction.DOWN);
-				   }else if(pLevel.isStateAtPosition(mutable, block -> {return block.isSolidRender((BlockGetter) pLevel, mutable);}) && pLevel.isStateAtPosition(mutable.above(), block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable, block -> {return block.isSolidRender((BlockGetter) pLevel, mutable);}) && pLevel.isStateAtPosition(mutable.above(), block -> {return block.canBeReplaced();})) {
 					   mutable.move(0, 1, 0);
 					   moveFlag = true;
 					   yPos = mutable.getY();
 					   this.placeLog(pLevel, pBlockSetter, pRandom, new BlockPos(mutable.set(Xpos, yPos, Zpos)), treeconfiguration, newDir);
-				   }else if(pLevel.isStateAtPosition(mutable.below().below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below().below());}) && pLevel.isStateAtPosition(mutable.below(), block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable.below().below(), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.below().below());}) && pLevel.isStateAtPosition(mutable.below(), block -> {return block.canBeReplaced();})) {
 					   mutable.move(0, -1, 0);
 					   moveFlag = true;
 					   yPos = mutable.getY();
 					   this.placeLog(pLevel, pBlockSetter, pRandom, new BlockPos(mutable.set(Xpos, yPos, Zpos)), treeconfiguration, newDir);
-				   }else if(pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.relative(dir));}) && pLevel.isStateAtPosition(mutable, block -> {return block.getMaterial().isReplaceable();})) {
+				   }else if(pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.isSolidRender((BlockGetter) pLevel, mutable.relative(dir));}) && pLevel.isStateAtPosition(mutable, block -> {return block.canBeReplaced();})) {
 					   this.placeLog(pLevel, pBlockSetter, pRandom, new BlockPos(mutable.set(Xpos, yPos, Zpos)), treeconfiguration, Direction.UP);
 					   mutable.move(Direction.UP);
 				   }else {
 					   i += 999999999;
 				   }
-				   if(pLevel.isStateAtPosition(mutable.relative(dir).below(), block -> {return block.getMaterial().isReplaceable();}) 
-				   || pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.getMaterial().isReplaceable();})
-				   || pLevel.isStateAtPosition(mutable.relative(dir).above(), block -> {return block.getMaterial().isReplaceable();})) {				   
+				   if(pLevel.isStateAtPosition(mutable.relative(dir).below(), block -> {return block.canBeReplaced();}) 
+				   || pLevel.isStateAtPosition(mutable.relative(dir), block -> {return block.canBeReplaced();})
+				   || pLevel.isStateAtPosition(mutable.relative(dir).above(), block -> {return block.canBeReplaced();})) {				   
 					   if(i <= dist && moveFlag) 
 					   {mutable.move(offshootDir);}
 					   else if (moveFlag) {mutable.move(dir);}

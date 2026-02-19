@@ -9,9 +9,9 @@ import java.util.Map;
 import com.jozufozu.flywheel.core.PartialModel;
 import com.lightning.northstar.Northstar;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
-import com.simibubi.create.foundation.utility.Couple;
-import com.simibubi.create.foundation.utility.Iterate;
-import com.simibubi.create.foundation.utility.Lang;
+import net.createmod.catnip.utility.Couple;
+import net.createmod.catnip.utility.Iterate;
+import net.createmod.catnip.utility.lang.Lang;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;

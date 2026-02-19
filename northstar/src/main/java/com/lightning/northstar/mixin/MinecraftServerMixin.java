@@ -117,7 +117,7 @@ public class MinecraftServerMixin{
            pLevelData.setSpawn(BlockPos.ZERO.above(80), 0.0F);
         } else {
            ServerChunkCache serverchunkcache = pLevel.getChunkSource();
-           if (net.minecraftforge.event.ForgeEventFactory.onCreateWorldSpawn(pLevel, pLevelData)) return;
+           if (net.neoforged.neoforge.event.ForgeEventFactory.onCreateWorldSpawn(pLevel, pLevelData)) return;
            ChunkPos chunkpos = new ChunkPos(serverchunkcache.randomState().sampler().findSpawnPosition());
            int i = serverchunkcache.getGenerator().getSpawnHeight(pLevel);
            if (i < pLevel.getMinBuildHeight()) {

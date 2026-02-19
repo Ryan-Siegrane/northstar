@@ -15,7 +15,7 @@ import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.Label;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
-import com.simibubi.create.foundation.utility.Components;
+import net.createmod.catnip.utility.lang.Components;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.GameRenderer;
@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public class TemperatureRegulatorScreen extends AbstractSimiScreen {
-    private final ResourceLocation TEMPERATURE_REGULATOR = new ResourceLocation(Northstar.MOD_ID, "textures/gui/temperature_regulator.png");
+    private final ResourceLocation TEMPERATURE_REGULATOR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/gui/temperature_regulator.png");
     protected int imageWidth = 204;
     protected int imageHeight = 166;
     private int sizeX;

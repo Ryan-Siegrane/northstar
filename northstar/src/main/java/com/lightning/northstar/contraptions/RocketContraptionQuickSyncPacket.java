@@ -3,9 +3,9 @@ package com.lightning.northstar.contraptions;
 import com.simibubi.create.foundation.networking.SimplePacketBase;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent.Context;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.network.NetworkEvent.Context;
 
 public class RocketContraptionQuickSyncPacket extends SimplePacketBase {
 	public int contraptionEntityId;
@@ -28,8 +28,11 @@ public class RocketContraptionQuickSyncPacket extends SimplePacketBase {
 
 	@Override
 	public boolean handle(Context context) {
-		context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-				() -> () -> RocketContraptionEntity.handleQuickSyncPacket(this)));
+		context.enqueueWork(() -> {
+			if (FMLEnvironment.dist == Dist.CLIENT) {
+				RocketContraptionEntity.handleQuickSyncPacket(this);
+			}
+		});
 		return true;
 	}
 

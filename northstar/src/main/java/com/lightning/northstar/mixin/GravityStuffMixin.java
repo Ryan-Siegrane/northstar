@@ -132,8 +132,8 @@ public class GravityStuffMixin {
     
     
     
-	private static Entity changePlayerDimension(ServerLevel pDestination, ServerPlayer entity, net.minecraftforge.common.util.ITeleporter teleporter) {
-	      if (!net.minecraftforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
+	private static Entity changePlayerDimension(ServerLevel pDestination, ServerPlayer entity, net.neoforged.neoforge.common.util.ITeleporter teleporter) {
+	      if (!net.neoforged.neoforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
 	      ((ServerPlayer) entity).isChangingDimension();
 	      ServerLevel serverlevel = entity.getLevel();
 	          LevelData leveldata = pDestination.getLevelData();
@@ -173,8 +173,8 @@ public class GravityStuffMixin {
 	       
 	}
 	
-	private static Entity changeDimensionCustom(ServerLevel pDestination, Entity entity, net.minecraftforge.common.util.ITeleporter teleporter) {
-	      if (!net.minecraftforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
+	private static Entity changeDimensionCustom(ServerLevel pDestination, Entity entity, net.neoforged.neoforge.common.util.ITeleporter teleporter) {
+	      if (!net.neoforged.neoforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
 	      if (entity.level instanceof ServerLevel && !entity.isRemoved()) {
 	    	  entity.level.getProfiler().push("changeDimension");
 	    	  int seatNumber = -12345;  	  

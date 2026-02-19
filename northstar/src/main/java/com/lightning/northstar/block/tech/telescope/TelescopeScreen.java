@@ -12,7 +12,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import com.simibubi.create.foundation.utility.Lang;
+import net.createmod.catnip.utility.lang.Lang;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -31,24 +31,24 @@ import net.minecraft.world.level.Level;
 
 @SuppressWarnings("unused")
 public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
-    private static final ResourceLocation TELESCOPE_TEXTURE = new ResourceLocation(Northstar.MOD_ID, "textures/gui/telescope_gui.png");
-    private static final ResourceLocation TELESCOPE_TEXTURE_SIDE = new ResourceLocation(Northstar.MOD_ID, "textures/gui/telescope_gui_side.png");
-    private static final ResourceLocation MERCURY = new ResourceLocation(Northstar.MOD_ID, "textures/environment/mercury_far.png");
-    private static final ResourceLocation VENUS = new ResourceLocation(Northstar.MOD_ID, "textures/environment/venus_far.png");
-    private static final ResourceLocation EARTH = new ResourceLocation(Northstar.MOD_ID, "textures/environment/earth_far.png");
-    private static final ResourceLocation MOON = new ResourceLocation(Northstar.MOD_ID, "textures/environment/moon_far.png");
-    private static final ResourceLocation MARS = new ResourceLocation(Northstar.MOD_ID, "textures/environment/mars_far.png");
-    private static final ResourceLocation PHOBOS_DEIMOS = new ResourceLocation(Northstar.MOD_ID, "textures/environment/phobos_and_deimos_far.png");
-    private static final ResourceLocation CERES = new ResourceLocation(Northstar.MOD_ID, "textures/environment/ceres_far.png");
-    private static final ResourceLocation JUPITER = new ResourceLocation(Northstar.MOD_ID, "textures/environment/jupiter_far.png");
-    private static final ResourceLocation SATURN = new ResourceLocation(Northstar.MOD_ID, "textures/environment/saturn_far.png");
-    private static final ResourceLocation URANUS = new ResourceLocation(Northstar.MOD_ID, "textures/environment/uranus_far.png");
-    private static final ResourceLocation NEPTUNE = new ResourceLocation(Northstar.MOD_ID, "textures/environment/neptune_far.png");
-    private static final ResourceLocation PLUTO = new ResourceLocation(Northstar.MOD_ID, "textures/environment/pluto_far.png");
-    private static final ResourceLocation ERIS = new ResourceLocation(Northstar.MOD_ID, "textures/environment/eris_far.png");
-    private static final ResourceLocation BACKGROUND = new ResourceLocation(Northstar.MOD_ID, "textures/environment/space_background.png");
-    private static final ResourceLocation MOON_GLOW = new ResourceLocation("textures/environment/moon_phases.png");
-    private static final ResourceLocation MOON_FLAT = new ResourceLocation(Northstar.MOD_ID, "textures/environment/moon_flat.png");
+    private static final ResourceLocation TELESCOPE_TEXTURE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/gui/telescope_gui.png");
+    private static final ResourceLocation TELESCOPE_TEXTURE_SIDE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/gui/telescope_gui_side.png");
+    private static final ResourceLocation MERCURY = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/mercury_far.png");
+    private static final ResourceLocation VENUS = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/venus_far.png");
+    private static final ResourceLocation EARTH = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/earth_far.png");
+    private static final ResourceLocation MOON = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/moon_far.png");
+    private static final ResourceLocation MARS = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/mars_far.png");
+    private static final ResourceLocation PHOBOS_DEIMOS = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/phobos_and_deimos_far.png");
+    private static final ResourceLocation CERES = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/ceres_far.png");
+    private static final ResourceLocation JUPITER = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/jupiter_far.png");
+    private static final ResourceLocation SATURN = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/saturn_far.png");
+    private static final ResourceLocation URANUS = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/uranus_far.png");
+    private static final ResourceLocation NEPTUNE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/neptune_far.png");
+    private static final ResourceLocation PLUTO = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/pluto_far.png");
+    private static final ResourceLocation ERIS = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/eris_far.png");
+    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/space_background.png");
+    private static final ResourceLocation MOON_GLOW = ResourceLocation.fromNamespaceAndPath("textures/environment/moon_phases.png");
+    private static final ResourceLocation MOON_FLAT = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/moon_flat.png");
     
     private boolean isScrolling;
     private double scrollX = 450;

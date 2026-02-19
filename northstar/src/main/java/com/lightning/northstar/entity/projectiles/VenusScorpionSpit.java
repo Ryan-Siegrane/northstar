@@ -40,7 +40,7 @@ public class VenusScorpionSpit extends Projectile {
 		super.tick();
 		Vec3 vec3 = this.getDeltaMovement();
 		HitResult hitresult = ProjectileUtil.getHitResult(this, this::canHitEntity);
-		if (hitresult.getType() != HitResult.Type.MISS && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitresult))
+		if (hitresult.getType() != HitResult.Type.MISS && !net.neoforged.neoforge.event.ForgeEventFactory.onProjectileImpact(this, hitresult))
 			this.onHit(hitresult);
 		double newX = this.getX() + vec3.x;
 		double newY = this.getY() + vec3.y;

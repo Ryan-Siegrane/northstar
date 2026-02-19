@@ -4,15 +4,15 @@ import com.lightning.northstar.world.OxygenStuff;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.gui.element.GuiGameElement;
 import com.simibubi.create.foundation.utility.Color;
-import com.simibubi.create.foundation.utility.Components;
+import net.createmod.catnip.utility.lang.Components;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
+import net.neoforged.neoforge.client.gui.overlay.ForgeGui;
+import net.neoforged.neoforge.client.gui.overlay.IGuiOverlay;
 
 public class RemainingOxygenOverlay implements IGuiOverlay {
 	public static final RemainingOxygenOverlay INSTANCE = new RemainingOxygenOverlay();
@@ -31,13 +31,13 @@ public class RemainingOxygenOverlay implements IGuiOverlay {
 
 
 		
-		poseStack.pushPose();
-		
 		ItemStack oxytank = OxygenStuff.getOxy(player);
 		
 		if(oxytank.isEmpty()) {
 			return;
 		}
+
+		poseStack.pushPose();
 		
 		int timeLeft = oxytank.getOrCreateTag().getInt("Oxygen");
 		

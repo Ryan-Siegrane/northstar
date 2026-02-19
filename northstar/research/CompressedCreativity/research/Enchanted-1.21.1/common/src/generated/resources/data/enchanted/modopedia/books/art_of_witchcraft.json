@@ -1,0 +1,10 @@
+{
+  "type": {
+    "id": "enchanted:classic"
+  },
+  "creative_tab": "enchanted:main",
+  "landing_text": "book.landing_text.enchanted.art_of_witchcraft",
+  "subtitle": "book.subtitle.enchanted.art_of_witchcraft",
+  "texture": "enchanted:art_of_witchcraft",
+  "title": "book.title.enchanted.art_of_witchcraft"
+}

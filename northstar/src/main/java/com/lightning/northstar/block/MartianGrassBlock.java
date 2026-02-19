@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LayerLightEngine;
-import net.minecraftforge.common.PlantType;
+import net.neoforged.neoforge.common.PlantType;
 
 public class MartianGrassBlock extends Block implements BonemealableBlock  {
 
@@ -34,8 +34,8 @@ public class MartianGrassBlock extends Block implements BonemealableBlock  {
 	}
 	
 	@Override
-	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, net.minecraft.core.Direction facing, net.minecraftforge.common.IPlantable plantable) {
-		net.minecraftforge.common.PlantType plantType = plantable.getPlantType(world, pos.relative(facing));
+	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, net.minecraft.core.Direction facing, net.neoforged.neoforge.common.IPlantable plantable) {
+		net.neoforged.neoforge.common.PlantType plantType = plantable.getPlantType(world, pos.relative(facing));
 		return plantType != PlantType.CROP && plantType != PlantType.WATER;
 	}
 	

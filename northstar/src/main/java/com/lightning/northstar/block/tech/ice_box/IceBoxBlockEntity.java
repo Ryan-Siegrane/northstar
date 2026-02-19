@@ -10,7 +10,8 @@ import javax.annotation.Nonnull;
 
 import com.lightning.northstar.item.NorthstarRecipeTypes;
 import com.lightning.northstar.world.TemperatureStuff;
-import com.simibubi.create.content.equipment.goggles.IHaveGoggleInformation;
+import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -20,17 +21,17 @@ import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTank
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.item.SmartInventory;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
-import com.simibubi.create.foundation.utility.Components;
-import com.simibubi.create.foundation.utility.Couple;
-import com.simibubi.create.foundation.utility.IntAttached;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.LangBuilder;
-import com.simibubi.create.foundation.utility.NBTHelper;
-import com.simibubi.create.foundation.utility.VecHelper;
+import net.createmod.catnip.utility.lang.Components;
+import net.createmod.catnip.utility.Couple;
+import net.createmod.catnip.utility.IntAttached;
+import net.createmod.catnip.utility.lang.Lang;
+import net.createmod.catnip.utility.lang.LangBuilder;
+import net.createmod.catnip.utility.NBTHelper;
+import net.createmod.catnip.utility.VecHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -46,19 +47,17 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
-import net.minecraftforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 
 @SuppressWarnings({"unused", "removal"})
 public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation{
@@ -71,8 +70,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 	protected SmartFluidTankBehaviour outputTank;
 	private FilteringBehaviour filtering;
 
-	protected LazyOptional<IItemHandlerModifiable> itemCapability;
-	protected LazyOptional<IFluidHandler> fluidCapability;
+	protected IItemHandlerModifiable itemCapability;
 	
 	private Couple<SmartInventory> invs;
 	private Couple<SmartFluidTankBehaviour> tanks;
@@ -94,7 +92,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 		outputInventory = new IceBoxInventory(9, this).forbidInsertion()
 			.withMaxStackSize(64);
 		contentsChanged = true;
-		itemCapability = LazyOptional.of(() -> new CombinedInvWrapper(inputInventory, outputInventory));
+		itemCapability = new CombinedInvWrapper(inputInventory, outputInventory);
 		
 		invs = Couple.create(inputInventory, outputInventory);
 		tanks = Couple.create(inputTank, outputTank);
@@ -161,19 +159,18 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 			InvManipulationBehaviour inserter =
 				be == null ? null : BlockEntityBehaviour.get(level, be.getBlockPos(), InvManipulationBehaviour.TYPE);
 			IItemHandler targetInv = be == null ? null
-				: be.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, direction.getOpposite())
-					.orElse(inserter == null ? null : inserter.getInventory());
+				: be.getCapability(Capabilities.ItemHandler.BLOCK, direction.getOpposite());
+			if (targetInv == null && inserter != null)
+				targetInv = inserter.getInventory();
 			IFluidHandler targetTank = be == null ? null
-				: be.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, direction.getOpposite())
-					.orElse(null);
+				: be.getCapability(Capabilities.FluidHandler.BLOCK, direction.getOpposite());
 			boolean externalTankNotPresent = targetTank == null;
 
 			if (!outputItems.isEmpty() && targetInv == null)
 				return false;
 			if (!outputFluids.isEmpty() && externalTankNotPresent) {
 				// Special case - fluid outputs but output only accepts items
-				targetTank = outputTank.getCapability()
-					.orElse(null);
+				targetTank = outputTank.getCapability();
 				if (targetTank == null)
 					return false;
 				if (!acceptFluidOutputsIntoIceBox(outputFluids, simulate, targetTank))
@@ -185,8 +182,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 		}
 
 		IItemHandler targetInv = outputInventory;
-		IFluidHandler targetTank = outputTank.getCapability()
-			.orElse(null);
+		IFluidHandler targetTank = outputTank.getCapability();
 
 		if (targetInv == null && !outputItems.isEmpty())
 			return false;
@@ -253,11 +249,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 		behaviours.add(inputTank);
 		behaviours.add(outputTank);
 
-		fluidCapability = LazyOptional.of(() -> {
-			LazyOptional<? extends IFluidHandler> inputCap = inputTank.getCapability();
-			LazyOptional<? extends IFluidHandler> outputCap = outputTank.getCapability();
-			return new CombinedTankWrapper(outputCap.orElse(null), inputCap.orElse(null));
-		});
+		// Capability registration handled via RegisterCapabilitiesEvent.
 	}
 	
 	public float getTotalFluidUnits(float partialTicks) {
@@ -324,7 +316,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 				}
 			}
 //		}
-		IItemHandlerModifiable items = itemCapability.orElse(new ItemStackHandler());
+		IItemHandlerModifiable items = itemCapability;
 		for (int i = 0; i < items.getSlots();i++) {
 			ItemStack itemStack = items.getStackInSlot(i);
 			visualizedOutputItems.add(IntAttached.withZero(itemStack));
@@ -371,14 +363,12 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 		ItemHelper.dropContents(level, worldPosition, inputInventory);
 	}
 	
-	@Nonnull
-	@Override
-	public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, Direction side) {
-		if (cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			return itemCapability.cast();
-		if (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			return fluidCapability.cast();
-		return super.getCapability(cap, side);
+
+	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, NorthstarBlockEntityTypes.ICE_BOX.get(),
+			(be, side) -> new CombinedInvWrapper(be.inputInventory, be.outputInventory));
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, NorthstarBlockEntityTypes.ICE_BOX.get(),
+			(be, side) -> new CombinedTankWrapper(be.outputTank.getCapability(), be.inputTank.getCapability()));
 	}
 	
 	@Override
@@ -489,8 +479,8 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 					requiredAmount += item.getCount();
 				}
 			}
-			for(FluidIngredient ingred : ((FreezingRecipe)recipe).getFluidIngredients()) {
-				for(FluidStack item : ingred.getMatchingFluidStacks()) {
+			for(SizedFluidIngredient ingred : ((FreezingRecipe)recipe).getFluidIngredients()) {
+				for(FluidStack item : ingred.getFluids()) {
 					for(int i = 0; i > inputTank.getTanks().length; i++) {
 						if(inputTank.getPrimaryHandler().getFluid() != null && inputTank.getPrimaryHandler().getFluid().getFluid() == item.getFluid() 
 								&& inputTank.getPrimaryHandler().getFluidAmount() > item.getAmount()) {
@@ -524,9 +514,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 		if (isEmpty())
 			return matchingRecipes;
 		
-		IItemHandler availableItems = this
-			.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			.orElse(null);
+		IItemHandler availableItems = this.getCapability(Capabilities.ItemHandler.BLOCK, null);
 		if (availableItems == null)
 			return matchingRecipes;
 

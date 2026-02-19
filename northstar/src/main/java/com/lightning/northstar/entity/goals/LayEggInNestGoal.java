@@ -40,7 +40,7 @@ public class LayEggInNestGoal extends MoveToBlockGoal {
 	    */
 	   @Override
 	   public boolean canUse() {
-	      if (!net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.removerMob.level, this.removerMob)) {
+	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.removerMob.level, this.removerMob)) {
 	         return false;
 	      } else if (this.removerMob.eggTimer > 0) {
 	    	  return false;

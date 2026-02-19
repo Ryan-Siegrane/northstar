@@ -1,0 +1,33 @@
+{
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:pickaxes",
+    "#minecraft:shovels",
+    "#minecraft:axes",
+    "#minecraft:hoes",
+    {
+      "id": "#c:tools",
+      "required": false
+    },
+    {
+      "id": "#c:tools",
+      "required": false
+    },
+    {
+      "id": "#c:hoes",
+      "required": false
+    },
+    {
+      "id": "#c:shears",
+      "required": false
+    },
+    {
+      "id": "#c:shields",
+      "required": false
+    },
+    {
+      "id": "#c:spears",
+      "required": false
+    }
+  ]
+}

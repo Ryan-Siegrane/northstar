@@ -11,8 +11,8 @@ import com.simibubi.create.content.contraptions.behaviour.MovingInteractionBehav
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 public class RocketControlsInteractionBehaviour extends MovingInteractionBehaviour {
 	@Override
@@ -37,9 +37,11 @@ public class RocketControlsInteractionBehaviour extends MovingInteractionBehavio
 			return false;
 
 		rce.setControllingPlayer(player.getUUID());
-		if (player.level.isClientSide)
-			DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-				() -> () -> RocketControlsHandler.startControlling(rce, localPos));
+		if (player.level.isClientSide) {
+			if (FMLEnvironment.dist == Dist.CLIENT) {
+				RocketControlsHandler.startControlling(rce, localPos);
+			}
+		}
 		return true;
 	}
 }

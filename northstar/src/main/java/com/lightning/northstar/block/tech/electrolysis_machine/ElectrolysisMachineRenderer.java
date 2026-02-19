@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.fluid.FluidRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.util.Mth;
-import net.minecraftforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 public class ElectrolysisMachineRenderer extends SmartBlockEntityRenderer<ElectrolysisMachineBlockEntity>  {
 

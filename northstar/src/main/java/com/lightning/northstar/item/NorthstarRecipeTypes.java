@@ -15,8 +15,8 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeFactory;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeSerializer;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.RegisteredObjects;
+import net.createmod.catnip.utility.lang.Lang;
+import net.createmod.catnip.utility.RegisteredObjectsHelper;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -26,10 +26,10 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.Registries;
+import java.util.function.Supplier;
 
 public enum NorthstarRecipeTypes implements IRecipeTypeInfo {
 	
@@ -38,9 +38,9 @@ public enum NorthstarRecipeTypes implements IRecipeTypeInfo {
 	FREEZING(FreezingRecipe::new);
 	
 	private final ResourceLocation id;
-	private final RegistryObject<RecipeSerializer<?>> serializerObject;
+	private final Supplier<RecipeSerializer<?>> serializerObject;
 	@Nullable
-	private final RegistryObject<RecipeType<?>> typeObject;
+	private final Supplier<RecipeType<?>> typeObject;
 	private final Supplier<RecipeType<?>> type;
 	
 	NorthstarRecipeTypes(Supplier<RecipeSerializer<?>> serializerSupplier, Supplier<RecipeType<?>> typeSupplier, boolean registerType) {
@@ -93,11 +93,11 @@ public enum NorthstarRecipeTypes implements IRecipeTypeInfo {
 			.getRecipeFor(getType(), inv, world);
 	}
 	public static final Set<ResourceLocation> RECIPE_DENY_SET =
-			ImmutableSet.of(new ResourceLocation("occultism", "spirit_trade"), new ResourceLocation("occultism", "ritual"));
+			ImmutableSet.of(ResourceLocation.fromNamespaceAndPath("occultism", "spirit_trade"), ResourceLocation.fromNamespaceAndPath("occultism", "ritual"));
 
 		public static boolean shouldIgnoreInAutomation(Recipe<?> recipe) {
 			RecipeSerializer<?> serializer = recipe.getSerializer();
-			if (serializer != null && RECIPE_DENY_SET.contains(RegisteredObjects.getKeyOrThrow(serializer)))
+			if (serializer != null && RECIPE_DENY_SET.contains(RegisteredObjectsHelper.getKeyOrThrow(serializer)))
 				return true;
 			return recipe.getId()
 				.getPath()
@@ -106,7 +106,7 @@ public enum NorthstarRecipeTypes implements IRecipeTypeInfo {
 
 	
 	private static class Registers {
-		private static final DeferredRegister<RecipeSerializer<?>> SERIALIZER_REGISTER = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, Northstar.MOD_ID);
+		private static final DeferredRegister<RecipeSerializer<?>> SERIALIZER_REGISTER = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Northstar.MOD_ID);
 		private static final DeferredRegister<RecipeType<?>> TYPE_REGISTER = DeferredRegister.create(Registry.RECIPE_TYPE_REGISTRY, Northstar.MOD_ID);
 	}
 

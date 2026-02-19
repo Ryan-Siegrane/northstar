@@ -13,10 +13,10 @@ import com.lightning.northstar.fluids.NorthstarFluids;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.item.ItemHelper;
-import com.simibubi.create.foundation.utility.Pair;
+import net.createmod.catnip.utility.Pair;
 
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -26,7 +26,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 @ParametersAreNonnullByDefault
 public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecipe>  {
@@ -35,7 +35,7 @@ public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecip
 	public static final List<ElectrolysisRecipe> RECIPES = new ArrayList<>();
 	
 	static {
-		RECIPES.add(ElectrolysisRecipe.create(FluidIngredient.fromFluid(Fluids.WATER, 10), new FluidStack(NorthstarFluids.OXYGEN.get().getSource(), 7), new FluidStack(NorthstarFluids.HYDROGEN.get().getSource(), 2), "water_electrolysis"));
+		RECIPES.add(ElectrolysisRecipe.create(SizedFluidIngredient.of(Fluids.WATER, 10), new FluidStack(NorthstarFluids.OXYGEN.get().getSource(), 7), new FluidStack(NorthstarFluids.HYDROGEN.get().getSource(), 2), "water_electrolysis"));
 	}
 
 	public ElectrolysisCategory(Info<ElectrolysisRecipe> info) {
@@ -64,12 +64,12 @@ public class ElectrolysisCategory extends CreateRecipeCategory<ElectrolysisRecip
 					.addItemStacks(stacks);
 			i++;
 		}
-		for (FluidIngredient fluidIngredient : recipe.getFluidIngredients()) {
+		for (SizedFluidIngredient SizedFluidIngredient : recipe.getFluidIngredients()) {
 			builder
 					.addSlot(RecipeIngredientRole.INPUT, 17 + xOffset + (i % 3) * 19, 51 - (i / 3) * 19)
 					.setBackground(getRenderedSlot(), -1, -1)
-					.addIngredients(ForgeTypes.FLUID_STACK, withImprovedVisibility(fluidIngredient.getMatchingFluidStacks()))
-					.addTooltipCallback(addFluidTooltip(fluidIngredient.getRequiredAmount()));
+					.addIngredients(ForgeTypes.FLUID_STACK, withImprovedVisibility(SizedFluidIngredient.getFluids()))
+					.addTooltipCallback(addFluidTooltip(SizedFluidIngredient.amount()));
 			i++;
 		}
 

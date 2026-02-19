@@ -5,23 +5,17 @@ import com.lightning.northstar.commands.MarsWeather;
 import com.lightning.northstar.commands.VenusWeather;
 
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent.LevelTickEvent;
-import net.minecraftforge.event.TickEvent.Phase;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber
 public class NorthstarEvents {
 
 	@SubscribeEvent
-	public static void onServerWorldTick(LevelTickEvent event) {
-		if (event.phase == Phase.START)
-			return;
-		if (event.side == LogicalSide.CLIENT)
-			return;
-		Level world = event.level;
+	public static void onServerWorldTick(LevelTickEvent.Post event) {
+		Level world = event.getLevel();
 		RocketControlsServerHandler.tick(world);
 	}
 	@SubscribeEvent

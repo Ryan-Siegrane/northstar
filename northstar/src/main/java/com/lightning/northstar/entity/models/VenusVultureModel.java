@@ -5,10 +5,10 @@ import com.lightning.northstar.entity.VenusVultureEntity;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
-import software.bernie.geckolib3.core.processor.IBone;
-import software.bernie.geckolib3.model.AnimatedTickingGeoModel;
-import software.bernie.geckolib3.model.provider.data.EntityModelData;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.core.processor.IBone;
+import software.bernie.geckolib.model.AnimatedTickingGeoModel;
+import software.bernie.geckolib.model.provider.data.EntityModelData;
 
 public class VenusVultureModel extends AnimatedTickingGeoModel<VenusVultureEntity> {
 	@Override
@@ -26,12 +26,12 @@ public class VenusVultureModel extends AnimatedTickingGeoModel<VenusVultureEntit
 		return NorthstarEntityResources.VULTURE_TEXTURE;
 	}
 	@Override
-	public void setCustomAnimations(VenusVultureEntity animatable, int instanceId, AnimationEvent animationEvent) {
-		super.setCustomAnimations(animatable, instanceId, animationEvent);
+	public void setCustomAnimations(VenusVultureEntity animatable, int instanceId, AnimationState AnimationState) {
+		super.setCustomAnimations(animatable, instanceId, AnimationState);
 		IBone neck = this.getAnimationProcessor().getBone("neck");
 		IBone head = this.getAnimationProcessor().getBone("head");
 
-		EntityModelData extraData = (EntityModelData) animationEvent.getExtraDataOfType(EntityModelData.class).get(0);
+		EntityModelData extraData = (EntityModelData) AnimationState.getExtraDataOfType(EntityModelData.class).get(0);
 		if(animatable.isFlying()) {
 			if (neck != null) {
 				neck.setRotationX(extraData.headPitch * -Mth.DEG_TO_RAD);

@@ -3,7 +3,7 @@ package com.lightning.northstar.block.tech.ice_box;
 import com.simibubi.create.foundation.item.SmartInventory;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 public class IceBoxInventory extends SmartInventory {
 	

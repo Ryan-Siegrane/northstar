@@ -1,0 +1,39 @@
+{
+  "components": [
+    {
+      "type": "enchanted:distillery",
+      "x": "#p_x"
+    },
+    {
+      "type": "modopedia:item_gallery",
+      "display": "#p_input1",
+      "x": "#p_input1_x",
+      "y": 2
+    },
+    {
+      "type": "modopedia:item_gallery",
+      "display": "#p_input2",
+      "x": "#p_input2_x",
+      "y": 22
+    },
+    {
+      "type": "modopedia:item_gallery",
+      "display": "#p_output1",
+      "x": "#p_output1_x",
+      "y": 95
+    },
+    {
+      "type": "modopedia:item_gallery",
+      "display": "#p_output2",
+      "x": "#p_output2_x",
+      "y": 95
+    },
+    {
+      "type": "modopedia:text",
+      "justify": "center",
+      "text": "#p_power",
+      "y": 113
+    }
+  ],
+  "processor": "enchanted:distilling_recipe"
+}

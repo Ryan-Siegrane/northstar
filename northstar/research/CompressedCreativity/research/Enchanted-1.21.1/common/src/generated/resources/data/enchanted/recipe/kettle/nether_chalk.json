@@ -1,0 +1,24 @@
+{
+  "type": "enchanted:kettle",
+  "cook_colour": "54011A",
+  "final_colour": "9C012F",
+  "ingredients": [
+    {
+      "count": 1,
+      "id": "minecraft:nether_wart"
+    },
+    {
+      "count": 1,
+      "id": "minecraft:blaze_powder"
+    },
+    {
+      "count": 1,
+      "id": "enchanted:ritual_chalk"
+    }
+  ],
+  "power": 2000,
+  "result": {
+    "count": 1,
+    "id": "enchanted:nether_chalk"
+  }
+}

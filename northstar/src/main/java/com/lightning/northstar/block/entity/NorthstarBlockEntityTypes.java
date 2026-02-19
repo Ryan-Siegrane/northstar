@@ -49,25 +49,25 @@ import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockEn
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.Registries;
+import java.util.function.Supplier;
 
 public class NorthstarBlockEntityTypes {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Northstar.MOD_ID);
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Northstar.MOD_ID);
     
 //    public static final BlockEntityEntry<RocketStationBlockEntity> ROCKET_STATION = BLOCK_ENTITIES.register("rocket_station",
 //    		() -> BlockEntityType.Builder.of(RocketStationBlockEntity::new, NorthstarBlocks.ROCKET_STATION.get()).build(null));
     
-    public static final RegistryObject<BlockEntityType<TelescopeBlockEntity>> TELESCOPE = BLOCK_ENTITIES.register("telescope",
+    public static final Supplier<BlockEntityType<TelescopeBlockEntity>> TELESCOPE = BLOCK_ENTITIES.register("telescope",
     		() -> BlockEntityType.Builder.of(TelescopeBlockEntity::new, NorthstarBlocks.TELESCOPE.get()).build(null));
     
-    public static final RegistryObject<BlockEntityType<OxygenBubbleGeneratorBlockEntity>> OXYGEN_BUBBLE_GENERATOR = BLOCK_ENTITIES.register("oxygen_bubble_generator",
+    public static final Supplier<BlockEntityType<OxygenBubbleGeneratorBlockEntity>> OXYGEN_BUBBLE_GENERATOR = BLOCK_ENTITIES.register("oxygen_bubble_generator",
     		() -> BlockEntityType.Builder.of(OxygenBubbleGeneratorBlockEntity::new, NorthstarBlocks.OXYGEN_BUBBLE_GENERATOR.get()).build(null));
     
-    public static final RegistryObject<BlockEntityType<VenusExhaustBlockEntity>> VENUS_EXHAUST = BLOCK_ENTITIES.register("venus_exhaust",
+    public static final Supplier<BlockEntityType<VenusExhaustBlockEntity>> VENUS_EXHAUST = BLOCK_ENTITIES.register("venus_exhaust",
     		() -> BlockEntityType.Builder.of(VenusExhaustBlockEntity::new, NorthstarBlocks.VENUS_PLUME.get()).build(null));
     
     public static final BlockEntityEntry<TemperatureRegulatorBlockEntity> TEMPERATURE_REGULATOR_BLOCK_ENTITY = REGISTRATE
@@ -178,7 +178,7 @@ public class NorthstarBlockEntityTypes {
 			.renderer(() -> BracketedKineticBlockEntityRenderer::new)
 			.register();
 
-//   public static final RegistryObject<BlockEntityType<JetEngineBlockEntity>> JET_ENGINE = BLOCK_ENTITIES.register("jet_engine",
+//   public static final Supplier<BlockEntityType<JetEngineBlockEntity>> JET_ENGINE = BLOCK_ENTITIES.register("jet_engine",
 //   		() -> BlockEntityType.Builder.of(JetEngineBlockEntity::new, NorthstarBlocks.JET_ENGINE.get()).build(null));
 
     public static void register(IEventBus eventBus) {

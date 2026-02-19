@@ -9,7 +9,7 @@ import com.lightning.northstar.particle.RocketSmokeLandingParticleData;
 import com.lightning.northstar.particle.RocketSmokeParticleData;
 import com.simibubi.create.content.contraptions.behaviour.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.foundation.utility.VecHelper;
+import net.createmod.catnip.utility.VecHelper;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;

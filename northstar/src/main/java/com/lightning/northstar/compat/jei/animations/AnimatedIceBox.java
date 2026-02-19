@@ -2,7 +2,7 @@ package com.lightning.northstar.compat.jei.animations;
 
 import com.lightning.northstar.block.NorthstarTechBlocks;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 
 public class AnimatedIceBox extends AnimatedKinetics {

@@ -12,6 +12,7 @@ import com.lightning.northstar.block.NorthstarTechBlocks;
 import com.lightning.northstar.contraptions.RocketContraption;
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
 import com.lightning.northstar.contraptions.RocketHandler;
+import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.lightning.northstar.item.NorthstarItems;
 import com.lightning.northstar.world.OxygenStuff;
 import com.lightning.northstar.world.TemperatureStuff;
@@ -32,8 +33,8 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
-import com.simibubi.create.foundation.utility.Lang;
-import com.simibubi.create.foundation.utility.WorldAttached;
+import net.createmod.catnip.utility.lang.Lang;
+import net.createmod.catnip.utility.WorldAttached;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.ChatFormatting;
@@ -57,11 +58,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 public class RocketStationBlockEntity extends SmartBlockEntity implements IDisplayAssemblyExceptions, IControlContraption, MenuProvider {
 	
@@ -70,7 +69,6 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 	protected AssemblyException lastException;
 	public TrackTargetingBehaviour<GlobalStation> edgePoint;
 	protected ItemStackHandler inventory;
-	protected LazyOptional<IItemHandlerModifiable> itemCapability;
 	public String name = "Bing Bong's Big Bonanza";
 	
 	protected int failedCarriageIndex;
@@ -108,7 +106,6 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 	public RocketStationBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
 		super(typeIn, pos, state);
 		inventory = new ItemStackHandler();
-		itemCapability = LazyOptional.of(() -> new CombinedInvWrapper(inventory));
 	}
 	
 	@Override
@@ -404,9 +401,10 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 		sendData();
 	}
 	
-	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-		return super.getCapability(cap, side);
+
+	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, NorthstarBlockEntityTypes.ROCKET_STATION.get(),
+			(be, side) -> be.inventory);
 	}
 	
 	

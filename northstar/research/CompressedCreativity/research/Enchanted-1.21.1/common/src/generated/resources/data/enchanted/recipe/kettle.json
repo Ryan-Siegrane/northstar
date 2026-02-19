@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "c": {
+      "item": "minecraft:cauldron"
+    },
+    "s": {
+      "item": "minecraft:string"
+    },
+    "w": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "wsw",
+    "s s",
+    " c "
+  ],
+  "result": {
+    "count": 1,
+    "id": "enchanted:kettle"
+  }
+}

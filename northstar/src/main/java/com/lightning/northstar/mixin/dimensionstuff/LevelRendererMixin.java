@@ -23,7 +23,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import org.joml.Vector3f;
 
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
@@ -54,34 +54,35 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import org.spongepowered.asm.mixin.Final;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 @Mixin(LevelRenderer.class)
 public class LevelRendererMixin {
-	private static final ResourceLocation EARTH_CLOSE = new ResourceLocation(Northstar.MOD_ID,"textures/environment/earth_close.png");
-	private static final ResourceLocation EARTH_FAR = new ResourceLocation(Northstar.MOD_ID,"textures/environment/earth_far.png");
-	private static final ResourceLocation MOON_CLOSE = new ResourceLocation(Northstar.MOD_ID,"textures/environment/moon_close.png");
-	private static final ResourceLocation MOON_FAR = new ResourceLocation(Northstar.MOD_ID,"textures/environment/moon_far.png");
-	private static final ResourceLocation VENUS_FAR = new ResourceLocation(Northstar.MOD_ID,"textures/environment/venus_far_sky.png");
-	private static final ResourceLocation VENUS_CLOSE = new ResourceLocation(Northstar.MOD_ID,"textures/environment/venus_close.png");
-	private static final ResourceLocation BARE_SUN = new ResourceLocation(Northstar.MOD_ID,"textures/environment/baresun.png");
-	private static final ResourceLocation BLURRED_SUN = new ResourceLocation(Northstar.MOD_ID,"textures/environment/sun_blurry.png");
-	private static final ResourceLocation MARS_CLOSE = new ResourceLocation(Northstar.MOD_ID,"textures/environment/mars_close.png");
-	//private static final ResourceLocation MARS_FAR = new ResourceLocation(Northstar.MOD_ID,"textures/environment/mars_far.png");
-	private static final ResourceLocation MARS_VERY_FAR = new ResourceLocation(Northstar.MOD_ID,"textures/environment/mars_very_far_sky.png");
-	private static final ResourceLocation MERCURY_CLOSE = new ResourceLocation(Northstar.MOD_ID,"textures/environment/mercury_close.png");
-	private static final ResourceLocation PHOBOS_DEIMOS = new ResourceLocation(Northstar.MOD_ID,"textures/environment/phobos_and_deimos.png");
-	private static final ResourceLocation NORTHERN_STAR = new ResourceLocation(Northstar.MOD_ID,"textures/environment/northernstar_sky.png");
-	private static final ResourceLocation MARS_DUST = new ResourceLocation(Northstar.MOD_ID,"textures/environment/mars_dust.png");
-	private static final ResourceLocation ACID_RAIN = new ResourceLocation(Northstar.MOD_ID,"textures/environment/acid_rain.png");
-	private static final ResourceLocation MOON_LOC = new ResourceLocation("textures/environment/moon_phases.png");
+	private static final ResourceLocation EARTH_CLOSE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/earth_close.png");
+	private static final ResourceLocation EARTH_FAR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/earth_far.png");
+	private static final ResourceLocation MOON_CLOSE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/moon_close.png");
+	private static final ResourceLocation MOON_FAR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/moon_far.png");
+	private static final ResourceLocation VENUS_FAR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/venus_far_sky.png");
+	private static final ResourceLocation VENUS_CLOSE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/venus_close.png");
+	private static final ResourceLocation BARE_SUN = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/baresun.png");
+	private static final ResourceLocation BLURRED_SUN = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/sun_blurry.png");
+	private static final ResourceLocation MARS_CLOSE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/mars_close.png");
+	//private static final ResourceLocation MARS_FAR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/mars_far.png");
+	private static final ResourceLocation MARS_VERY_FAR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/mars_very_far_sky.png");
+	private static final ResourceLocation MERCURY_CLOSE = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/mercury_close.png");
+	private static final ResourceLocation PHOBOS_DEIMOS = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/phobos_and_deimos.png");
+	private static final ResourceLocation NORTHERN_STAR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/northernstar_sky.png");
+	private static final ResourceLocation MARS_DUST = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/mars_dust.png");
+	private static final ResourceLocation ACID_RAIN = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/acid_rain.png");
+	private static final ResourceLocation MOON_LOC = ResourceLocation.fromNamespaceAndPath("textures/environment/moon_phases.png");
 	
 	
-	private static final ResourceLocation CLOUDS_LOCATION = new ResourceLocation("textures/environment/clouds.png");
+	private static final ResourceLocation CLOUDS_LOCATION = ResourceLocation.fromNamespaceAndPath("textures/environment/clouds.png");
 	
-	private static final ResourceLocation SNOW_LOCATION = new ResourceLocation("textures/environment/snow.png");
+	private static final ResourceLocation SNOW_LOCATION = ResourceLocation.fromNamespaceAndPath("textures/environment/snow.png");
 	
 	
 	@Nullable
@@ -112,6 +113,7 @@ public class LevelRendererMixin {
 	@Shadow
 	private Minecraft minecraft;
 	private float f_alpha = 1;
+	@Shadow
 	private int ticks;
 	private int rainSoundTime;
 	private double dust_bounce = 0.01;
@@ -121,8 +123,12 @@ public class LevelRendererMixin {
     private static final Vector3f VENUS_DIFFUSE_2 = Util.make(new Vector3f(-0.2F, -1.0F, 0.7F), Vector3f::normalize);
 	
 	
-	private final float[] rainSizeX = new float[1024];
-	private final float[] rainSizeZ = new float[1024];
+	@Shadow
+	@Final
+	private float[] rainSizeX;
+	@Shadow
+	@Final
+	private float[] rainSizeZ;
 	
 //	@Inject(method = "renderLevel", at = @At("HEAD"), cancellable = true)
 //	public void renderLevel(PoseStack pPoseStack, float pPartialTick, long pFinishNanoTime, boolean pRenderBlockOutline, Camera pCamera, GameRenderer pGameRenderer, LightTexture pLightTexture, Matrix4f pProjectionMatrix, CallbackInfo info) {
@@ -133,7 +139,8 @@ public class LevelRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "renderSnowAndRain", at = @At("HEAD"), cancellable = true)
 	private void renderWeather(LightTexture pLightTexture, float pPartialTick, double pCamX, double pCamY, double pCamZ, CallbackInfo info) {
-		if(this.minecraft != null) {
+		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
+		if(this.minecraft != null && this.minecraft.player != null && this.minecraft.level != null) {
 	        float playerEyeLevel = (float) this.minecraft.player.getEyePosition().y;
 	        if (playerEyeLevel > 450) {
 	        	info.cancel();
@@ -385,6 +392,7 @@ public class LevelRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "tickRain", at = @At("HEAD"), cancellable = true)
 	private void tickRain(Camera pCamera, CallbackInfo info) {
+		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
 		if(this.minecraft != null) {
 	        float playerEyeLevel = (float) this.minecraft.player.getEyePosition().y;
 	        if (playerEyeLevel > 450) {
@@ -509,9 +517,11 @@ public class LevelRendererMixin {
 
 			this.starBuffer2 = new VertexBuffer();
 			BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer2 = this.drawStars2(bufferbuilder2);
-			this.starBuffer2.bind();
-			this.starBuffer2.upload(bufferbuilder$renderedbuffer2);
-			VertexBuffer.unbind();
+			if (this.starBuffer2 != null) {
+				this.starBuffer2.bind();
+				this.starBuffer2.upload(bufferbuilder$renderedbuffer2);
+				VertexBuffer.unbind();
+			}
 			//stars 3
 			Tesselator tesselator3 = Tesselator.getInstance();
 			BufferBuilder bufferbuilder3 = tesselator3.getBuilder();
@@ -522,9 +532,11 @@ public class LevelRendererMixin {
 
 			this.starBuffer3 = new VertexBuffer();
 			BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer3 = this.drawStars3(bufferbuilder3);
-			this.starBuffer3.bind();
-			this.starBuffer3.upload(bufferbuilder$renderedbuffer3);
-			VertexBuffer.unbind();
+			if (this.starBuffer3 != null) {
+				this.starBuffer3.bind();
+				this.starBuffer3.upload(bufferbuilder$renderedbuffer3);
+				VertexBuffer.unbind();
+			}
 	}
 	private BufferBuilder.RenderedBuffer drawStars2(BufferBuilder pBuilder) {
 		RandomSource randomsource = RandomSource.create(92410L);
@@ -617,6 +629,7 @@ public class LevelRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "renderSky", at = @At("HEAD"), cancellable = true)
     private void renderSky(PoseStack pPoseStack, Matrix4f pProjectionMatrix, float pPartialTick, Camera camera, boolean thing, Runnable runnable, CallbackInfo info) {
+		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
 		ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();
 		if(this.minecraft != null) {
  		float rain_det = 0;
@@ -704,14 +717,18 @@ public class LevelRendererMixin {
             this.starBuffer.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
             VertexBuffer.unbind();
             RenderSystem.setShaderColor(f10, f10, f10, 0.67F);
-            this.starBuffer2.bind();
-            this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-            VertexBuffer.unbind();
+            if (this.starBuffer2 != null) {
+                this.starBuffer2.bind();
+                this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+                VertexBuffer.unbind();
+            }
             
             RenderSystem.setShaderColor(f10, f10, f10, 0.33F);
-            this.starBuffer3.bind();
-            this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-            VertexBuffer.unbind();
+            if (this.starBuffer3 != null) {
+                this.starBuffer3.bind();
+                this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+                VertexBuffer.unbind();
+            }
             
             runnable.run();
         }
@@ -869,14 +886,18 @@ public class LevelRendererMixin {
               VertexBuffer.unbind();
               
               RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, starBrightness2);
-              this.starBuffer2.bind();
-              this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-              VertexBuffer.unbind();
+              if (this.starBuffer2 != null) {
+                  this.starBuffer2.bind();
+                  this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+                  VertexBuffer.unbind();
+              }
               
               RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, starBrightness3);
-              this.starBuffer3.bind();
-              this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-              VertexBuffer.unbind();
+              if (this.starBuffer3 != null) {
+                  this.starBuffer3.bind();
+                  this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+                  VertexBuffer.unbind();
+              }
               runnable.run();
           }
           
@@ -1120,14 +1141,18 @@ public class LevelRendererMixin {
             VertexBuffer.unbind();
             
             RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, starBrightness2);
-            this.starBuffer2.bind();
-            this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-            VertexBuffer.unbind();
+            if (this.starBuffer2 != null) {
+                this.starBuffer2.bind();
+                this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+                VertexBuffer.unbind();
+            }
             
             RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, starBrightness3);
-            this.starBuffer3.bind();
-            this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-            VertexBuffer.unbind();
+            if (this.starBuffer3 != null) {
+                this.starBuffer3.bind();
+                this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+                VertexBuffer.unbind();
+            }
             runnable.run();
             runnable.run();
         }
@@ -1223,13 +1248,17 @@ public class LevelRendererMixin {
     	              this.starBuffer.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
     	              VertexBuffer.unbind();
     	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.67F);
-    	              this.starBuffer2.bind();
-    	              this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-    	              VertexBuffer.unbind();
+    	              if (this.starBuffer2 != null) {
+    	                  this.starBuffer2.bind();
+    	                  this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+    	                  VertexBuffer.unbind();
+    	              }
     	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.33F);
-    	              this.starBuffer3.bind();
-    	              this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-    	              VertexBuffer.unbind();
+    	              if (this.starBuffer3 != null) {
+    	                  this.starBuffer3.bind();
+    	                  this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+    	                  VertexBuffer.unbind();
+    	              }
     	              runnable.run();
     	          }
       	          float NS = 2.0F;
@@ -1356,16 +1385,22 @@ public class LevelRendererMixin {
   	              this.starBuffer.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
   	              VertexBuffer.unbind();
   	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.67F);
-  	              this.starBuffer2.bind();
-  	              this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-  	              VertexBuffer.unbind();
+  	              if (this.starBuffer2 != null) {
+  	                  this.starBuffer2.bind();
+  	                  this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+  	                  VertexBuffer.unbind();
+  	              }
   	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.33F);
-  	              this.starBuffer3.bind();
-  	              this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-  	              VertexBuffer.unbind();
+  	              if (this.starBuffer3 != null) {
+  	                  this.starBuffer3.bind();
+  	                  this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+  	                  VertexBuffer.unbind();
+  	              }
   	              runnable.run();
   	          }
   	            RenderSystem.setShaderColor(1, 1, 1, 1);
+  	            pPoseStack.popPose();
+  	            RenderSystem.depthMask(true);
   	      }
     	if (player_dim == NorthstarDimensions.EARTH_ORBIT_DIM_KEY) {
   	      float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
@@ -1401,13 +1436,17 @@ public class LevelRendererMixin {
   	              this.starBuffer.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
   	              VertexBuffer.unbind();
   	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.67F);
-  	              this.starBuffer2.bind();
-  	              this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-  	              VertexBuffer.unbind();
+  	              if (this.starBuffer2 != null) {
+  	                  this.starBuffer2.bind();
+  	                  this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+  	                  VertexBuffer.unbind();
+  	              }
   	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.33F);
-  	              this.starBuffer3.bind();
-  	              this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-  	              VertexBuffer.unbind();
+  	              if (this.starBuffer3 != null) {
+  	                  this.starBuffer3.bind();
+  	                  this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+  	                  VertexBuffer.unbind();
+  	              }
   	              runnable.run();
   	          }
   	          
@@ -1518,13 +1557,17 @@ public class LevelRendererMixin {
   	              this.starBuffer.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
   	              VertexBuffer.unbind();
   	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.67F);
-  	              this.starBuffer2.bind();
-  	              this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-  	              VertexBuffer.unbind();
+  	              if (this.starBuffer2 != null) {
+  	                  this.starBuffer2.bind();
+  	                  this.starBuffer2.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+  	                  VertexBuffer.unbind();
+  	              }
   	              RenderSystem.setShaderColor(starBrightness, starBrightness, starBrightness, 0.33F);
-  	              this.starBuffer3.bind();
-  	              this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
-  	              VertexBuffer.unbind();
+  	              if (this.starBuffer3 != null) {
+  	                  this.starBuffer3.bind();
+  	                  this.starBuffer3.drawWithShader(pPoseStack.last().pose(), pProjectionMatrix, GameRenderer.getPositionShader());
+  	                  VertexBuffer.unbind();
+  	              }
   	              runnable.run();
   	          }
   	          
@@ -1624,6 +1667,7 @@ public class LevelRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "renderSky", at = @At("TAIL"), cancellable = true)
     private void renderSky2(PoseStack pPoseStack, Matrix4f pProjectionMatrix, float pPartialTick, Camera camera, boolean thing, Runnable runnable, CallbackInfo info) {
+		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
 		if(this.minecraft != null) {
 		ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();
     	if (player_dim == Level.OVERWORLD)
@@ -1695,6 +1739,7 @@ public class LevelRendererMixin {
 	@SuppressWarnings("resource")
 	@Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
    public void renderClouds(PoseStack pPoseStack, Matrix4f pProjectionMatrix, float pPartialTick, double pCamX, double pCamY, double pCamZ, CallbackInfo info) {
+		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
 		ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();
 		if(this.minecraft != null) {
 	    float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
