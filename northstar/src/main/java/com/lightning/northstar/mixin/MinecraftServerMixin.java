@@ -24,7 +24,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -52,7 +52,6 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.PatrolSpawner;
 import net.minecraft.world.level.levelgen.PhantomSpawner;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.storage.CommandStorage;
 import net.minecraft.world.level.storage.DerivedLevelData;
@@ -92,11 +91,8 @@ public class MinecraftServerMixin{
 		    this.storageSource = null;
 			this.functionManager = null;
 			this.worldData = null;
-		      if (!this.worldData.worldGenSettings().dimensions().containsKey(LevelStem.OVERWORLD)) {
-		         throw new IllegalStateException("Missing Overworld dimension data");
-		      } else {
-		         this.executor = Util.backgroundExecutor();
-		      }
+		      // In 1.21.1, dimensions check is done via registries().compositeAccess() in the real constructor
+		      this.executor = Util.backgroundExecutor();
 		   }
 	
 
@@ -106,7 +102,7 @@ public class MinecraftServerMixin{
    
 
     private void readScoreboard(DimensionDataStorage pDataStorage) {
-        pDataStorage.computeIfAbsent(this.getScoreboard()::createData, this.getScoreboard()::createData, "scoreboard");
+        pDataStorage.computeIfAbsent(this.getScoreboard().dataFactory(), "scoreboard");
     }
     public ServerScoreboard getScoreboard() {
         return this.scoreboard;
@@ -117,7 +113,7 @@ public class MinecraftServerMixin{
            pLevelData.setSpawn(BlockPos.ZERO.above(80), 0.0F);
         } else {
            ServerChunkCache serverchunkcache = pLevel.getChunkSource();
-           if (net.neoforged.neoforge.event.ForgeEventFactory.onCreateWorldSpawn(pLevel, pLevelData)) return;
+           if (net.neoforged.neoforge.event.EventHooks.onCreateWorldSpawn(pLevel, pLevelData)) return;
            ChunkPos chunkpos = new ChunkPos(serverchunkcache.randomState().sampler().findSpawnPosition());
            int i = serverchunkcache.getGenerator().getSpawnHeight(pLevel);
            if (i < pLevel.getMinBuildHeight()) {
@@ -152,8 +148,10 @@ public class MinecraftServerMixin{
            }
 
            if (pGenerateBonusChest) {
-              ConfiguredFeature<?, ?> configuredfeature = MiscOverworldFeatures.BONUS_CHEST.value();
-              configuredfeature.place(pLevel, serverchunkcache.getGenerator(), pLevel.random, new BlockPos(pLevelData.getXSpawn(), pLevelData.getYSpawn(), pLevelData.getZSpawn()));
+              pLevel.registryAccess()
+                  .registry(Registries.CONFIGURED_FEATURE)
+                  .flatMap(reg -> reg.getHolder(MiscOverworldFeatures.BONUS_CHEST))
+                  .ifPresent(holder -> holder.value().place(pLevel, serverchunkcache.getGenerator(), pLevel.random, pLevelData.getSpawnPos()));
            }
 
         }

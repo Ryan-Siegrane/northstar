@@ -1,44 +1,43 @@
 {
-	"required": true,
-	"priority": 1200,
-	"package": "com.lightning.northstar.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"mixins": [
-	"GravityStuffMixin",
-	"OxygenAndTempEntityMixin",
-	"ContraptionTestMixin",
-	"BucketItemMixin",
-	"CompassMixin",
-	"ServerLevelMixin",
-	"WindmillBearingBlockEntityMixin",
-	"MinecraftServerMixin",
-	"MobMixin",
-	"PlayerMixin",
-	"gravitystuff.AbstractArrowGravityMixin",
-	"gravitystuff.AbstractMinecartGravityMixin",
-	"gravitystuff.BoatGravityMixin",
-	"gravitystuff.ItemEntityGravityMixin",
-	"gravitystuff.ThrowableProjectileGravityMixin",
-
-	"blockstuff.FluidStateMixin",
-	"blockstuff.IceBlockMixin",
-	"blockstuff.FireBlockMixin",
-	"blockstuff.TorchMixin",
-	"blockstuff.WallTorchMixin",
-	"blockstuff.TorchItemMixin",
-	"blockstuff.CandleBlockMixin",
-	"blockstuff.CampfireBlockMixin",
-	"blockstuff.LanternBlockMixin"
-	],
-	"client": [
-	"dimensionstuff.DimensionSpecialEffectsMixin",
-	"dimensionstuff.LevelRendererMixin",
-	"dimensionstuff.FogRendererMixin",
-	"LivingEntityRendererMixin",
-	"PlayerFrostEffectMixin"
-	],
-	"minVersion": "0.8.5",
-	"injectors": {
+  "required": true,
+  "priority": 1200,
+  "package": "com.lightning.northstar.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8.5",
+  "mixins": [
+    "GravityStuffMixin",
+    "OxygenAndTempEntityMixin",
+    "ContraptionTestMixin",
+    "BucketItemMixin",
+    "CompassMixin",
+    "ServerLevelMixin",
+    "WindmillBearingBlockEntityMixin",
+    "MinecraftServerMixin",
+    "MobMixin",
+    "PlayerMixin",
+    "gravitystuff.AbstractArrowGravityMixin",
+    "gravitystuff.AbstractMinecartGravityMixin",
+    "gravitystuff.BoatGravityMixin",
+    "gravitystuff.ItemEntityGravityMixin",
+    "gravitystuff.ThrowableProjectileGravityMixin",
+    "blockstuff.FluidStateMixin",
+    "blockstuff.IceBlockMixin",
+    "blockstuff.FireBlockMixin",
+    "blockstuff.TorchMixin",
+    "blockstuff.WallTorchMixin",
+    "blockstuff.TorchItemMixin",
+    "blockstuff.CandleBlockMixin",
+    "blockstuff.CampfireBlockMixin",
+    "blockstuff.LanternBlockMixin"
+  ],
+  "client": [
+    "dimensionstuff.DimensionSpecialEffectsMixin",
+    "dimensionstuff.LevelRendererMixin",
+    "dimensionstuff.FogRendererMixin",
+    "LivingEntityRendererMixin",
+    "PlayerFrostEffectMixin"
+  ],
+  "injectors": {
     "defaultRequire": 1
   }
 }

@@ -1,7 +1,10 @@
 package com.lightning.northstar.world;
 
+import com.lightning.northstar.util.NbtCompat;
+
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map.Entry;
 
@@ -35,18 +38,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.event.TickEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 
-@EventBusSubscriber(modid = Northstar.MOD_ID, bus = Bus.FORGE)
+@EventBusSubscriber
 public class OxygenStuff {
 	public static HashMap<BlockPos, Integer> oxygenBlocks = new HashMap<BlockPos, Integer>();
 	public static HashMap<Set<BlockPos>,ResourceKey<Level>> oxygenSources = new HashMap<Set<BlockPos>,ResourceKey<Level>>();
 	public static HashMap<Set<BlockPos>,ResourceKey<Level>> tickingQueue = new HashMap<Set<BlockPos>,ResourceKey<Level>>();
-	public static List<LivingEntity> oxygenatedEntities = new ArrayList<LivingEntity>();
+	public static Set<LivingEntity> oxygenatedEntities = new HashSet<LivingEntity>();
 	public static int power = 2000;
 	public static int maximumOxy = 2000;
 	public static boolean debugMode = false;
@@ -65,10 +67,10 @@ public class OxygenStuff {
     	return false;
 	}
 	@SubscribeEvent
-    public static void onWorldTick(TickEvent.LevelTickEvent event){
-		if(!event.level.isClientSide)
+    public static void onWorldTick(LevelTickEvent.Post event){
+		if(!event.getLevel().isClientSide)
 			return;
-    	long t = event.level.getGameTime();
+    	long t = event.getLevel().getGameTime();
     	if(InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_KEY_O)){
 				debugMode = true;
 		}else {
@@ -77,9 +79,9 @@ public class OxygenStuff {
     	if(t % 40 == 0 && debugMode) {
     		try {
 	    		for(Entry<Set<BlockPos>, ResourceKey<Level>> blocks:	oxygenSources.entrySet()) {
-	    			if(blocks.getValue() == event.level.dimension()) {
+	    			if(blocks.getValue() == event.getLevel().dimension()) {
 	    				for(BlockPos pos : blocks.getKey()) {
-	    					event.level.addParticle(new GlowstoneParticleData(), pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0,0,0);
+	    					event.getLevel().addParticle(new GlowstoneParticleData(), pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0,0,0);
 	    				}
 	    			}
 	    			
@@ -196,13 +198,12 @@ public class OxygenStuff {
 	}
 	
 	public static void register() {
-		System.out.println("Checking for oxygen for " + Northstar.MOD_ID);
 	}
 	@SuppressWarnings("unused")
 	@SubscribeEvent
-	public static void onUpdateLivingEntity(LivingTickEvent event) {
-		LivingEntity entity = event.getEntity();
-		Level world = entity.level;
+	public static void onUpdateLivingEntity(EntityTickEvent.Post event) {
+		if (!(event.getEntity() instanceof LivingEntity entity)) return;
+		Level world = entity.level();
 		boolean tick = world.getGameTime() % 20 == 0;
 		if (world == null)
 			return;
@@ -222,9 +223,10 @@ public class OxygenStuff {
 				for(ItemStack armor : entity.getArmorSlots()) {
 					if(armor.is(NorthstarItemTags.OXYGEN_SEALING.tag))
 						sealedArmorCount++;
-					if(armor.getTag() == null)
+					CompoundTag armorTag = NbtCompat.getTag(armor);
+					if(armorTag == null)
 						continue;
-					if(armor.getTag().contains("Oxygen") && (armor.is(NorthstarTags.NorthstarItemTags.OXYGEN_SOURCES.tag)) && armor.getTag().getInt("Oxygen") > 0 && !OxygenStuff.checkForAir(entity)) {
+					if(armorTag.contains("Oxygen") && (armor.is(NorthstarTags.NorthstarItemTags.OXYGEN_SOURCES.tag)) && armorTag.getInt("Oxygen") > 0 && !OxygenStuff.checkForAir(entity)) {
 						depleteOxy(armor);
 						oxyflag = true;
 					}
@@ -243,11 +245,11 @@ public class OxygenStuff {
 		
 	}
     public static boolean checkForAir(LivingEntity entity) {
-    	if(entity.level.isClientSide)
+    	if(entity.level().isClientSide)
     		return false;
 	    	try {
 	    		for(Entry<Set<BlockPos>, ResourceKey<Level>> blocks:	oxygenSources.entrySet()) {
-	    			if(blocks.getValue() == entity.level.dimension()) {
+	    			if(blocks.getValue() == entity.level().dimension()) {
 	    				if((blocks.getKey().contains(entity.blockPosition()) || blocks.getKey().contains(entity.blockPosition().above()))) {
 	    					return true;
 	    				}
@@ -261,14 +263,14 @@ public class OxygenStuff {
 		return false;
 	}
 	public static void depleteOxy(ItemStack stack) {
-		CompoundTag tag = stack.getTag();
-		ListTag lore = new ListTag();
+		CompoundTag tag = NbtCompat.getOrCreateTag(stack);
 		int oxy = tag.getInt("Oxygen");
 		int newOxy = Mth.clamp(oxy - 1, 0, 5000);
-		lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "Oxygen: " + newOxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
 		tag.remove("Oxygen");
 		tag.putInt("Oxygen", newOxy);
-		stack.getOrCreateTagElement("display").put("Lore", lore);
+		NbtCompat.setTag(stack, tag);
+		Component loreComponent = Component.literal("Oxygen: " + newOxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
+		stack.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(loreComponent)));
 	}
 
 }

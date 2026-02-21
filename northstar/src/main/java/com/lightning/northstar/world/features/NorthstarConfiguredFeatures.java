@@ -24,7 +24,8 @@ import com.lightning.northstar.world.features.trunkplacers.WilterTrunkPlacer;
 import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
 
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformFloat;
@@ -47,7 +48,7 @@ import java.util.function.Supplier;
 
 public class NorthstarConfiguredFeatures {
     public static final DeferredRegister<ConfiguredFeature<?, ?>> CONFIGURED_FEATURES =
-            DeferredRegister.create(Registry.CONFIGURED_FEATURE_REGISTRY, Northstar.MOD_ID);
+            DeferredRegister.create(Registries.CONFIGURED_FEATURE, Northstar.MOD_ID);
     
 	@SuppressWarnings("deprecation")
 	public static final Supplier<ConfiguredFeature<?, ?>> COILER =
@@ -55,11 +56,11 @@ public class NorthstarConfiguredFeatures {
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.COILER_LOG.get()),
             		new CoilerTrunkPlacer(6, 1, 9, UniformInt.of(1, 4), 0.5F, UniformInt.of(0, 1),
-            		Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(-1, 1)),
+            		BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(-1, 1)),
                     BlockStateProvider.simple(NorthstarBlocks.COILER_LEAVES.get()),
                     new CoilerFoliagePlacer(ConstantInt.of(4), ConstantInt.of(0)), Optional.of
             		(new MangroveRootPlacer(UniformInt.of(2,4), BlockStateProvider.simple(NorthstarBlocks.COILER_LOG.get()), Optional.of(new AboveRootPlacement(BlockStateProvider.simple(Blocks.AIR), 0.5F)),
-            		new MangroveRootPlacement(Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH), HolderSet.direct(Block::builtInRegistryHolder, Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS),
+            		new MangroveRootPlacement(BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH), HolderSet.direct(Block::builtInRegistryHolder, Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS),
             		BlockStateProvider.simple(NorthstarBlocks.COILER_LOG.get()), 8, 15, 0.2F))),
                     new TwoLayersFeatureSize(3, 0, 2)).build()));
 	
@@ -69,7 +70,7 @@ public class NorthstarConfiguredFeatures {
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.WILTER_LOG.get()),
             		new WilterTrunkPlacer(9, 1, 5, UniformInt.of(4, 4), 0.5F, UniformInt.of(0, 1),
-            		Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(-1, 1)),
+            		BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(-1, 1)),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));
@@ -80,7 +81,7 @@ public class NorthstarConfiguredFeatures {
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LOG.get()),
             		new ArgyreTrunkPlacer(32, 24, 20, UniformInt.of(4, 4), 0.5F, UniformInt.of(0, 1),
-            		Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(1, 1)),
+            		BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(1, 1)),
                     BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -89,7 +90,7 @@ public class NorthstarConfiguredFeatures {
             CONFIGURED_FEATURES.register("spike_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.SPIKE_FUNGUS_BLOCK.get()),
-            		new SpikeTrunkPlacer(8, 1, 4, UniformInt.of(4, 4), Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH)),
+            		new SpikeTrunkPlacer(8, 1, 4, UniformInt.of(4, 4), BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH)),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -98,7 +99,7 @@ public class NorthstarConfiguredFeatures {
             CONFIGURED_FEATURES.register("bloom_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_STEM_BLOCK.get()),
-            		new BloomTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_BLOCK.get())),
+            		new BloomTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_BLOCK.get())),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -107,7 +108,7 @@ public class NorthstarConfiguredFeatures {
             CONFIGURED_FEATURES.register("roof_bloom_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_STEM_BLOCK.get()),
-            		new RoofBloomTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_BLOCK.get())),
+            		new RoofBloomTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.BLOOM_FUNGUS_BLOCK.get())),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -116,7 +117,7 @@ public class NorthstarConfiguredFeatures {
             CONFIGURED_FEATURES.register("plate_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_STEM_BLOCK.get()),
-            		new PlateTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_CAP_BLOCK.get())),
+            		new PlateTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_CAP_BLOCK.get())),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -125,7 +126,7 @@ public class NorthstarConfiguredFeatures {
             CONFIGURED_FEATURES.register("roof_plate_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_STEM_BLOCK.get()),
-            		new RoofPlateTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_CAP_BLOCK.get())),
+            		new RoofPlateTrunkPlacer(3, 1, 2, UniformInt.of(4, 4), BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.PLATE_FUNGUS_CAP_BLOCK.get())),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -134,7 +135,7 @@ public class NorthstarConfiguredFeatures {
             CONFIGURED_FEATURES.register("tower_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_STEM_BLOCK.get()),
-            		new TowerTrunkPlacer(8, 1, 4, UniformInt.of(4, 4), Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_CAP_BLOCK.get())),
+            		new TowerTrunkPlacer(8, 1, 4, UniformInt.of(4, 4), BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_CAP_BLOCK.get())),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -143,7 +144,7 @@ public class NorthstarConfiguredFeatures {
             CONFIGURED_FEATURES.register("roof_tower_fungus", () ->
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_STEM_BLOCK.get()),
-            		new RoofTowerTrunkPlacer(8, 1, 4, UniformInt.of(4, 4), Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_CAP_BLOCK.get())),
+            		new RoofTowerTrunkPlacer(8, 1, 4, UniformInt.of(4, 4), BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), BlockStateProvider.simple(NorthstarBlocks.TOWER_FUNGUS_CAP_BLOCK.get())),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));	
@@ -154,7 +155,7 @@ public class NorthstarConfiguredFeatures {
             new ConfiguredFeature<>((Feature<AlienTreeConfig>) NorthstarFeatures.NATURAL_ARGYRE.get(), new AlienTreeConfig.AlienTreeConfigBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LOG.get()),
             		BlockStateProvider.simple(Blocks.GLOWSTONE), new ArgyreCeilingTrunkPlacer(32, 24, 20, UniformInt.of(4, 4), 0.5F, UniformInt.of(0, 1),
-            		Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(1, 1)),
+            		BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(1, 1)),
                     BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));
@@ -164,7 +165,7 @@ public class NorthstarConfiguredFeatures {
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LOG.get()),
             		new ArgyreSaplingTrunkPlacer(12, 1, 10, UniformInt.of(4, 4), 0.5F, UniformInt.of(0, 1),
-            		Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(1, 1)),
+            		BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(1, 1)),
                     BlockStateProvider.simple(NorthstarBlocks.ARGYRE_LEAVES.get()),
                     new CoilerFoliagePlacer(ConstantInt.of(4), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(3, 0, 2)).build()));	
@@ -174,7 +175,7 @@ public class NorthstarConfiguredFeatures {
             new ConfiguredFeature<>(Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder
             		(BlockStateProvider.simple(NorthstarBlocks.CALORIAN_LOG.get()),
             		new TestSaplingTrunkPlacer(90, 2, 12, UniformInt.of(4, 4), 0.5F, UniformInt.of(0, 1),
-            		Registry.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(-1, 1)),
+            		BuiltInRegistries.BLOCK.getOrCreateTag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH), UniformInt.of(-1, 1)),
                     BlockStateProvider.simple(NorthstarBlocks.WILTER_LEAVES.get()),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
                     new TwoLayersFeatureSize(2, 0, 2)).build()));

@@ -10,6 +10,7 @@ import com.lightning.northstar.particle.SnowflakeParticleData;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +21,11 @@ public class PlayerFrostEffectMixin {
 	
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
 	private void attack(Entity pTarget, CallbackInfo info) {
-    	int j = EnchantmentHelper.getEnchantmentLevel(NorthstarEnchantments.FROSTBITE.get(), (Player)(Object) this);
+    	Player player = (Player)(Object) this;
+    	var registry = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+    	var holderOpt = registry.get(NorthstarEnchantments.FROSTBITE);
+    	if (holderOpt.isEmpty()) return;
+    	int j = EnchantmentHelper.getEnchantmentLevel(holderOpt.get(), player);
         if (pTarget instanceof LivingEntity) {
             if (j > 0) {
             	frost(pTarget);

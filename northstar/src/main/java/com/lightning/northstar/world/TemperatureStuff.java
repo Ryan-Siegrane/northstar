@@ -30,12 +30,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 
-@EventBusSubscriber(modid = Northstar.MOD_ID, bus = Bus.FORGE)
+@EventBusSubscriber
 public class TemperatureStuff {
 	public static HashMap<HashMap<BlockPos, Integer>,ResourceKey<Level>> temperatureSources = new HashMap<HashMap<BlockPos, Integer>, ResourceKey<Level>>();
 	public static int maxSize = 24;
@@ -43,10 +42,10 @@ public class TemperatureStuff {
 	public static boolean debugMode = false;
 	
 	@SubscribeEvent
-	public static void onWorldTick(TickEvent.LevelTickEvent event){
-		if(!event.level.isClientSide)
+	public static void onWorldTick(LevelTickEvent.Post event){
+		if(!event.getLevel().isClientSide)
 			return;
-    	long t = event.level.getGameTime();
+    	long t = event.getLevel().getGameTime();
     	if(loadBuffer <= 70)
     		loadBuffer++;
     	
@@ -55,16 +54,16 @@ public class TemperatureStuff {
 		}else {
 			debugMode = false;
 		}
-    	if(t % 40 == 0 && event.level.isClientSide && debugMode) {
+    	if(t % 40 == 0 && event.getLevel().isClientSide && debugMode) {
     		try {
 	    		for(Entry<HashMap<BlockPos, Integer>, ResourceKey<Level>> blocks:	temperatureSources.entrySet()) {
 	    			if(blocks == null)
 	    				continue;
-	    			if(blocks.getValue() == event.level.dimension()) {
+	    			if(blocks.getValue() == event.getLevel().dimension()) {
 	    				for(BlockPos pos : blocks.getKey().keySet()) {
 	    					if(pos == null)
 	    						continue;
-	        				event.level.addParticle(ParticleTypes.FLAME, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0,0,0);
+	        				event.getLevel().addParticle(ParticleTypes.FLAME, pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f, 0,0,0);
 	    				}
 	    			}
 	    			
@@ -160,7 +159,7 @@ public class TemperatureStuff {
 		
 	}
 	public static int getTempForEntity(Entity entity) {
-		ResourceKey<Level> level = entity.level.dimension();
+		ResourceKey<Level> level = entity.level().dimension();
 		BlockPos pos = entity.blockPosition();
 		try {
 			if(!temperatureSources.containsValue(level) && level != NorthstarDimensions.MERCURY_DIM_KEY)
@@ -179,7 +178,7 @@ public class TemperatureStuff {
 			//idk this tends to break for some reason
 		}
 		if(level == NorthstarDimensions.MERCURY_DIM_KEY) {
-			if(entity.level.canSeeSky(pos) && !entity.level.isNight()) {
+			if(entity.level().canSeeSky(pos) && !entity.level().isNight()) {
 				return 434;}
 			else {return -200;}
 		}
@@ -284,7 +283,6 @@ public class TemperatureStuff {
 	
 
 	public static void register() {
-		System.out.println("Calculating temperatures for " + Northstar.MOD_ID);
 	}
 	
 	

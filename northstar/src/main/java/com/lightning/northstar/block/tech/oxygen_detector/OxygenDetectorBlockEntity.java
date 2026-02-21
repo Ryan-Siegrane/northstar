@@ -24,15 +24,17 @@ public class OxygenDetectorBlockEntity extends SmartBlockEntity {
 	
 	@Override
 	public void tick() {
-		BlockState currentState = this.level.getBlockState(worldPosition);
+		// Only check oxygen every 20 ticks - oxygen sources don't change that frequently
+		if(level != null && level.getGameTime() % 20 != 0) return;
+		BlockState currentState = this.getLevel().getBlockState(worldPosition);
 		Direction dir = currentState.getValue(OxygenDetectorBlock.FACING);
 		BlockPos facingpos = worldPosition.relative(dir);
 		boolean oxyflag = OxygenStuff.hasOxygen(facingpos, level.dimension());
 
 		if(oxyflag && !currentState.getValue(OxygenDetectorBlock.POWERED)) {
-			this.level.setBlock(worldPosition, currentState.setValue(OxygenDetectorBlock.POWERED, true), 3);
+			this.getLevel().setBlock(worldPosition, currentState.setValue(OxygenDetectorBlock.POWERED, true), 3);
 		}else if(!oxyflag && currentState.getValue(OxygenDetectorBlock.POWERED)){
-			this.level.setBlock(worldPosition, currentState.setValue(OxygenDetectorBlock.POWERED, false), 3);
+			this.getLevel().setBlock(worldPosition, currentState.setValue(OxygenDetectorBlock.POWERED, false), 3);
 		}
 	}
 

@@ -8,12 +8,12 @@ import com.lightning.northstar.particle.SnowflakeParticleData;
 import com.lightning.northstar.world.TemperatureStuff;
 import com.lightning.northstar.world.dimension.NorthstarPlanets;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.equipment.goggles.IHaveHoveringInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import net.createmod.catnip.utility.lang.Lang;
+import com.lightning.northstar.util.Lang;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,7 +23,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation, IHaveHoveringInformation{
+public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation{
 	private HashMap<BlockPos, Integer> TEMP_ZONES = new HashMap<BlockPos, Integer>();
 	public int temp = 20;
 	public int tempChange = 0;
@@ -47,11 +47,11 @@ public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implemen
 	@Override   
 	public void tick() {
 		super.tick();
-		if(this.level.getGameTime() % 40 == 0) {
+		if(this.getLevel().getGameTime() % 40 == 0) {
 			maxSize = (int) (Math.abs(this.speed) * 20);
 			if(Math.abs(this.speed) > 0 && !this.overStressed) 
-			{addParticles(this.temp > NorthstarPlanets.getPlanetTemp(this.level.dimension()) && level.isClientSide, this.speed / 64);}
-//			if(this.level.isClientSide)
+			{addParticles(this.temp > NorthstarPlanets.getPlanetTemp(this.getLevel().dimension()) && level.isClientSide, this.speed / 64);}
+//			if(this.getLevel().isClientSide)
 //				return;
 //			System.out.println(entity.temp);
 //			System.out.println("size X: " + entity.sizeX);
@@ -60,18 +60,18 @@ public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implemen
 //			System.out.println("offset X: " + entity.offsetX);
 //			System.out.println("offset Y: " + entity.offsetY);
 //			System.out.println("offset Z: " + entity.offsetZ);
-//			System.out.println("PLANET TEMP DIF: " + Math.abs(NorthstarPlanets.getPlanetTemp(this.level.dimension()) - this.temp) / 2);
+//			System.out.println("PLANET TEMP DIF: " + Math.abs(NorthstarPlanets.getPlanetTemp(this.getLevel().dimension()) - this.temp) / 2);
 			if(Math.abs(this.speed) > 0 && !this.overStressed) {
 				if(!this.TEMP_ZONES.containsKey(this.getBlockPos())) 
 				{this.TEMP_ZONES.put(this.getBlockPos().above(), this.temp);}
 				
 				if(!TemperatureStuff.temperatureSources.containsKey(this.TEMP_ZONES)) 
-				{TemperatureStuff.temperatureSources.put(this.TEMP_ZONES,this.level.dimension());}
+				{TemperatureStuff.temperatureSources.put(this.TEMP_ZONES,this.getLevel().dimension());}
 				
 				if(this.envFill)
 				{HashMap<BlockPos, Integer> newList = new HashMap<BlockPos, Integer>();
 					 newList.put(getBlockPos().above(),temp);
-				 TemperatureStuff.spreadTemp(this.level, newList, maxSize, this.temp);
+				 TemperatureStuff.spreadTemp(this.getLevel(), newList, maxSize, this.temp);
 				  if(!newList.equals(TEMP_ZONES)) {
 					  HashMap<BlockPos, Integer> temptemp_zones = TEMP_ZONES;
 					  if(temptemp_zones.get(worldPosition.above()) == newList.get(worldPosition.above())) {
@@ -85,7 +85,7 @@ public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implemen
 				  this.prevEnvFill = envFill;
 				  
 				 }
-				else {if(this.prevEnvFill) {removeTemp(this);this.prevEnvFill = false;}TemperatureStuff.markTemp(this.getBlockPos(), this.level, this.TEMP_ZONES, this.temp, this.sizeX, this.sizeY, this.sizeZ, this.offsetX, this.offsetY, this.offsetZ);}
+				else {if(this.prevEnvFill) {removeTemp(this);this.prevEnvFill = false;}TemperatureStuff.markTemp(this.getBlockPos(), this.getLevel(), this.TEMP_ZONES, this.temp, this.sizeX, this.sizeY, this.sizeZ, this.offsetX, this.offsetY, this.offsetZ);}
 			}
 			else {
 				removeTemp(this);
@@ -175,7 +175,7 @@ public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implemen
 	}
 	
 	@Override
-	public void write(CompoundTag tag, boolean clientPacket) {
+	public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
 		tag.putInt("sizeX", sizeX);
 		tag.putInt("sizeY", sizeY);
 		tag.putInt("sizeZ", sizeZ);
@@ -187,11 +187,11 @@ public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implemen
 		tag.putBoolean("envFill", envFill);
 		
 		tag.putInt("temp", this.temp);
-		super.write(tag, clientPacket);
+		super.write(tag, registries, clientPacket);
 	}
 	
 	@Override
-	protected void read(CompoundTag tag, boolean clientPacket) {		
+	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {		
 		sizeX = tag.getInt("sizeX");
 		sizeY = tag.getInt("sizeY");
 		sizeZ = tag.getInt("sizeZ");
@@ -203,6 +203,6 @@ public class TemperatureRegulatorBlockEntity extends KineticBlockEntity implemen
 		envFill = tag.getBoolean("envFill");
 		
 		temp = tag.getInt("temp");
-		super.read(tag, clientPacket);
+		super.read(tag, registries, clientPacket);
 	}
 }

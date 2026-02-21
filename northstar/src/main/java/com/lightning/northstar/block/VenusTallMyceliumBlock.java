@@ -8,6 +8,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +18,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class VenusTallMyceliumBlock extends BushBlock {
+	public static final MapCodec<VenusTallMyceliumBlock> CODEC = simpleCodec(VenusTallMyceliumBlock::new);
+
+	@Override
+	protected MapCodec<? extends VenusTallMyceliumBlock> codec() {
+		return CODEC;
+	}
+
 	protected static final BooleanProperty IS_ON_CEILING = BooleanProperty.create("is_on_ceiling");
 	protected static final VoxelShape CEILING_SHAPE = Block.box(2.0D, 3.0D, 2.0D, 14.0D, 16.0D, 14.0D);
 	protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 13.0D, 14.0D);
@@ -44,7 +52,7 @@ public class VenusTallMyceliumBlock extends BushBlock {
 			if (blockstate.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
 				return true;
 			} else {
-				return blockstate.canSustainPlant(pLevel, blockpos, net.minecraft.core.Direction.DOWN, this);
+				return blockstate.isFaceSturdy(pLevel, blockpos, net.minecraft.core.Direction.DOWN);
 			}
 		}else {
 			BlockPos blockpos = pPos.below();
@@ -52,7 +60,7 @@ public class VenusTallMyceliumBlock extends BushBlock {
 			if (blockstate.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
 				return true;
 			} else {
-				return blockstate.canSustainPlant(pLevel, blockpos, net.minecraft.core.Direction.UP, this);
+				return blockstate.isFaceSturdy(pLevel, blockpos, net.minecraft.core.Direction.UP);
 			}
 		}
 	}	
@@ -62,7 +70,6 @@ public class VenusTallMyceliumBlock extends BushBlock {
 	@Nullable
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext pContext) {
-		System.out.println(pContext.getClickedFace());
 		return this.defaultBlockState().setValue(IS_ON_CEILING, pContext.getClickedFace() == Direction.DOWN);  
 	}
 }

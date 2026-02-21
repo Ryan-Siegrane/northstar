@@ -7,6 +7,7 @@ import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -37,8 +38,11 @@ public class SolarPanelBlockEntity extends GeneratingKineticBlockEntity {
 	}
 	
 	public void determineAndApplySunlightScore() {
-		sunlightScore = getSunlightAtPosition(worldPosition);
-		setSunlightScoreAndUpdate(sunlightScore);
+		int newScore = getSunlightAtPosition(worldPosition);
+		if(newScore != sunlightScore) {
+			sunlightScore = newScore;
+			setSunlightScoreAndUpdate(sunlightScore);
+		}
 	}
 	
 	public int getSunlightAtPosition(BlockPos pos) {
@@ -65,15 +69,15 @@ public class SolarPanelBlockEntity extends GeneratingKineticBlockEntity {
 		else return (float) ((Mth.clamp(sunlightScore, -1, 1) * 8 / getSize()) * NorthstarPlanets.getSunMultiplier(level.dimension()));
 	}
 	@Override
-	protected void read(CompoundTag compound, boolean clientPacket) {
-		super.read(compound, clientPacket);
+	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.read(compound, registries, clientPacket);
 		sunlightScore = compound.getInt("sunlightScore");
 
 	}
 
 	@Override
-	public void write(CompoundTag compound, boolean clientPacket) {
-		super.write(compound, clientPacket);
+	public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(compound, registries, clientPacket);
 		compound.putInt("sunlightScore", sunlightScore);
 	}
 

@@ -6,7 +6,6 @@ import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,7 +23,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.NetworkHooks;
 
 public class AstronomyTableBlock extends Block implements IBE<AstronomyTableBlockEntity> {
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -71,18 +69,18 @@ public class AstronomyTableBlock extends Block implements IBE<AstronomyTableBloc
     
 	
 	 @Override
-	  public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+	  public InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, BlockHitResult pHit) {
 	        if (!pLevel.isClientSide()) {
 	            BlockEntity entity = pLevel.getBlockEntity(pPos);
 	            if(entity instanceof AstronomyTableBlockEntity) {
-	                NetworkHooks.openScreen(((ServerPlayer)pPlayer), (AstronomyTableBlockEntity)entity, pPos);
+	                ((ServerPlayer)pPlayer).openMenu((AstronomyTableBlockEntity)entity, pPos);
 
 	            } else {
 	                throw new IllegalStateException("Our Container provider is missing!");
 	            }
 	        }
 
-	        return InteractionResult.sidedSuccess(pLevel.isClientSide());
+	        return InteractionResult.SUCCESS;
 	    }
 
 	 public BlockState getStateForPlacement(BlockPlaceContext pContext) {

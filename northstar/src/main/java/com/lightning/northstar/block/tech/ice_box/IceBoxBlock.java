@@ -69,15 +69,15 @@ public class IceBoxBlock extends Block implements IBE<IceBoxBlockEntity>, IWrenc
 
 	@SuppressWarnings("deprecation")
 	@Override
-	public InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn,
+	public InteractionResult useWithoutItem(BlockState state, Level worldIn, BlockPos pos, Player player,
 		BlockHitResult hit) {
-		ItemStack heldItem = player.getItemInHand(handIn);
+		ItemStack heldItem = player.getMainHandItem();
 
 		return onBlockEntityUse(worldIn, pos, be -> {
 			if (!heldItem.isEmpty()) {
-				if (FluidHelper.tryEmptyItemIntoBE(worldIn, player, handIn, heldItem, be))
+				if (FluidHelper.tryEmptyItemIntoBE(worldIn, player, InteractionHand.MAIN_HAND, heldItem, be))
 					return InteractionResult.SUCCESS;
-				if (FluidHelper.tryFillItemFromBE(worldIn, player, handIn, heldItem, be))
+				if (FluidHelper.tryFillItemFromBE(worldIn, player, InteractionHand.MAIN_HAND, heldItem, be))
 					return InteractionResult.SUCCESS;
 
 				if (GenericItemEmptying.canItemBeEmptied(worldIn, heldItem)
@@ -85,7 +85,7 @@ public class IceBoxBlock extends Block implements IBE<IceBoxBlockEntity>, IWrenc
 					return InteractionResult.SUCCESS;
 				if (heldItem.getItem()
 					.equals(Items.SPONGE)) {
-					IFluidHandler fluidHandler = be.getCapability(Capabilities.FluidHandler.BLOCK, null);
+					IFluidHandler fluidHandler = worldIn.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
 					if (fluidHandler != null && !fluidHandler
 						.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE)
 						.isEmpty()) {
@@ -185,7 +185,7 @@ public class IceBoxBlock extends Block implements IBE<IceBoxBlockEntity>, IWrenc
 	}
 
 	@Override
-	public boolean isPathfindable(BlockState state, BlockGetter reader, BlockPos pos, PathComputationType type) {
+	public boolean isPathfindable(BlockState state, PathComputationType type) {
 		return false;
 	}
 }

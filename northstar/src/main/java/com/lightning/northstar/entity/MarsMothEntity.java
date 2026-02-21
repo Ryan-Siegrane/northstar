@@ -42,19 +42,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimationTickable {
+public class MarsMothEntity extends Monster implements GeoAnimatable {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 	private static final EntityDataAccessor<Byte> RESTING = SynchedEntityData.defineId(MarsMothEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> FLYING = SynchedEntityData.defineId(MarsMothEntity.class, EntityDataSerializers.BYTE);
@@ -81,17 +77,17 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 	private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
 		boolean resting = this.isResting();
 		if (!resting && this.isFlying()) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("fly", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = 2;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("fly"));
+			event.getController().setAnimationSpeed(2);
 		}else if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F)) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = event.getLimbSwingAmount();
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
+			event.getController().setAnimationSpeed(event.getLimbSwingAmount());
 		}else if (resting) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("sleep", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("sleep"));
+			event.getController().setAnimationSpeed(1);
 		}else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
+			event.getController().setAnimationSpeed(1);
 		}
 
 
@@ -99,10 +95,10 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 	}
 
 	@Override
-	protected void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(RESTING, (byte)0);
-		this.entityData.define(FLYING, (byte)1);
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(RESTING, (byte)0);
+		builder.define(FLYING, (byte)1);
 	}
 	
 	@Override
@@ -125,7 +121,7 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 	
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<MarsMothEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<MarsMothEntity>(this, "controller", 2, this::predicate));
 		
 	}
 	
@@ -167,7 +163,7 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 	protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
 		if (this.isFood(stack)) {
 			this.playSound(SoundEvents.CAT_EAT, 1.0F, 1.0F);
-			this.targetPosition = new BlockPos(this.getX(),this.level.getHeight(Heightmap.Types.MOTION_BLOCKING,(int) this.getX(),(int) this.getZ()),this.getZ());
+			this.targetPosition = BlockPos.containing(this.getX(),this.level().getHeight(Heightmap.Types.MOTION_BLOCKING,(int) this.getX(),(int) this.getZ()),this.getZ());
 			this.setFlying(true);
 		}
 
@@ -186,26 +182,26 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 		BlockPos blockpos1 = blockpos.above();
 		if (this.isResting()) {
 			boolean flag = this.isSilent();
-			if (this.level.getBlockState(blockpos1).isRedstoneConductor(this.level, blockpos)) {
+			if (this.level().getBlockState(blockpos1).isRedstoneConductor(this.level(), blockpos)) {
 				if (this.random.nextInt(200) == 0) {
 					this.yHeadRot = (float)this.random.nextInt(360);
 				}
 
-				if (this.level.getNearestPlayer(BAT_RESTING_TARGETING, this) != null) {
+				if (this.level().getNearestPlayer(BAT_RESTING_TARGETING, this) != null) {
 					this.setResting(false);
 					if (!flag) {
-						this.level.levelEvent(null, 1025, blockpos, 0);
+						this.level().levelEvent(null, 1025, blockpos, 0);
 					}
 				}
 			} else {
 				this.setResting(false);
 				if (!flag) {
-					this.level.levelEvent(null, 1025, blockpos, 0);
+					this.level().levelEvent(null, 1025, blockpos, 0);
 				}
 			}
 		} else if (this.isFlying()){
 			this.fallDistance = 0;
-			if (this.targetPosition != null && (!this.level.isEmptyBlock(this.targetPosition) || this.targetPosition.getY() <= this.level.getMinBuildHeight())) {
+			if (this.targetPosition != null && (!this.level().isEmptyBlock(this.targetPosition) || this.targetPosition.getY() <= this.level().getMinBuildHeight())) {
 				this.targetPosition = null;
 			}
 			
@@ -222,7 +218,7 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 			
 
 			if (this.targetPosition == null || this.random.nextInt(30) == 0 || (this.targetPosition.closerToCenterThan(this.position(), 2.0D) && !pollinating)) {
-				this.targetPosition = new BlockPos(this.getX() + (double)this.random.nextInt(16) - (double)this.random.nextInt(16), this.getY() + (double)this.random.nextInt(16) - (double)this.random.nextInt(16), this.getZ() + (double)this.random.nextInt(16) - (double)this.random.nextInt(16));
+				this.targetPosition = BlockPos.containing(this.getX() + (double)this.random.nextInt(16) - (double)this.random.nextInt(16), this.getY() + (double)this.random.nextInt(16) - (double)this.random.nextInt(16), this.getZ() + (double)this.random.nextInt(16) - (double)this.random.nextInt(16));
 			}
 			if(timeForPollination > 0) {
 				timeForPollination--;
@@ -233,15 +229,15 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 			if(pollinating && this.targetPosition.closerToCenterThan(this.position(), 0.5D)) {
 				this.pollinating = false;
 				this.pollinationTimer = 6000;
-				if(this.level.getBlockState(this.targetPosition).getBlock() instanceof MartianFlowerBlock) {
-					Item item = ((MartianFlowerBlock)this.level.getBlockState(this.targetPosition).getBlock()).getSeedItem();
-					ItemEntity spawnedItem = new ItemEntity(level, this.getX(), this.getY(), this.getZ(), new ItemStack(item, 1));
-					this.level.addFreshEntity(spawnedItem);
+				if(this.level().getBlockState(this.targetPosition).getBlock() instanceof MartianFlowerBlock) {
+					Item item = ((MartianFlowerBlock)this.level().getBlockState(this.targetPosition).getBlock()).getSeedItem();
+					ItemEntity spawnedItem = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), new ItemStack(item, 1));
+					this.level().addFreshEntity(spawnedItem);
 				}
-				else if(this.level.getBlockState(this.targetPosition).getBlock() instanceof MartianTallFlowerBlock) {
+				else if(this.level().getBlockState(this.targetPosition).getBlock() instanceof MartianTallFlowerBlock) {
 					Item item = NorthstarItems.MARS_SPROUT_SEEDS.get();
-					ItemEntity spawnedItem = new ItemEntity(level, this.getX(), this.getY(), this.getZ(), new ItemStack(item, 1));
-					this.level.addFreshEntity(spawnedItem);
+					ItemEntity spawnedItem = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), new ItemStack(item, 1));
+					this.level().addFreshEntity(spawnedItem);
 				}
 				this.targetPosition = null;
 			}
@@ -256,9 +252,9 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 				float f1 = Mth.wrapDegrees(f - this.getYRot());
 				this.zza = 0.5F;
 				this.setYRot(this.getYRot() + f1);
-				if (this.random.nextInt(100) == 0 && this.level.getBlockState(blockpos1).isRedstoneConductor(this.level, blockpos1) && !this.pollinating) {
+				if (this.random.nextInt(100) == 0 && this.level().getBlockState(blockpos1).isRedstoneConductor(this.level(), blockpos1) && !this.pollinating) {
 					this.setResting(true);
-				} else if(this.random.nextInt(300) == 0 && this.level.getBlockState(blockpos.below()).isRedstoneConductor(level, blockpos.below()) && !this.pollinating) {
+				} else if(this.random.nextInt(300) == 0 && this.level().getBlockState(blockpos.below()).isRedstoneConductor(this.level(), blockpos.below()) && !this.pollinating) {
 					this.setFlying(false);
 				}
 			}
@@ -298,9 +294,9 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 		if (this.isInvulnerableTo(pSource)) {
 			return false;
 		} else {
-			if (!this.level.isClientSide && this.isResting()) {
+			if (!this.level().isClientSide && this.isResting()) {
 				this.setResting(false);
-			}else if(!this.level.isClientSide && !this.isFlying()) {
+			}else if(!this.level().isClientSide && !this.isFlying()) {
 				setFlying(true);
 			}
 			
@@ -325,7 +321,7 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 			
 	}
 	public void setFlying(boolean flying) {
-		byte b0 = this.entityData.get(RESTING);
+		byte b0 = this.entityData.get(FLYING);
 		if (flying) {
 			this.entityData.set(FLYING, (byte)(b0 | 1));
 		} else {
@@ -348,14 +344,14 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 			for(int bY = -5; bY < 5; bY++) {
 				for(int bZ = -5; bZ < 5; bZ++) {
 					BlockPos blockpo = this.blockPosition().offset(bX, bY, bZ);
-					BlockState state = this.level.getBlockState(blockpo); {
-						if(state.getBlock() instanceof MartianFlowerBlock && this.level.random.nextInt(4) == 0){
+					BlockState state = this.level().getBlockState(blockpo); {
+						if(state.getBlock() instanceof MartianFlowerBlock && this.level().random.nextInt(4) == 0){
 							if(state.getValue(MartianFlowerBlock.AGE) == 2) 
 							{timeForPollination = 400;
 							pollinating = true;
 							return blockpo;};
 
-						}else if(state.getBlock() instanceof MartianTallFlowerBlock && this.level.random.nextInt(4) == 0) {
+						}else if(state.getBlock() instanceof MartianTallFlowerBlock && this.level().random.nextInt(4) == 0) {
 							timeForPollination = 400;
 							pollinating = true;
 							return blockpo;
@@ -368,20 +364,20 @@ public class MarsMothEntity extends Monster implements GeoAnimatable, IAnimation
 	}
 	
 	public boolean doHurtTarget(Entity pEntity) {
-		this.level.broadcastEntityEvent(this, (byte)4);
+		this.level().broadcastEntityEvent(this, (byte)4);
 		this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
 		return super.doHurtTarget(pEntity);
 	}
 
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 
 //	@Override

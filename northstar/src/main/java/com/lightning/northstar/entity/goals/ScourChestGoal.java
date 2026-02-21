@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
 
 public class ScourChestGoal extends MoveToBlockGoal {
@@ -41,7 +41,7 @@ public class ScourChestGoal extends MoveToBlockGoal {
 	    */
 	   @Override
 	   public boolean canUse() {
-	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.disruptor.level, this.disruptor)) {
+	      if (!net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.disruptor.level(), this.disruptor)) {
 	         return false;
 	      } else if (disruptor.stealTimer > 0) {
 	    	  return false;
@@ -58,7 +58,7 @@ public class ScourChestGoal extends MoveToBlockGoal {
 	   }
 
 	   private boolean tryFindBlock() {
-	      return this.blockPos != null && this.isValidTarget(this.mob.level, this.blockPos) ? true : this.findNearestBlock();
+	      return this.blockPos != null && this.isValidTarget(this.mob.level(), this.blockPos) ? true : this.findNearestBlock();
 	   }
 
 	   /**
@@ -91,7 +91,7 @@ public class ScourChestGoal extends MoveToBlockGoal {
 	   @Override
 	   public void tick() {
 	      super.tick();
-	      Level level = this.disruptor.level;
+	      Level level = this.disruptor.level();
 	      BlockState state = level.getBlockState(pos);
 	      
     	  if(searchTime > 0 && this.isReachedTarget()) {

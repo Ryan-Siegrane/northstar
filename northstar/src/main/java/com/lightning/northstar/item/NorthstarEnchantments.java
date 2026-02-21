@@ -1,23 +1,19 @@
 package com.lightning.northstar.item;
 
-import static com.lightning.northstar.Northstar.REGISTRATE;
-
 import com.lightning.northstar.item.enchantments.FrostbiteEnchantment;
-import com.tterrag.registrate.util.entry.RegistryEntry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.enchantment.Enchantment;
 
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.enchantment.Enchantment.Rarity;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
-
+/**
+ * Enchantments are now data-driven in MC 1.21.1.
+ * Define enchantments in data/northstar/enchantment/*.json
+ */
 public class NorthstarEnchantments {
-	
-	public static final RegistryEntry<FrostbiteEnchantment> FROSTBITE = REGISTRATE.object("frostbite")
-			.enchantment(EnchantmentCategory.WEAPON, FrostbiteEnchantment::new)
-			.addSlots(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND)
-			.lang("Frostbite")
-			.rarity(Rarity.VERY_RARE)
-			.register();
+    
+    public static final ResourceKey<Enchantment> FROSTBITE = FrostbiteEnchantment.FROSTBITE_KEY;
 
-	public static void register() {}
-
+    public static void register() {
+        // Enchantments are data-driven in 1.21.1 - no code registration needed
+    }
 }

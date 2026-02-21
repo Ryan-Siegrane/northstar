@@ -26,7 +26,6 @@ public class CandleBlockMixin {
 	LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos, CallbackInfoReturnable<BlockState> info) {
     	try {
 	    	if(pState.is(BlockTags.CANDLES)) {
-	            System.out.println(OxygenStuff.hasOxygen(pCurrentPos,((Level)pLevel).dimension()));
 		    	if(!OxygenStuff.hasOxygen(pCurrentPos,((Level)pLevel).dimension()) && pState.getValue(CandleBlock.LIT)) {
 		    		if(!pState.canSurvive(pLevel, pCurrentPos)) {
 		    			info.setReturnValue(Blocks.AIR.defaultBlockState());

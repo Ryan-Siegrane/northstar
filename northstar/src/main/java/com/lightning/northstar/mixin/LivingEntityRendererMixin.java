@@ -16,6 +16,7 @@ import com.lightning.northstar.world.dimension.NorthstarPlanets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Vector3f;
+import com.mojang.math.Axis;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -52,8 +53,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	@SuppressWarnings("resource")
 	@Inject(method = "render", at = @At("HEAD"), cancellable = true)
 	private void render(T pEntity, float pEntityYaw, float pPartialTicks, PoseStack pMatrixStack, MultiBufferSource pBuffer, int pPackedLight, CallbackInfo info) {		
-		if(!NorthstarPlanets.hasNormalGrav(pEntity.level.dimension()) && !pEntity.isVisuallySwimming() && !pEntity.isFallFlying() && pEntity instanceof Player) {
-			if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<T, M>(pEntity, (LivingEntityRenderer)(Object) this, pPartialTicks, pMatrixStack, pBuffer, pPackedLight))) return;
+		if(!NorthstarPlanets.hasNormalGrav(pEntity.level().dimension()) && !pEntity.isVisuallySwimming() && !pEntity.isFallFlying() && pEntity instanceof Player) {
+			if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<T, M>(pEntity, (LivingEntityRenderer)(Object) this, pPartialTicks, pMatrixStack, pBuffer, pPackedLight)).isCanceled()) return;
 			pMatrixStack.pushPose();
 			this.model.attackTime = this.getAttackAnim2(pEntity, pPartialTicks);
 			
@@ -105,10 +106,10 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 			pMatrixStack.translate(0.0D, (double)-1.501F, 0.0D);
 			float f8 = 0.0F;
 			float f5 = 0.0F;
-			float gravMulti = (float) (!pEntity.isOnGround() ? Mth.clamp(NorthstarPlanets.getGravMultiplier(pEntity.level.dimension()), 0.25, 1) : 1);
+			float gravMulti = (float) (!pEntity.onGround() ? Mth.clamp(NorthstarPlanets.getGravMultiplier(pEntity.level().dimension()), 0.25, 1) : 1);
 			if (!shouldSit && pEntity.isAlive()) {
-				f8 = Mth.lerp(pPartialTicks, pEntity.animationSpeedOld, pEntity.animationSpeed);
-				f5 = pEntity.animationPosition - pEntity.animationSpeed * (1.0F - pPartialTicks);
+				f8 = pEntity.walkAnimation.speed(pPartialTicks);
+				f5 = pEntity.walkAnimation.position(pPartialTicks);
 				if (pEntity.isBaby()) {
 					f5 *= 3.0F;
 				}
@@ -118,7 +119,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 				if (f8 > 1.0F) {
 					f8 = 1.0F;
 				}
-				if(!pEntity.isOnGround() && gravMulti < 0.7 && !pEntity.isInWater() && !pEntity.isVisuallySwimming() && !pEntity.isFallFlying())
+				if(!pEntity.onGround() && gravMulti < 0.7 && !pEntity.isInWater() && !pEntity.isVisuallySwimming() && !pEntity.isFallFlying())
 				{
 					f8 *= 1.2;}
 			}
@@ -133,7 +134,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 			if (rendertype != null) {
 				VertexConsumer vertexconsumer = pBuffer.getBuffer(rendertype);
 				int i = LivingEntityRenderer.getOverlayCoords(pEntity, 0.0f);
-				this.model.renderToBuffer(pMatrixStack, vertexconsumer, pPackedLight, i, 1.0F, 1.0F, 1.0F, flag1 ? 0.15F : 1.0F);
+				this.model.renderToBuffer(pMatrixStack, vertexconsumer, pPackedLight, i, flag1 ? 0x26FFFFFF : -1);
 			}
 	
 			if (!pEntity.isSpectator()) {
@@ -203,7 +204,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	      }
 
 	      if (!pEntityLiving.hasPose(Pose.SLEEPING)) {
-	         pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - pRotationYaw));
+	         pMatrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - pRotationYaw));
 	      }
 
 	      if (pEntityLiving.deathTime > 0) {
@@ -213,19 +214,19 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 	            f = 1.0F;
 	         }
 
-	         pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(f * 90));
+	         pMatrixStack.mulPose(Axis.ZP.rotationDegrees(f * 90));
 	      } else if (pEntityLiving.isAutoSpinAttack()) {
-	         pMatrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F - pEntityLiving.getXRot()));
-	         pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(((float)pEntityLiving.tickCount + pPartialTicks) * -75.0F));
+	         pMatrixStack.mulPose(Axis.XP.rotationDegrees(-90.0F - pEntityLiving.getXRot()));
+	         pMatrixStack.mulPose(Axis.YP.rotationDegrees(((float)pEntityLiving.tickCount + pPartialTicks) * -75.0F));
 	      } else if (pEntityLiving.hasPose(Pose.SLEEPING)) {
 	         Direction direction = pEntityLiving.getBedOrientation();
 	         float f1 = direction != null ? sleepDirectionToRotation2(direction) : pRotationYaw;
-	         pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(f1));
-	         pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(90));
-	         pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(270.0F));
+	         pMatrixStack.mulPose(Axis.YP.rotationDegrees(f1));
+	         pMatrixStack.mulPose(Axis.ZP.rotationDegrees(90));
+	         pMatrixStack.mulPose(Axis.YP.rotationDegrees(270.0F));
 	      } else if (isEntityUpsideDown2(pEntityLiving)) {
 	         pMatrixStack.translate(0.0D, (double)(pEntityLiving.getBbHeight() + 0.1F), 0.0D);
-	         pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+	         pMatrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
 	      }
 
 	   }

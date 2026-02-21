@@ -10,7 +10,7 @@
       "item": "minecraft:lever"
     },
     "I": {
-      "tag": "forge:plates/iron"
+      "tag": "c:plates/iron"
     },
     "C": {
       "item": "northstar:circuit"

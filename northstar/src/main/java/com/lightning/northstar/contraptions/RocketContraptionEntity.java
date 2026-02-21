@@ -1,5 +1,7 @@
 package com.lightning.northstar.contraptions;
 
+import com.lightning.northstar.util.NbtCompat;
+
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -7,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import com.jozufozu.flywheel.util.transform.TransformStack;
+import dev.engine_room.flywheel.lib.transform.TransformStack;
 import com.lightning.northstar.NorthstarPackets;
 import com.lightning.northstar.entity.NorthstarEntityTypes;
 import com.lightning.northstar.item.NorthstarItems;
@@ -23,19 +25,21 @@ import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.ContraptionBlockChangedPacket;
 import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.contraptions.actors.harvester.HarvesterMovementBehaviour;
-import com.simibubi.create.content.contraptions.behaviour.MovementBehaviour;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
-import net.createmod.catnip.utility.VecHelper;
+import net.createmod.catnip.math.VecHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.Packet;
@@ -49,7 +53,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Explosion.BlockInteraction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,12 +61,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.entity.IEntityAdditionalSpawnData;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.network.NetworkHooks;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class RocketContraptionEntity extends AbstractContraptionEntity implements IEntityAdditionalSpawnData  {
+public class RocketContraptionEntity extends AbstractContraptionEntity {
 	
 	double clientOffsetDiff;
 	double axisMotion;
@@ -116,14 +117,9 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		sequencedOffsetLimit = maxOffset;
 	}
 
-	
-	@Override
-	public Packet<?> getAddEntityPacket() {
-		return NetworkHooks.getEntitySpawningPacket(this);
-	}
-	@Override
-	public void readSpawnData(FriendlyByteBuf additionalData) {
-		CompoundTag nbt = additionalData.readAnySizeNbt();
+		@Override
+	public void readSpawnData(RegistryFriendlyByteBuf additionalData) {
+		CompoundTag nbt = additionalData.readNbt();
 		if (nbt != null) {
 			readAdditional(nbt, true);
 		}
@@ -135,7 +131,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		if (!(contraption instanceof RocketContraption))
 			return;
 		if(launchtime > 0 && activeLaunch) {launchtime--;}
-		if (level.isClientSide) {
+		if (level().isClientSide) {
 			clientOffsetDiff *= .75f;
 			updateClientMotion();
 		}
@@ -152,7 +148,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 //		System.out.println("I EXIST!");
 		
 		if(this.owner == null && this.ownerID != null) {
-			this.owner = level.getPlayerByUUID(ownerID);
+			this.owner = level().getPlayerByUUID(ownerID);
 		}
 		
 		if(((RocketContraption)this.contraption).isUsingTicket) {
@@ -162,12 +158,12 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 			this.localControlsPos = ((RocketContraption)this.contraption).localControlsPos;
 		}
 		
-		if(!this.level.isClientSide) {
+		if(!this.level().isClientSide) {
 			if(this.tickCount % 40 == 0)
-			{NorthstarPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() -> this),
+			{PacketDistributor.sendToPlayersTrackingEntity(this,
 					new RocketContraptionSyncPacket(this.position(), lift_vel,this.getId(), launchtime,  launched, landing, blasting, slowing, activeLaunch));}
 			if(this.landing)
-			{NorthstarPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() -> this),
+			{PacketDistributor.sendToPlayersTrackingEntity(this,
 					new RocketContraptionQuickSyncPacket(slowing,this.getId()));}
 		}
 		
@@ -179,7 +175,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		{
 			
 		double heatCost = (TemperatureStuff.getHeatRating(destination) * ((RocketContraption)contraption).blockCount) + TemperatureStuff.getHeatConstant(destination);
-		double heatCostHome = (TemperatureStuff.getHeatRating(level.dimension()) * ((RocketContraption)contraption).blockCount) + TemperatureStuff.getHeatConstant(level.dimension());
+		double heatCostHome = (TemperatureStuff.getHeatRating(level().dimension()) * ((RocketContraption)contraption).blockCount) + TemperatureStuff.getHeatConstant(level().dimension());
 		if(heatCostHome > heatCost) {
 			heatCost = heatCostHome;
 		}	
@@ -208,18 +204,18 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		if(((RocketContraption)this.contraption).fuelAmount() < ((RocketContraption)this.contraption).fuelCost && fuelBurned == false){
 			this.disassemble();
 		}
-		if(!fuelBurned && this.getY() > this.level.getMaxBuildHeight() + 100)
+		if(!fuelBurned && this.getY() > this.level().getMaxBuildHeight() + 100)
 		{((RocketContraption)this.contraption).burnFuel(); fuelBurned = true;}
 		
 		if (soundTime % 40 == 0 && launchtime == 0 && blasting && !landing) 
-		{this.level.playLocalSound(this.getX(), this.getY() - 20, this.getZ(), NorthstarSounds.ROCKET_BLAST.get(), SoundSource.BLOCKS, 5, 0, false); i = 0;
+		{this.level().playLocalSound(this.getX(), this.getY() - 20, this.getZ(), NorthstarSounds.ROCKET_BLAST.get(), SoundSource.BLOCKS, 5, 0, false); i = 0;
 		soundTime = 0;}else if(!landing){soundTime++;}
 		
 		// this code feels really stupid but I don't care enough to clean it up
 		//also this is the code for the air sound when soaring through the air
-		if(this.level.isClientSide) {
+		if(this.level().isClientSide) {
 		if(Math.abs(final_lift_vel) > 0.5f)
-		{int volume = NorthstarPlanets.getPlanetAtmosphereCost(level.dimension()) / 400;
+		{int volume = NorthstarPlanets.getPlanetAtmosphereCost(level().dimension()) / 400;
 		//this is so stupid
 		int final_vol = volume < 1 ? 1 : volume;
 		if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -229,11 +225,11 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		}
 		
 		if (slowing && landing) 
-		{this.level.playLocalSound(this.getX(), this.getY() - 8, this.getZ(), NorthstarSounds.ROCKET_LANDING.get(), SoundSource.BLOCKS, 4, 0, false); 
+		{this.level().playLocalSound(this.getX(), this.getY() - 8, this.getZ(), NorthstarSounds.ROCKET_LANDING.get(), SoundSource.BLOCKS, 4, 0, false); 
 		i = 0; soundTime = 0; 
 	//	System.out.println("AAAAAAAAA");
 		}
-		entitiesInContraption = this.level.getEntities(this, this.getBoundingBox());
+		entitiesInContraption = this.level().getEntities(this, this.getBoundingBox());
 
 		//blasting is a thing because rocket controls needs it to work
 		if(launched && blasting)
@@ -254,7 +250,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		}
 		//starting landing
 		if (this.getY() > 1750 && launched) {
-			if(this.level.isClientSide) {
+			if(this.level().isClientSide) {
 				flyingSound.stopSound();
 			}
 			this.cooldown = 0;
@@ -265,7 +261,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		}
 
 		double prevAxisMotion = axisMotion;
-		if (level.isClientSide) {
+		if (level().isClientSide) {
 			clientOffsetDiff *= .75f;
 			updateClientMotion();   
 		}
@@ -274,22 +270,22 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		Vec3 movementVec = getDeltaMovement();
 		Direction dir = landing ? Direction.DOWN : Direction.UP;
 		if (customCollision(dir)) {
-			if(!level.isClientSide) {
-				level.playLocalSound(getX(), getY(), getZ(), AllSoundEvents.STEAM.getMainEvent(), SoundSource.BLOCKS, 3, 0, true);
-				if (!level.isClientSide && (Math.abs(final_lift_vel) < 3 || hasExploded)) {
+			if(!level().isClientSide) {
+				level().playLocalSound(getX(), getY(), getZ(), AllSoundEvents.STEAM.getMainEvent(), SoundSource.BLOCKS, 3, 0, true);
+				if (!level().isClientSide && (Math.abs(final_lift_vel) < 3 || hasExploded)) {
 					if(this.landing && !isUsingTicket) {
 						ItemStack returnTicket = this.createReturnTicket(this);
 						if(owner != null) {
 						Player player = owner;
-				        level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), returnTicket));}
+				        level().addFreshEntity(new ItemEntity(this.level(), player.getX(), player.getY(), player.getZ(), returnTicket));}
 					}
 					disassemble();
 					if(this.landing && isUsingTicket) {
-						RocketHandler.deleteTicket(level, this.blockPosition());
+						RocketHandler.deleteTicket(this.level(), this.blockPosition());
 					}
 				}
 				if(Math.abs(final_lift_vel) > 3 && !hasExploded) {
-					level.explode(this, getX(), getY() - 1, getZ(), 30, NorthstarPlanets.getPlanetOxy(destination), BlockInteraction.DESTROY);
+					level().explode(this, getX(), getY() - 1, getZ(), 30, NorthstarPlanets.getPlanetOxy(destination), Level.ExplosionInteraction.BLOCK);
 					hasExploded = true;
 				}
 			}else {
@@ -304,7 +300,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 				sequencedOffsetLimit = Math.max(0, sequencedOffsetLimit - movementVec.length());
 		}
 		if (Math.signum(prevAxisMotion) != Math.signum(axisMotion) && prevAxisMotion != 0)
-			contraption.stop(level);
+			contraption.stop(this.level());
 		slowing = false;
 	}
 	
@@ -314,7 +310,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 	
 	@OnlyIn(Dist.CLIENT)
 	private void tickAirSound(float maxVolume) {
-		if(level.isClientSide) {
+		if(level().isClientSide) {
 			float pitch = (float) Mth.clamp(getDeltaMovement()
 				.length(), .2f, 3f);
 			if (flyingSound == null || flyingSound.isStopped()) {
@@ -357,9 +353,10 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 	
 	public ItemStack createReturnTicket(RocketContraptionEntity entity) {
 		ItemStack result = new ItemStack(NorthstarItems.RETURN_TICKET.get());
-		result.setHoverName(Component.translatable("item.northstar.return_ticket" + "_" +  NorthstarPlanets.getPlanetName(entity.home)).setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false)));
-        CompoundTag tag = result.getOrCreateTagElement("Planet");
+		result.set(DataComponents.CUSTOM_NAME, Component.translatable("item.northstar.return_ticket" + "_" +  NorthstarPlanets.getPlanetName(entity.home)).setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false)));
+        CompoundTag tag = NbtCompat.getOrCreateTagElement(result, "Planet");
         tag.putString("name", NorthstarPlanets.getPlanetName(entity.home));
+        NbtCompat.setTagElement(result, "Planet", tag);
         return result;
 	}
 	
@@ -401,7 +398,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		Level world = this.getCommandSenderWorld();
 		AABB bounds = this.getBoundingBox();
 		Vec3 position = this.position();
-		BlockPos gridPos = new BlockPos(position);
+		BlockPos gridPos = BlockPos.containing(position);
 
 		if (contraption == null)
 			return false;
@@ -474,7 +471,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 				if (collidedState.getBlock() instanceof CocoaBlock)
 					continue;
 
-				MovementBehaviour movementBehaviour = AllMovementBehaviours.getBehaviour(blockInfo.state);
+				MovementBehaviour movementBehaviour = MovementBehaviour.REGISTRY.get(blockInfo.state());
 				if (movementBehaviour != null) {
 					if (movementBehaviour instanceof BlockBreakingMovementBehaviour) {
 						BlockBreakingMovementBehaviour behaviour = (BlockBreakingMovementBehaviour) movementBehaviour;
@@ -506,7 +503,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 	
 	
 	public void alignEntity() {
-		if (!this.level.isClientSide()) {
+		if (!this.level().isClientSide()) {
 
 			for (Entity e : this.getPassengers()) {
 				if (!(e instanceof Player))
@@ -555,7 +552,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 					continue;
 				}
 
-				serialisedPassengers.put(seat, passenger.serializeNBT());
+				serialisedPassengers.put(seat, passenger.serializeNBT(level().registryAccess()));
 			}
 		}
 
@@ -569,7 +566,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 	}
 	
 	private void serialize(Entity entity) {
-		serialisedEntity = entity.serializeNBT();
+		serialisedEntity = entity.serializeNBT(level().registryAccess());
 		serialisedEntity.remove("Passengers");
 		serialisedEntity.getCompound("Contraption")
 			.remove("Passengers");
@@ -581,8 +578,8 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 	
 	@Override
 	public void setBlock(BlockPos localPos, StructureBlockInfo newInfo) {
-			AllPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() -> this),
-				new ContraptionBlockChangedPacket(this.getId(), localPos, newInfo.state));
+			PacketDistributor.sendToPlayersTrackingEntity(this,
+				new ContraptionBlockChangedPacket(this.getId(), localPos, newInfo.state()));
 	}
 	
 	@Override
@@ -593,8 +590,8 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 	}
 	
 	@Override
-	protected void writeAdditional(CompoundTag compound, boolean spawnPacket) {
-		super.writeAdditional(compound, spawnPacket);
+	protected void writeAdditional(CompoundTag compound, net.minecraft.core.HolderLookup.Provider provider, boolean spawnPacket) {
+		super.writeAdditional(compound, provider, spawnPacket);
 		if (sequencedOffsetLimit >= 0)
 			compound.putDouble("SequencedOffsetLimit", sequencedOffsetLimit);
 		
@@ -608,7 +605,6 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		compound.putBoolean("printed", this.printed);
 		compound.putBoolean("activeLaunch", this.activeLaunch);
 
-		compound.putBoolean("isUsingTicket", this.isUsingTicket);
 		
 		compound.putString("home", NorthstarPlanets.getPlanetName(home));
 		compound.putString("destination", NorthstarPlanets.getPlanetName(destination));
@@ -626,7 +622,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		sequencedOffsetLimit =
 			compound.contains("SequencedOffsetLimit") ? compound.getDouble("SequencedOffsetLimit") : -1;
 		
-		this.blasting = compound.contains("blasting") ? compound.getBoolean("SequencedOffsetLimit") : false;
+		this.blasting = compound.contains("blasting") ? compound.getBoolean("blasting") : false;
 		this.slowing = compound.contains("slowing") ? compound.getBoolean("slowing") : false;
 		this.isUsingTicket = compound.contains("isUsingTicket") ? compound.getBoolean("isUsingTicket") : false;
 		this.launched = compound.contains("launched") ? compound.getBoolean("launched") : false;
@@ -636,7 +632,6 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		this.printed = compound.contains("printed") ? compound.getBoolean("printed") : false;
 		this.activeLaunch = compound.contains("activeLaunch") ? compound.getBoolean("activeLaunch") : false;
 		
-		this.isUsingTicket = compound.contains("isUsingTicket") ? compound.getBoolean("isUsingTicket") : false;
 		
 		if(compound.contains("home")) {home = NorthstarPlanets.getPlanetDimension(compound.getString("home"));}
 		if(compound.contains("destination")) {destination = NorthstarPlanets.getPlanetDimension(compound.getString("destination"));}
@@ -647,7 +642,6 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		if(compound.contains("lift_vel")){this.lift_vel = compound.getFloat("lift_vel");}
 		if(compound.contains("final_lift_vel")){this.final_lift_vel = compound.getFloat("final_lift_vel");}
 		if(spawnData) {
-			System.out.println("reading spawn data");
 		}
 	}
 	
@@ -658,7 +652,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 			return false;
 		if (!super.isActorActive(context, actor))
 			return false;
-		return level.isClientSide();
+		return level().isClientSide();
 	}
 
 	@Override
@@ -680,7 +674,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 
 	@Override
 	protected StructureTransform makeStructureTransform() {
-		return new StructureTransform(new BlockPos(getAnchorVec().add(.5, .5, .5)), 0, 0, 0);
+		return new StructureTransform(BlockPos.containing(getAnchorVec().add(.5, .5, .5)), 0, 0, 0);
 	}
 
 	@Override
@@ -693,7 +687,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void lerpTo(double x, double y, double z, float yw, float pt, int inc, boolean t) {}
+	public void lerpTo(double x, double y, double z, float yw, float pt, int inc) {}
 
 	@Override
 	protected void handleStallInformation(double x, double y, double z, float angle) {
@@ -707,7 +701,7 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 	}
 
 	@Override
-	protected void outOfWorld() {
+	protected void onBelowWorld() {
 	}
 
 	@Override
@@ -719,13 +713,13 @@ public class RocketContraptionEntity extends AbstractContraptionEntity implement
 		matrixStack.translate(0, 0, 0);
 
 
-		TransformStack.cast(matrixStack)
+		TransformStack.of(matrixStack)
 			.nudge(getId())
-			.centre()
-			.rotateY(angleYaw)
-			.rotateZ(anglePitch)
-			.rotateY(angleInitialYaw)
-			.unCentre();
+			.center()
+			.rotateYDegrees(angleYaw)
+			.rotateZDegrees(anglePitch)
+			.rotateYDegrees(angleInitialYaw)
+			.uncenter();
 	}
 	
 	

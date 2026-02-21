@@ -1,60 +1,61 @@
 package com.lightning.northstar.block.tech.oxygen_generator;
 
-import com.jozufozu.flywheel.api.Instancer;
-import com.jozufozu.flywheel.api.MaterialManager;
-import com.jozufozu.flywheel.api.instance.DynamicInstance;
-import com.lightning.northstar.block.tech.NorthstarPartialModels;
-import com.simibubi.create.content.kinetics.base.SingleRotatingInstance;
-import com.simibubi.create.content.kinetics.base.flwdata.RotatingData;
-import com.simibubi.create.foundation.render.AllMaterialSpecs;
+import java.util.function.Consumer;
 
+import com.lightning.northstar.block.tech.NorthstarPartialModels;
+import com.simibubi.create.content.kinetics.base.RotatingInstance;
+import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
+import com.simibubi.create.foundation.render.AllInstanceTypes;
+
+import dev.engine_room.flywheel.api.instance.Instance;
+import dev.engine_room.flywheel.api.visual.DynamicVisual;
+import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import dev.engine_room.flywheel.lib.model.Models;
+import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
 import net.minecraft.core.Direction;
 
-public class OxygenGeneratorInstance extends SingleRotatingInstance<OxygenGeneratorBlockEntity> implements DynamicInstance{
+public class OxygenGeneratorInstance extends SingleAxisRotatingVisual<OxygenGeneratorBlockEntity> implements SimpleDynamicVisual {
 
-	private final RotatingData propeller;
+	private final RotatingInstance propeller;
 	private final OxygenGeneratorBlockEntity gen;
 	
-	public OxygenGeneratorInstance(MaterialManager materialManager, OxygenGeneratorBlockEntity blockEntity) {
-		super(materialManager, blockEntity);
-		propeller = materialManager.defaultCutout()
-				.material(AllMaterialSpecs.ROTATING)
-				.getModel(NorthstarPartialModels.OXYGEN_FAN, blockState)
-				.createInstance();	
-		propeller.setRotationAxis(Direction.Axis.Y);
+	public OxygenGeneratorInstance(VisualizationContext context, OxygenGeneratorBlockEntity blockEntity, float partialTick) {
+		super(context, blockEntity, partialTick, Models.partial(NorthstarPartialModels.HALF_SHAFT));
+		propeller = instancerProvider().instancer(AllInstanceTypes.ROTATING, Models.partial(NorthstarPartialModels.OXYGEN_FAN))
+				.createInstance();
+		propeller.setRotationAxis(Direction.Axis.Y)
+				.setPosition(getVisualPosition());
+		propeller.setChanged();
 		gen = blockEntity;
 	}
-	
-	@Override
-	protected Instancer<RotatingData> getModel() {
-		return getRotatingMaterial().getModel(NorthstarPartialModels.HALF_SHAFT);
-	}
 
 	@Override
-	public void beginFrame() {
-		transformModels();
+	public void beginFrame(DynamicVisual.Context ctx) {
 		transformSpinnys();
 	}
-	private void transformModels() {
-	}
-	
+
 	private void transformSpinnys() {
 		float speed = gen.getSpeed();
-		propeller.setPosition(getInstancePosition().offset(0, 0, 0))
-		.setRotationalSpeed(speed);
+		propeller.setPosition(getVisualPosition())
+				.setRotationalSpeed(speed);
+		propeller.setChanged();
 	}
 	
 	@Override
-	public void updateLight() {
-		super.updateLight();
-		relight(pos, propeller);
+	public void updateLight(float partialTick) {
+		super.updateLight(partialTick);
+		relight(propeller);
 	}
 	
 	@Override
-	public void remove() {
-		super.remove();
+	protected void _delete() {
+		super._delete();
 		propeller.delete();
 	}
-	
 
+	@Override
+	public void collectCrumblingInstances(Consumer<Instance> consumer) {
+		super.collectCrumblingInstances(consumer);
+		consumer.accept(propeller);
+	}
 }

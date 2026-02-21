@@ -1,5 +1,7 @@
 package com.lightning.northstar.block.tech.jet_engine;
 
+import com.lightning.northstar.util.NbtCompat;
+
 import com.lightning.northstar.block.NorthstarTechBlocks;
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
@@ -38,7 +40,7 @@ public class JetEngineItem extends BlockItem {
 		MinecraftServer minecraftserver = p_195943_2_.getServer();
 		if (minecraftserver == null)
 			return false;
-		CompoundTag nbt = p_195943_4_.getTagElement("BlockEntityTag");
+		CompoundTag nbt = NbtCompat.getTagElement(p_195943_4_, "BlockEntityTag");
 		if (nbt != null) {
 			nbt.remove("Luminosity");
 			nbt.remove("Size");

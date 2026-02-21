@@ -1,7 +1,5 @@
 package com.lightning.northstar.mixin;
 
-import javax.annotation.Nullable;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -9,11 +7,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.lightning.northstar.NorthstarTags.NorthstarBlockTags;
 import com.lightning.northstar.NorthstarTags.NorthstarEntityTags;
-import com.lightning.northstar.advancements.NorthstarAdvancements;
 import com.lightning.northstar.block.NorthstarBlocks;
 import com.lightning.northstar.fluids.NorthstarFluids;
 import com.lightning.northstar.world.OxygenStuff;
 import com.lightning.northstar.world.TemperatureStuff;
+import com.lightning.northstar.advancements.NorthstarAdvancements;
 import com.lightning.northstar.world.dimension.NorthstarDimensions;
 import com.lightning.northstar.world.dimension.NorthstarPlanets;
 
@@ -33,7 +31,6 @@ import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(LivingEntity.class)
@@ -48,9 +45,14 @@ public class OxygenAndTempEntityMixin {
         if(entity instanceof ZombifiedPiglin)
         	return;
         
-        if(entity.level.isClientSide)
+        if(entity.level().isClientSide)
         	return;
-        ResourceKey<Level> dim = entity.level.dimension();
+        ResourceKey<Level> dim = entity.level().dimension();
+        // Early return for non-Northstar dimensions to avoid unnecessary work every tick
+        if(dim != NorthstarDimensions.MARS_DIM_KEY && dim != NorthstarDimensions.MOON_DIM_KEY
+        		&& dim != NorthstarDimensions.VENUS_DIM_KEY && dim != NorthstarDimensions.MERCURY_DIM_KEY
+        		&& dim != NorthstarDimensions.EARTH_ORBIT_DIM_KEY)
+        	return;
         boolean posHasAir = OxygenStuff.checkForAir(entity);
         if(entity.canBreatheUnderwater()) {posHasAir = true;}
         boolean oxygenated = OxygenStuff.oxygenatedEntities.contains(entity) || NorthstarEntityTags.DOESNT_REQUIRE_OXYGEN.matches(entity);
@@ -71,77 +73,52 @@ public class OxygenAndTempEntityMixin {
         if(tempHurtBuffer > 0 ){tempHurtBuffer--;}
         
         if (!NorthstarPlanets.getPlanetOxy(dim) && !posHasAir && !oxygenated && !NorthstarEntityTags.DOESNT_REQUIRE_OXYGEN.matches(entity) && oxyHurtBuffer <= 0 && !creativeCheck)
-        {entity.hurt(DamageSource.DROWN, 2f);}
+        {entity.hurt(entity.damageSources().drown(), 2f);}
         if (temp < -32 && !entity.isSpectator() && !hasInsulation && tempHurtBuffer <= 0 && !creativeCheck && !NorthstarEntityTags.CAN_SURVIVE_COLD.matches(entity))
         {boolean flag = entity.getType().is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES);
         int j = flag ? 7 : 2;
-        entity.hurt(DamageSource.FREEZE, (float)j);
+        entity.hurt(entity.damageSources().freeze(), (float)j);
         entity.setTicksFrozen(entity.getTicksRequiredToFreeze());}
         if (temp > 300 && !entity.isOnFire() && !entity.fireImmune() && !hasHeatProtection && tempHurtBuffer <= 0)
-        {entity.setSecondsOnFire(5);}
-        if(entity.level instanceof ServerLevel) {
+        {entity.igniteForSeconds(5);}
+        if(entity.level() instanceof ServerLevel) {
         	if(dim == NorthstarDimensions.EARTH_ORBIT_DIM_KEY && entity.getY() < -10) {
-                ServerLevel newLevel = entity.level.getServer().getLevel(Level.END);
-//                if(entity.level instanceof ServerLevel)
-//                entity = (LivingEntity) changeDimensionCustom(newLevel);
-        	}else if (entity instanceof Player plyer) {
-        		if (dim == NorthstarDimensions.MOON_DIM_KEY && !NorthstarAdvancements.ONE_SMALL_STEP.isAlreadyAwardedTo(plyer)) {
-        			if(plyer.level.getBlockState(plyer.blockPosition().below()).is(NorthstarBlockTags.MOON_BLOCKS.tag)) {
-        				NorthstarAdvancements.ONE_SMALL_STEP.awardTo(plyer);
+                ServerLevel newLevel = entity.level().getServer().getLevel(Level.END);
+                net.minecraft.world.level.portal.DimensionTransition transition = new net.minecraft.world.level.portal.DimensionTransition(
+                    newLevel, entity.position(), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(),
+                    net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
+                entity.changeDimension(transition);
+        	}
+        	if (entity instanceof Player plyer) {
+        		if (dim == NorthstarDimensions.MOON_DIM_KEY && !NorthstarAdvancements.getOneSmallStepAdvancement().isAlreadyAwardedTo(plyer)) {
+        			if(plyer.level().getBlockState(plyer.blockPosition().below()).is(NorthstarBlockTags.MOON_BLOCKS.tag)) {
+        				NorthstarAdvancements.getOneSmallStepAdvancement().awardTo(plyer);
         			}
             		
-            	} else if (dim == NorthstarDimensions.MARS_DIM_KEY && !NorthstarAdvancements.ONE_GIANT_LEAP.isAlreadyAwardedTo(plyer)) {
-        			if(plyer.level.getBlockState(plyer.blockPosition().below()).is(NorthstarBlockTags.MARS_BLOCKS.tag)) {
-        				NorthstarAdvancements.ONE_GIANT_LEAP.awardTo(plyer);
+            	} else if (dim == NorthstarDimensions.MARS_DIM_KEY && !NorthstarAdvancements.getOneGiantLeapAdvancement().isAlreadyAwardedTo(plyer)) {
+        			if(plyer.level().getBlockState(plyer.blockPosition().below()).is(NorthstarBlockTags.MARS_BLOCKS.tag)) {
+        				NorthstarAdvancements.getOneGiantLeapAdvancement().awardTo(plyer);
         			}
             	}
         	}
         }
-        if(getFluidAtPos(entity, entity.level) == NorthstarFluids.SULFURIC_ACID.get() || getFluidAtPos(entity, entity.level) == NorthstarFluids.SULFURIC_ACID.getSource().getSource()) {
+        if(getFluidAtPos(entity, entity.level()) == NorthstarFluids.SULFURIC_ACID.get() || getFluidAtPos(entity, entity.level()) == NorthstarFluids.SULFURIC_ACID.getSource().getSource()) {
         	sulfurBurn(entity, entity.getRandom());
         }
-
-        // Test code to figure out how changing dimensions works
-//        if(entity instanceof ServerPlayer && entity.getItemInHand(InteractionHand.MAIN_HAND).getItem() == Items.FLINT_AND_STEEL && !entity.level.isClientSide && entity.level.dimension() == Level.OVERWORLD) {
-//    		ResourceKey<Level> dest = NorthstarDimensions.MOON_DIM_KEY;
-//    		ServerLevel destLevel = entity.getLevel().getServer().getLevel(dest);
-//    		RocketHandler.changePlayerDimension(destLevel, (ServerPlayer) entity, new PortalForcer(destLevel));
-//        }
+        // Venus acid rain damage - deal damage to entities exposed to rain on Venus
+        if(dim == NorthstarDimensions.VENUS_DIM_KEY && entity.level() instanceof ServerLevel serverLevel) {
+        	if(serverLevel.isRaining() && entity.level().canSeeSky(entity.blockPosition())
+        		&& !entity.isSpectator() && !creativeCheck && !entity.fireImmune()) {
+        		if(entity.tickCount % 20 == 0) {
+        			entity.hurt(entity.damageSources().magic(), 1.0F);
+        		}
+        	}
+        }
     }
-	@Nullable
-	public Entity changeDimensionCustom(ServerLevel pDestination) {
-		Entity entity = (Entity) (Object) this;
-		if (!net.neoforged.neoforge.common.ForgeHooks.onTravelToDimension(entity, pDestination.dimension())) return null;
-        entity.level.getProfiler().push("changeDimension");
-        entity.level.getProfiler().push("reposition");
-        BlockPos blockpos = entity.blockPosition();
-        PortalInfo portalinfo = new PortalInfo(new Vec3((double)blockpos.getX() + 0.5D, (double)blockpos.getY(), (double)blockpos.getZ() + 0.5D),
-        		entity.getDeltaMovement(), entity.getYRot(), entity.getXRot());
-        Entity transportedEntity = pDestination.getPortalForcer().placeEntity(entity, (ServerLevel) entity.level, pDestination, entity.getYRot(), spawnPortal -> { //Forge: Start vanilla logic
-            entity.level.getProfiler().popPush("reloading");
-            Entity newentity = entity.getType().create(pDestination);
-            if (newentity != null) {
-               newentity.restoreFrom(newentity);
-               newentity.moveTo(portalinfo.pos.x, portalinfo.pos.y, portalinfo.pos.z, portalinfo.yRot, newentity.getXRot());
-               newentity.setDeltaMovement(portalinfo.speed);
-               pDestination.addDuringTeleport(newentity);
-               if (spawnPortal && pDestination.dimension() == Level.END) {
-                  ServerLevel.makeObsidianPlatform(pDestination);
-               }
-            }
-            return newentity;
-            });
-        entity.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
-        entity.level.getProfiler().pop();
-        ((ServerLevel)entity.level).resetEmptyTime();
-        pDestination.resetEmptyTime();
-        entity.level.getProfiler().pop();
-        return transportedEntity;
-	}
 	
 	
 	public void sulfurBurn(Entity entity, RandomSource rando) {
-        if (entity.hurt(DamageSource.LAVA, 6.0F)) {
+        if (entity.hurt(entity.damageSources().lava(), 6.0F)) {
         	entity.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + rando.nextFloat() * 0.4F);
          }
 	}

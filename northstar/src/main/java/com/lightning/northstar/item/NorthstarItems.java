@@ -15,6 +15,7 @@ import com.simibubi.create.content.equipment.sandPaper.SandPaperItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.tterrag.registrate.util.entry.ItemEntry;
 
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -54,8 +55,8 @@ public class NorthstarItems {
 	public static final Supplier<Item> TUNGSTEN_INGOT = ITEMS.register("tungsten_ingot", () -> new Item(new Item.Properties()));
 	public static final Supplier<Item> TUNGSTEN_SHEET = ITEMS.register("tungsten_sheet", () -> new Item(new Item.Properties()));
 	
-	public static final Supplier<StandingAndWallBlockItem> EXTINGUISHED_TORCH = ITEMS.register("extinguished_torch", () -> new StandingAndWallBlockItem(NorthstarTechBlocks.EXTINGUISHED_TORCH.get(), NorthstarTechBlocks.EXTINGUISHED_TORCH_WALL.get(), new Item.Properties()));
-	public static final Supplier<StandingAndWallBlockItem> GLOWSTONE_TORCH = ITEMS.register("glowstone_torch", () -> new StandingAndWallBlockItem(NorthstarTechBlocks.GLOWSTONE_TORCH.get(), NorthstarTechBlocks.GLOWSTONE_TORCH_WALL.get(), new Item.Properties()));
+	public static final Supplier<StandingAndWallBlockItem> EXTINGUISHED_TORCH = ITEMS.register("extinguished_torch", () -> new StandingAndWallBlockItem(NorthstarTechBlocks.EXTINGUISHED_TORCH.get(), NorthstarTechBlocks.EXTINGUISHED_TORCH_WALL.get(), new Item.Properties(), Direction.DOWN));
+	public static final Supplier<StandingAndWallBlockItem> GLOWSTONE_TORCH = ITEMS.register("glowstone_torch", () -> new StandingAndWallBlockItem(NorthstarTechBlocks.GLOWSTONE_TORCH.get(), NorthstarTechBlocks.GLOWSTONE_TORCH_WALL.get(), new Item.Properties(), Direction.DOWN));
 
 	public static final Supplier<Item> DORMANT_MARTIAN_SAPLING = ITEMS.register("dormant_martian_sapling", () -> new Item(new Item.Properties()));
 	public static final ItemEntry<SequencedAssemblyItem> DORMANT_MARTIAN_SAPLING_SEQUENCED = sequencedIngredient("dormant_martian_sapling_sequenced");
@@ -175,22 +176,14 @@ public class NorthstarItems {
 	
 	public static final ItemEntry<SandPaperItem> MOON_SAND_PAPER = REGISTRATE.item("moon_sand_paper", SandPaperItem::new)
 			.tag(AllTags.AllItemTags.SANDPAPER.tag)
-			.properties(p -> p.defaultDurability(512))
+			.properties(p -> p.durability(512))
 			.register();
     
 	public static void register(IEventBus eventBus)
 	{ITEMS.register(eventBus);}
-    public ItemStack asStack(int count) {
-        return new ItemStack(get(), count);
-    }
     
 	private static ItemEntry<SequencedAssemblyItem> sequencedIngredient(String name) {
 		return REGISTRATE.item(name, SequencedAssemblyItem::new)
 			.register();
 	}
-	public Holder<Item> get() {
-		// TODO Auto-generated method stub
-		return null;
-	}
-	public static void register() {}
 }

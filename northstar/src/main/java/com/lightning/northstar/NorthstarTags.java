@@ -1,7 +1,7 @@
 package com.lightning.northstar;
 
 
-import net.createmod.catnip.utility.lang.Lang;
+import com.lightning.northstar.util.Lang;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -42,7 +42,7 @@ public class NorthstarTags {
 		return forgeTag(Registries.ITEM, path);
 	}
 
-	public static TagKey<Fluid> forgeFluidTag(String path) {
+	public static TagKey<Fluid> commonFluidTag(String path) {
 		return forgeTag(Registries.FLUID, path);
 	}
 

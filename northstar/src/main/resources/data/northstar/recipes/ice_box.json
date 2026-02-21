@@ -10,7 +10,7 @@
       "item": "minecraft:blue_ice"
     },
     "I": {
-      "tag": "forge:plates/iron"
+      "tag": "c:plates/iron"
     }
   },
   "result": {

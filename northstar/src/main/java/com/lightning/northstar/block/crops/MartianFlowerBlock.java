@@ -26,7 +26,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.mojang.serialization.MapCodec;
+
 public class MartianFlowerBlock extends BushBlock implements BonemealableBlock {
+	public static final MapCodec<MartianFlowerBlock> CODEC = simpleCodec(MartianFlowerBlock::new);
+	@Override
+	protected MapCodec<? extends MartianFlowerBlock> codec() { return CODEC; }
 	public static final int MAX_AGE = 2;
 	public static final IntegerProperty AGE = BlockStateProperties.AGE_2;
 	protected static final float AABB_OFFSET = 3.0F;
@@ -98,7 +103,7 @@ public class MartianFlowerBlock extends BushBlock implements BonemealableBlock {
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(BlockGetter pLevel, BlockPos pPos, BlockState pState, boolean pIsClient) {
+	public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader pLevel, BlockPos pPos, BlockState pState) {
 		return !this.isMaxAge(pState);
 	}
 

@@ -1,10 +1,11 @@
 package com.lightning.northstar.block;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -19,6 +20,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
 public class MercuryCactusBlock extends PipeBlock {
+
+	public static final MapCodec<MercuryCactusBlock> CODEC = simpleCodec(MercuryCactusBlock::new);
+	@Override
+	protected MapCodec<? extends MercuryCactusBlock> codec() { return CODEC; }
 
 	public MercuryCactusBlock(BlockBehaviour.Properties pProperties) {
 		super(0.3125F, pProperties);
@@ -68,7 +73,7 @@ public class MercuryCactusBlock extends PipeBlock {
 	}
 	
 	public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-		pEntity.hurt(DamageSource.CACTUS, 1.0F);
+		pEntity.hurt(pLevel.damageSources().cactus(), 1.0F);
 	}
 	
 	public boolean canSurvive(BlockState pState, LevelReader pLevel, BlockPos pPos) {
@@ -88,7 +93,7 @@ public class MercuryCactusBlock extends PipeBlock {
 		pBuilder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
 	}
 
-	public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
+	public boolean isPathfindable(BlockState pState, PathComputationType pType) {
 		return false;
 	}
 

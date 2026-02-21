@@ -15,7 +15,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 public class LayEggInNestGoal extends MoveToBlockGoal {
 	   private final Block blockToRemove;
@@ -40,7 +40,7 @@ public class LayEggInNestGoal extends MoveToBlockGoal {
 	    */
 	   @Override
 	   public boolean canUse() {
-	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.removerMob.level, this.removerMob)) {
+	      if (!net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.removerMob.level(), this.removerMob)) {
 	         return false;
 	      } else if (this.removerMob.eggTimer > 0) {
 	    	  return false;
@@ -57,7 +57,7 @@ public class LayEggInNestGoal extends MoveToBlockGoal {
 	   }
 
 	   private boolean tryFindBlock() {
-	      return this.blockPos != null && this.isValidTarget(this.mob.level, this.blockPos) ? true : this.findNearestBlock();
+	      return this.blockPos != null && this.isValidTarget(this.mob.level(), this.blockPos) ? true : this.findNearestBlock();
 	   }
 
 	   /**
@@ -90,7 +90,7 @@ public class LayEggInNestGoal extends MoveToBlockGoal {
 	   @Override
 	   public void tick() {
 	      super.tick();
-	      Level level = this.removerMob.level;
+	      Level level = this.removerMob.level();
 	      BlockState state = level.getBlockState(pos);
 	      if(this.removerMob.eggTimer != 0) {
 	    	  this.stop();

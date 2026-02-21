@@ -17,6 +17,12 @@
     },
     "age=5": {
       "model": "northstar:block/strawberry_bush_stage5"
+    },
+    "age=6": {
+      "model": "northstar:block/strawberry_bush_stage5"
+    },
+    "age=7": {
+      "model": "northstar:block/strawberry_bush_stage5"
     }
   }
 }

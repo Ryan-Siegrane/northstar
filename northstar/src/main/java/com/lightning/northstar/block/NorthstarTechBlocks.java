@@ -1,9 +1,8 @@
 package com.lightning.northstar.block;
 
 import static com.lightning.northstar.Northstar.REGISTRATE;
-import static com.simibubi.create.AllInteractionBehaviours.interactionBehaviour;
-import static com.simibubi.create.AllMovementBehaviours.movementBehaviour;
-import static com.simibubi.create.content.redstone.displayLink.AllDisplayBehaviours.assignDataBehaviour;
+import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
+import static com.simibubi.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
@@ -30,14 +29,15 @@ import com.lightning.northstar.block.tech.rocket_station.RocketStationBlockMovin
 import com.lightning.northstar.block.tech.solar_panel.SolarPanelBlock;
 import com.lightning.northstar.block.tech.temperature_regulator.TemperatureRegulatorBlock;
 import com.lightning.northstar.item.NorthstarCreativeModeTab;
-import com.simibubi.create.content.kinetics.BlockStressDefaults;
+import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockModel;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.simibubi.create.content.processing.AssemblyOperatorBlockItem;
 import com.simibubi.create.content.processing.basin.BasinMovementBehaviour;
-import com.simibubi.create.content.redstone.displayLink.source.StationSummaryDisplaySource;
-import com.simibubi.create.content.redstone.displayLink.source.TrainStatusDisplaySource;
+// Display link sources removed in Create 6.0 API refactor
+// import com.simibubi.create.content.redstone.displayLink.source.StationSummaryDisplaySource;
+// import com.simibubi.create.content.redstone.displayLink.source.TrainStatusDisplaySource;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.BlockStateGen;
 import com.simibubi.create.foundation.data.BuilderTransformers;
@@ -61,21 +61,21 @@ public class NorthstarTechBlocks {
 	@SuppressWarnings("removal")
 	public static final BlockEntry<SolarPanelBlock> SOLAR_PANEL = REGISTRATE.block("solar_panel", SolarPanelBlock::new)
 			.initialProperties(SharedProperties::stone)
-			.properties(p -> p.color(MapColor.CLAY))
+			.properties(p -> p.mapColor(MapColor.CLAY))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
 			.blockstate(
 				(c, p) -> BlockStateGen.directionalBlockIgnoresWaterlogged(c, p, s -> AssetLookup.partialBaseModel(c, p)))
 			.addLayer(() -> RenderType::cutoutMipped)
-			.transform(BlockStressDefaults.setCapacity(128.0))
-			.transform(BlockStressDefaults.setGeneratorSpeed(SolarPanelBlock::getSpeedRange))
+			.onRegister(block -> BlockStressValues.CAPACITIES.register(block, () -> 128.0))
+			.onRegister(BlockStressValues.setGeneratorSpeed(16))
 			.item()
 			.transform(customItemModel())
 			.register();
     @SuppressWarnings("removal")
 	public static final BlockEntry<LaserLenseBlock> LASER_LENSE = REGISTRATE.block("laser_lense", LaserLenseBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.color(MapColor.COLOR_GRAY).noOcclusion())
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).noOcclusion())
 			.properties(p -> p.sound(SoundType.COPPER))
     		.transform(pickaxeOnly())
     		.addLayer(() -> RenderType::cutoutMipped)
@@ -84,35 +84,35 @@ public class NorthstarTechBlocks {
     		.register();
     public static final BlockEntry<LaserBlock> LASER = REGISTRATE.block("laser", LaserBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.color(MapColor.COLOR_RED).noCollission().lightLevel((p_50872_) -> {return 15;}).noOcclusion())
+			.properties(p -> p.mapColor(MapColor.COLOR_RED).noCollission().lightLevel((p_50872_) -> {return 15;}).noOcclusion())
 			.simpleItem()
 			.register();
     public static final BlockEntry<CircuitEngraverBlock> CIRCUIT_ENGRAVER = REGISTRATE.block("circuit_engraver", CircuitEngraverBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-    		.properties(p -> p.color(MapColor.COLOR_BLACK).isViewBlocking(NorthstarTechBlocks::never))
+    		.properties(p -> p.mapColor(MapColor.COLOR_BLACK).isViewBlocking(NorthstarTechBlocks::never))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
 			.blockstate(BlockStateGen.horizontalBlockProvider(true))
-			.transform(BlockStressDefaults.setImpact(8.0))
+			.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 8.0))
 			.item(AssemblyOperatorBlockItem::new)
 			.transform(customItemModel())
     		.register();
     @SuppressWarnings("removal")
 	public static final BlockEntry<OxygenConcentratorBlock> OXYGEN_CONCENTRATOR = REGISTRATE.block("oxygen_concentrator", OxygenConcentratorBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-    		.properties(p -> p.color(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
+    		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
     				.strength(6, 6))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
 			.blockstate(BlockStateGen.horizontalBlockProvider(true))
-			.transform(BlockStressDefaults.setImpact(16.0))
+			.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 16.0))
 			.addLayer(() -> RenderType::cutoutMipped)
 			.simpleItem()
     		.register();
     @SuppressWarnings("removal")
 	public static final BlockEntry<OxygenFillerBlock> OXYGEN_FILLER = REGISTRATE.block("oxygen_filler", OxygenFillerBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-    		.properties(p -> p.color(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
+    		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
     				.strength(6, 6))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
@@ -124,24 +124,24 @@ public class NorthstarTechBlocks {
     @SuppressWarnings("removal")
 	public static final BlockEntry<TemperatureRegulatorBlock> TEMPERATURE_REGULATOR = REGISTRATE.block("temperature_regulator", TemperatureRegulatorBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-    		.properties(p -> p.color(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
+    		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
     				.strength(8, 8))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
 			.blockstate(BlockStateGen.horizontalBlockProvider(true))
-			.transform(BlockStressDefaults.setImpact(16.0))
+			.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 16.0))
 			.addLayer(() -> RenderType::cutoutMipped)
 			.simpleItem()
     		.register();
     @SuppressWarnings("removal")
 	public static final BlockEntry<OxygenGeneratorBlock> OXYGEN_GENERATOR = REGISTRATE.block("oxygen_generator", OxygenGeneratorBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-    		.properties(p -> p.color(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
+    		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
     				.strength(8, 8))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
 			.blockstate(BlockStateGen.horizontalBlockProvider(true))
-			.transform(BlockStressDefaults.setImpact(16.0))
+			.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 16.0))
 			.addLayer(() -> RenderType::cutoutMipped)
 			.simpleItem()
     		.register();
@@ -149,20 +149,20 @@ public class NorthstarTechBlocks {
     @SuppressWarnings("removal")
 	public static final BlockEntry<CombustionEngineBlock> COMBUSTION_ENGINE = REGISTRATE.block("combustion_engine", CombustionEngineBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-    		.properties(p -> p.color(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
+    		.properties(p -> p.mapColor(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never)
     				.strength(8, 8))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
 			.blockstate(BlockStateGen.horizontalBlockProvider(true))
-			.transform(BlockStressDefaults.setCapacity(256.0))
-			.transform(BlockStressDefaults.setGeneratorSpeed(CombustionEngineBlock::getSpeedRange))
+			.onRegister(block -> BlockStressValues.CAPACITIES.register(block, () -> 256.0))
+			.onRegister(BlockStressValues.setGeneratorSpeed(64))
 			.addLayer(() -> RenderType::cutoutMipped)
 			.simpleItem()
     		.register();
     @SuppressWarnings("removal")
 	public static final BlockEntry<JetEngineBlock> JET_ENGINE = REGISTRATE.block("jet_engine", JetEngineBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-    		.properties(p -> p.color(MapColor.COLOR_LIGHT_GRAY).isViewBlocking(NorthstarTechBlocks::never))
+    		.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).isViewBlocking(NorthstarTechBlocks::never))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(pickaxeOnly())
 			.addLayer(() -> RenderType::cutoutMipped)
@@ -173,7 +173,7 @@ public class NorthstarTechBlocks {
     
     public static final BlockEntry<AstronomyTableBlock> ASTRONOMY_TABLE = REGISTRATE.block("astronomy_table", AstronomyTableBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.color(MapColor.COLOR_GRAY).noOcclusion())
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).noOcclusion())
 			.properties(p -> p.sound(SoundType.WOOD))
     		.transform(pickaxeOnly())
     		.simpleItem()
@@ -182,7 +182,7 @@ public class NorthstarTechBlocks {
 	@SuppressWarnings("removal")
 	public static final BlockEntry<IceBoxBlock> ICE_BOX = REGISTRATE.block("ice_box", IceBoxBlock::new)
 			.initialProperties(SharedProperties::stone)
-			.properties(p -> p.color(MapColor.COLOR_GRAY))
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
 			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
 			.transform(pickaxeOnly())
 			.addLayer(() -> RenderType::cutoutMipped)
@@ -193,7 +193,7 @@ public class NorthstarTechBlocks {
 	@SuppressWarnings("removal")
 	public static final BlockEntry<ElectrolysisMachineBlock> ELECTROLYSIS_MACHINE = REGISTRATE.block("electrolysis_machine", ElectrolysisMachineBlock::new)
 			.initialProperties(SharedProperties::stone)
-			.properties(p -> p.color(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never))
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).isViewBlocking(NorthstarTechBlocks::never))
 			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK).noOcclusion())
 			.transform(pickaxeOnly())
 			.addLayer(() -> RenderType::cutoutMipped)
@@ -202,18 +202,17 @@ public class NorthstarTechBlocks {
 			.register();
     public static final BlockEntry<RocketStationBlock> ROCKET_STATION = REGISTRATE.block("rocket_station", RocketStationBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.color(MapColor.COLOR_GRAY))
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
 			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
     		.transform(pickaxeOnly())
     		.simpleItem()
-    		.onRegister(assignDataBehaviour(new StationSummaryDisplaySource(), "station_summary"))
-    		.onRegister(assignDataBehaviour(new TrainStatusDisplaySource(), "train_status"))
+			// Display link behaviours removed in Create 6.0 API refactor
 			.onRegister(interactionBehaviour(new RocketStationBlockMovingInteraction()))
     		.lang("Rocket Station")
     		.register();
     public static final BlockEntry<RocketControlsBlock> ROCKET_CONTROLS = REGISTRATE.block("rocket_controls", RocketControlsBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK).color(MapColor.COLOR_GRAY).noOcclusion())
+			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK).mapColor(MapColor.COLOR_GRAY).noOcclusion())
     		.transform(pickaxeOnly())
     		.onRegister(movementBehaviour(new RocketControlsMovementBehaviour()))
     		.onRegister(interactionBehaviour(new RocketControlsInteractionBehaviour()))
@@ -222,14 +221,14 @@ public class NorthstarTechBlocks {
     		.register();
     public static final BlockEntry<TargetingComputerRackBlock> COMPUTER_RACK = REGISTRATE.block("computer_rack", TargetingComputerRackBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK).color(MapColor.COLOR_GRAY).noOcclusion())
+			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK).mapColor(MapColor.COLOR_GRAY).noOcclusion())
     		.transform(pickaxeOnly())
     		.simpleItem()
     		.lang("Computer Rack")
     		.register();
     public static final BlockEntry<OxygenDetectorBlock> OXYGEN_DETECTOR = REGISTRATE.block("oxygen_detector", OxygenDetectorBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK).color(MapColor.COLOR_GRAY).noOcclusion())
+			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK).mapColor(MapColor.COLOR_GRAY).noOcclusion())
     		.transform(pickaxeOnly())
     		.simpleItem()
     		.lang("Oxygen Detector")
@@ -238,7 +237,7 @@ public class NorthstarTechBlocks {
     public static final BlockEntry<SpaceDoorBlock> IRON_SPACE_DOOR =
     		REGISTRATE.block("iron_space_door", p -> new SpaceDoorBlock(p, false))
     			.transform(BuilderTransformers.slidingDoor("iron_space"))
-    			.properties(p -> p.color(MapColor.TERRACOTTA_CYAN)
+    			.properties(p -> p.mapColor(MapColor.TERRACOTTA_CYAN)
     				.sound(SoundType.NETHERITE_BLOCK)
     				.noOcclusion())
     			.register();
@@ -267,32 +266,32 @@ public class NorthstarTechBlocks {
 			.register();
     @SuppressWarnings("removal")  
 	public static final BlockEntry<GlowstoneTorchBlock> GLOWSTONE_TORCH = REGISTRATE.block("glowstone_torch", GlowstoneTorchBlock::new)
-			.properties(p -> p.color(MapColor.COLOR_GRAY).lightLevel(value -> 15).sound(SoundType.METAL).noCollission().instabreak())
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).lightLevel(value -> 15).sound(SoundType.METAL).noCollission().instabreak())
 			.addLayer(() -> RenderType::cutoutMipped)
 			.register();
 	@SuppressWarnings("removal")
 	public static final BlockEntry<GlowstoneTorchWallBlock> GLOWSTONE_TORCH_WALL = REGISTRATE.block("glowstone_torch_wall", GlowstoneTorchWallBlock::new)
-			.properties(p -> p.color(MapColor.COLOR_GRAY).lightLevel(value -> 15).sound(SoundType.METAL).noCollission().instabreak())
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).lightLevel(value -> 15).sound(SoundType.METAL).noCollission().instabreak())
 			.addLayer(() -> RenderType::cutoutMipped)
 			.register();
     @SuppressWarnings("removal")  
 	public static final BlockEntry<LanternBlock> GLOWSTONE_LANTERN = REGISTRATE.block("glowstone_lantern", LanternBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.color(MapColor.COLOR_GRAY).lightLevel(value -> 15).sound(SoundType.LANTERN))
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).lightLevel(value -> 15).sound(SoundType.LANTERN))
 			.addLayer(() -> RenderType::cutoutMipped)
 			.simpleItem()
 			.register();
     @SuppressWarnings("removal")  
 	public static final BlockEntry<CrystalBlock> AMETHYST_CRYSTAL = REGISTRATE.block("amethyst_crystal", CrystalBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.color(MapColor.COLOR_PURPLE).lightLevel(value -> 5).sound(SoundType.AMETHYST_CLUSTER))
+			.properties(p -> p.mapColor(MapColor.COLOR_PURPLE).lightLevel(value -> 5).sound(SoundType.AMETHYST_CLUSTER))
 			.addLayer(() -> RenderType::cutoutMipped)
 			.simpleItem()
 			.register();
     @SuppressWarnings("removal")  
 	public static final BlockEntry<CrystalBlock> LUNAR_SAPPHIRE_CRYSTAL = REGISTRATE.block("lunar_sapphire_crystal", CrystalBlock::new)
     		.initialProperties(SharedProperties::softMetal)
-			.properties(p -> p.color(MapColor.COLOR_BLUE).lightLevel(value -> 7).sound(SoundType.AMETHYST_CLUSTER))
+			.properties(p -> p.mapColor(MapColor.COLOR_BLUE).lightLevel(value -> 7).sound(SoundType.AMETHYST_CLUSTER))
 			.addLayer(() -> RenderType::cutoutMipped)
 			.simpleItem()
 			.register();
@@ -300,23 +299,13 @@ public class NorthstarTechBlocks {
 	public static final BlockEntry<CustomCogBlock> IRON_COGWHEEL = REGISTRATE.block("iron_cogwheel", CustomCogBlock::small)
 			.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.sound(SoundType.METAL))
-			.properties(p -> p.color(MapColor.COLOR_GRAY))
-			.transform(BlockStressDefaults.setNoImpact())
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
+			.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> 0))
 			.blockstate(BlockStateGen.axisBlockProvider(false))
 			.onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
 			.item(CogwheelBlockItem::new)
 			.build()
 			.register();
-//	public static final BlockEntry<CogWheelBlock> IRON_LARGE_COGWHEEL = REGISTRATE.block("iron_large_cogwheel", CogWheelBlock::large)
-//			.initialProperties(SharedProperties::softMetal)
-//			.properties(p -> p.sound(SoundType.METAL))
-//			.properties(p -> p.color(MapColor.COLOR_GRAY))
-//			.transform(BlockStressDefaults.setNoImpact())
-//			.blockstate(BlockStateGen.axisBlockProvider(false))
-//			.onRegister(CreateRegistrate.blockModel(() -> BracketedKineticBlockModel::new))
-//			.item(CogwheelBlockItem::new)
-//			.build()
-//			.register();
     
 	public static void register() {}
 	

@@ -1,11 +1,14 @@
 package com.lightning.northstar.block.tech.astronomy_table;
 
+import com.lightning.northstar.util.NbtCompat;
+
 import javax.annotation.Nullable;
 
 import com.lightning.northstar.NorthstarMenuTypes;
 import com.lightning.northstar.item.NorthstarItems;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -55,7 +58,7 @@ public class AstronomyTableMenu extends AbstractContainerMenu  {
 	      this.addSlot(new Slot(this.inputSlots, 0, 24, 47));
 	      this.addSlot(new Slot(this.inputSlots, 1, 80, 47));
 	      this.addSlot(new Slot(this.inputSlots, 2, 52, 27));
-	      this.addSlot(new Slot(this.resultSlots, 3, 134, 47) {
+	      this.addSlot(new Slot(this.resultSlots, 0, 134, 47) {
 	         /**
 	          * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
 	          */
@@ -126,9 +129,9 @@ public class AstronomyTableMenu extends AbstractContainerMenu  {
 		if(item1 == null || item2 == null || item3 == null) {return;}
 		boolean item_check = false;
 		boolean name_check = false;
-		CompoundTag item1_name =  item1.getTagElement("Planet");
-		CompoundTag item2_name =  item2.getTagElement("Planet");
-		CompoundTag item3_name =  item3.getTagElement("Planet");
+		CompoundTag item1_name =  NbtCompat.getTagElement(item1, "Planet");
+		CompoundTag item2_name =  NbtCompat.getTagElement(item2, "Planet");
+		CompoundTag item3_name =  NbtCompat.getTagElement(item3, "Planet");
 		if(item1_name == null || item2_name == null || item3_name == null) {return;}
 		String item1_final_name = "";
 		String item2_final_name = "";
@@ -153,9 +156,10 @@ public class AstronomyTableMenu extends AbstractContainerMenu  {
 		
 		if (item_check && name_check) {
 			ItemStack result = new ItemStack(NorthstarItems.STAR_MAP.get());
-			result.setHoverName(Component.translatable("item.northstar.star_map" + "_" + item1_final_name).setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false)));
-	        CompoundTag tag = result.getOrCreateTagElement("Planet");
+			result.set(DataComponents.CUSTOM_NAME, Component.translatable("item.northstar.star_map" + "_" + item1_final_name).setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false)));
+	        CompoundTag tag = NbtCompat.getOrCreateTagElement(result, "Planet");
 	        tag.putString("name", item1_final_name);
+	        NbtCompat.setTagElement(result, "Planet", tag);
 	         this.resultSlots.setItem(0, result);
 		}
 		if (!item_check && !name_check) {
@@ -174,8 +178,7 @@ public class AstronomyTableMenu extends AbstractContainerMenu  {
 	@Override
 	public void removed(Player pPlayer) {
 		super.removed(pPlayer);
-		this.resultSlots.removeItemNoUpdate(3);
-		System.out.println("AAAAAAGGGGHHHH");
+		this.resultSlots.removeItemNoUpdate(0);
 		this.clearContainer(pPlayer, this.inputSlots);
 	}
 	private int valueGetter(String thing) {
@@ -189,12 +192,12 @@ public class AstronomyTableMenu extends AbstractContainerMenu  {
 	}
 	
 	private boolean distanceFlag(ItemStack item1, ItemStack item2, ItemStack item3) 
-		{CompoundTag item1_x =  item1.getTagElement("planetX");
-		CompoundTag item2_x =  item2.getTagElement("planetX");
-		CompoundTag item3_x =  item3.getTagElement("planetX");
-		CompoundTag item1_y =  item1.getTagElement("planetY");
-		CompoundTag item2_y =  item2.getTagElement("planetY");
-		CompoundTag item3_y =  item3.getTagElement("planetY");
+		{CompoundTag item1_x =  NbtCompat.getTagElement(item1, "planetX");
+		CompoundTag item2_x =  NbtCompat.getTagElement(item2, "planetX");
+		CompoundTag item3_x =  NbtCompat.getTagElement(item3, "planetX");
+		CompoundTag item1_y =  NbtCompat.getTagElement(item1, "planetY");
+		CompoundTag item2_y =  NbtCompat.getTagElement(item2, "planetY");
+		CompoundTag item3_y =  NbtCompat.getTagElement(item3, "planetY");
 		int i1X = valueGetter(item1_x.getAsString());
 		int i1Y = valueGetter(item1_y.getAsString());
 		int i2X = valueGetter(item2_x.getAsString());
@@ -205,7 +208,6 @@ public class AstronomyTableMenu extends AbstractContainerMenu  {
 		double r2 = Math.sqrt(Math.pow((i3X - i2X), 2) + Math.pow((i3Y - i2Y), 2));
 		double r3 = Math.sqrt(Math.pow((i1X - i3X), 2) + Math.pow((i1Y - i3Y), 2));
 		double result = (r1 + r2 + r3) / 3;
-		System.out.println(result);
 		if (Math.abs(result) > 30) {return true;}
 		return false;}
 	

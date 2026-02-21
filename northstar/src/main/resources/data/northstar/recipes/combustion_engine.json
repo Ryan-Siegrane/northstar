@@ -7,7 +7,7 @@
   ],
   "key": {
     "#": {
-      "tag": "forge:plates/copper"
+      "tag": "c:plates/copper"
     },
     "A": {
       "item": "create:andesite_alloy"

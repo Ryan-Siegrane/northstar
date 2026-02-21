@@ -7,12 +7,13 @@ import java.util.function.Function;
 import com.google.common.collect.Lists;
 import com.lightning.northstar.block.NorthstarBlocks;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -31,14 +32,14 @@ import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 //
 
 public class TestSaplingTrunkPlacer extends TrunkPlacer {
-	   public static final Codec<TestSaplingTrunkPlacer> CODEC = RecordCodecBuilder.create((p_226236_) -> {
+	   public static final MapCodec<TestSaplingTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec((p_226236_) -> {
 		      return trunkPlacerParts(p_226236_).and(p_226236_.group(IntProvider.POSITIVE_CODEC.fieldOf("extra_branch_steps").forGetter((p_226242_) -> {
 		         return p_226242_.extraBranchSteps;
 		      }), Codec.floatRange(0.0F, 1.0F).fieldOf("place_branch_per_log_probability").forGetter((p_226240_) -> {
 		         return p_226240_.placeBranchPerLogProbability;
 		      }), IntProvider.NON_NEGATIVE_CODEC.fieldOf("extra_branch_length").forGetter((p_226238_) -> {
 		         return p_226238_.extraBranchLength;
-		      }), RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("can_grow_through").forGetter((p_226234_) -> {
+		      }), RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_grow_through").forGetter((p_226234_) -> {
 		         return p_226234_.canGrowThrough;
 		      }), IntProvider.NON_NEGATIVE_CODEC.fieldOf("extra_branch_length").forGetter((p_226238_) -> {
 			         return p_226238_.spinFactor;

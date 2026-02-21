@@ -7,13 +7,17 @@ import com.lightning.northstar.block.tech.circuit_engraver.EngravingBehaviour.En
 import com.lightning.northstar.item.NorthstarRecipeTypes;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.recipe.RecipeApplier;
-import net.createmod.catnip.utility.VecHelper;
+import net.createmod.catnip.math.VecHelper;
+
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -21,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 
@@ -37,7 +40,7 @@ public class CircuitEngraverBlockEntity extends KineticBlockEntity implements En
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		super.addBehaviours(behaviours);
-		engravingBehaviour = new EngravingBehaviour(this);
+		engravingBehaviour = createEngravingBehaviour();
 		behaviours.add(engravingBehaviour);
 
 		registerAwardables(behaviours, AllAdvancements.PRESS, AllAdvancements.COMPACTING,
@@ -51,14 +54,14 @@ public class CircuitEngraverBlockEntity extends KineticBlockEntity implements En
 
 	@Override
 	public boolean tryProcessOnBelt(TransportedItemStack input, List<ItemStack> outputList, boolean simulate) {
-		Optional<EngravingRecipe> recipe = getRecipe(input.stack);
+		Optional<RecipeHolder<EngravingRecipe>> recipe = getRecipe(input.stack);
 		if (!recipe.isPresent())
 			return false;
 		if (simulate)
 			return true;
 		EngravingBehaviour.particleItems.add(input.stack);
-		List<ItemStack> outputs = RecipeApplier.applyRecipeOn(
-			canProcessInBulk() ? input.stack : ItemHandlerHelper.copyStackWithSize(input.stack, 1), recipe.get());
+		List<ItemStack> outputs = RecipeApplier.applyRecipeOn(level,
+			canProcessInBulk() ? input.stack : input.stack.copyWithCount(1), recipe.get().value(), false);
 
 		for (ItemStack created : outputs) {
 			if (!created.isEmpty()) {
@@ -107,7 +110,7 @@ public class CircuitEngraverBlockEntity extends KineticBlockEntity implements En
 	@Override
 	public boolean tryProcessInWorld(ItemEntity itemEntity, boolean simulate) {
 		ItemStack item = itemEntity.getItem();
-		Optional<EngravingRecipe> recipe = getRecipe(item);
+		Optional<RecipeHolder<EngravingRecipe>> recipe = getRecipe(item);
 		if (!recipe.isPresent())
 			return false;
 		if (simulate)
@@ -116,12 +119,12 @@ public class CircuitEngraverBlockEntity extends KineticBlockEntity implements En
 		ItemStack itemCreated = ItemStack.EMPTY;
 		EngravingBehaviour.particleItems.add(item);
 		if (canProcessInBulk() || item.getCount() == 1) {
-			RecipeApplier.applyRecipeOn(itemEntity, recipe.get());
+			RecipeApplier.applyRecipeOn(itemEntity, recipe.get().value(), false);
 			itemCreated = itemEntity.getItem()
 				.copy();
 		} else {
-			for (ItemStack result : RecipeApplier.applyRecipeOn(ItemHandlerHelper.copyStackWithSize(item, 1),
-				recipe.get())) {
+			for (ItemStack result : RecipeApplier.applyRecipeOn(level, item.copyWithCount(1),
+				recipe.get().value(), false)) {
 				if (itemCreated.isEmpty())
 					itemCreated = result.copy();
 				ItemEntity created =
@@ -135,15 +138,16 @@ public class CircuitEngraverBlockEntity extends KineticBlockEntity implements En
 		return true;
 	}
 	
-	private static final RecipeWrapper engraverInv = new RecipeWrapper(new ItemStackHandler(1));
+	private static final ItemStackHandler engraverInvHandler = new ItemStackHandler(1);
+	private static final RecipeWrapper engraverInv = new RecipeWrapper(engraverInvHandler);
 
-	public Optional<EngravingRecipe> getRecipe(ItemStack item) {
-		Optional<EngravingRecipe> assemblyRecipe =
+	public Optional<RecipeHolder<EngravingRecipe>> getRecipe(ItemStack item) {
+		Optional<RecipeHolder<EngravingRecipe>> assemblyRecipe =
 			SequencedAssemblyRecipe.getRecipe(level, item, NorthstarRecipeTypes.ENGRAVING.getType(), EngravingRecipe.class);
 		if (assemblyRecipe.isPresent())
 			return assemblyRecipe;
 
-		engraverInv.setItem(0, item);
+		engraverInvHandler.setStackInSlot(0, item);
 		return NorthstarRecipeTypes.ENGRAVING.find(engraverInv, level);
 	}
 	
@@ -163,22 +167,25 @@ public class CircuitEngraverBlockEntity extends KineticBlockEntity implements En
 		return 15;
 	}
 
-	@Override
+	private EngravingBehaviour createEngravingBehaviour() {
+		return new EngravingBehaviour(this);
+	}
+
 	public float getKineticSpeed() {
 		return getSpeed();
 	}
 	
 	@Override
-	protected void write(CompoundTag compound, boolean clientPacket) {
-		super.write(compound, clientPacket);
+	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(compound, registries, clientPacket);
 
 	}
 
 	@Override
-	protected void read(CompoundTag compound, boolean clientPacket) {
+	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		engravingBehaviour.running = compound.getBoolean("Running");
 		engravingBehaviour.runningTicks = compound.getInt("Ticks");
-		super.read(compound, clientPacket);
+		super.read(compound, registries, clientPacket);
 	}
 
 

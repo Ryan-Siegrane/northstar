@@ -12,13 +12,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.createmod.catnip.utility.lang.Lang;
+import com.lightning.northstar.util.Lang;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 @SuppressWarnings("unused")
 public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
@@ -47,7 +48,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
     private static final ResourceLocation PLUTO = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/pluto_far.png");
     private static final ResourceLocation ERIS = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/eris_far.png");
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/space_background.png");
-    private static final ResourceLocation MOON_GLOW = ResourceLocation.fromNamespaceAndPath("textures/environment/moon_phases.png");
+    private static final ResourceLocation MOON_GLOW = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
     private static final ResourceLocation MOON_FLAT = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/environment/moon_flat.png");
     
     private boolean isScrolling;
@@ -61,6 +62,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
     private Level level;
     private Inventory inv;
     public String SelectedPlanet = null;
+    private IconButton printButton;
     
 
 	public TelescopeScreen(TelescopeMenu pMenu, Inventory pPlayerInventory, Component pTitle) 
@@ -68,19 +70,30 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
 	
 	
 	@Override
-	protected void renderLabels(PoseStack pPoseStack, int pMouseX, int pMouseY) {
+	protected void renderLabels(GuiGraphics guiGraphics, int pMouseX, int pMouseY) {
         int x = imageWidth / 2 - 25;
         int y = this.titleLabelY - 43;
-		this.font.draw(pPoseStack, this.title, x, y, 4210752);
+		guiGraphics.drawString(this.font, this.title, x, y, 4210752, false);
 	}
 	
     @Override
     protected void init() {
         super.init();
+        int x = ((width - (imageWidth + (imageWidth / 2))) / 2);
+        int y = (height - (imageHeight + (imageHeight / 2))) / 2;
+        printButton = new IconButton(x + imageWidth - 204, y + imageHeight - 1, AllIcons.I_ADD);
+        printButton.withCallback(() -> {
+        	if(SelectedPlanet != null) {
+			PacketDistributor.sendToServer(TelescopePrintPacket.print(menu.blockEntity.getBlockPos(), SelectedPlanet));
+			}
+		});
+        printButton.setToolTip(Component.translatable("container.northstar.paper_check"));
+        addRenderableWidget(printButton);
     }
 
     @Override
-    protected void renderBg(PoseStack pPoseStack, float pPartialTick, int pMouseX, int pMouseY) {
+    protected void renderBg(GuiGraphics guiGraphics, float pPartialTick, int pMouseX, int pMouseY) {
+        PoseStack pPoseStack = guiGraphics.pose();
         int x = (width - (imageWidth + (imageWidth / 2))) / 2;
         int y = (height - (imageHeight + (imageHeight / 2))) / 2;
         
@@ -88,14 +101,12 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
         pPoseStack.translate(0.0D, 0.0D, 950.0D);
         RenderSystem.enableDepthTest();
         RenderSystem.colorMask(false, false, false, false);
-        fill(pPoseStack, 4680, 2260, -4680, -2260, -16777216);
+        guiGraphics.fill(4680, 2260, -4680, -2260, -16777216);
         RenderSystem.colorMask(true, true, true, true);
         pPoseStack.translate(0.0D, 0.0D, -950.0D);
         RenderSystem.depthFunc(518);
-        fill(pPoseStack, x + 255, y + 255, x + 1, y + 1   , -16777216);
+        guiGraphics.fill(x + 255, y + 255, x + 1, y + 1, -16777216);
         RenderSystem.depthFunc(515);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, BACKGROUND);
 
         int i = Mth.floor(this.scrollX);
         int j = Mth.floor(this.scrollY);
@@ -104,40 +115,34 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
 
         for(int i1 = -1; i1 <= 15; ++i1) {
            for(int j1 = -1; j1 <= 8; ++j1) {
-              blit(pPoseStack, k + 900 * i1, l + 900 * j1, 0.0F, 0.0F, 900, 900, 900, 900);
+              guiGraphics.blit(BACKGROUND, k + 900 * i1, l + 900 * j1, 0.0F, 0.0F, 900, 900, 900, 900);
            }
         }
     	
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, TELESCOPE_TEXTURE);
 
-        this.blit(pPoseStack, x, y, 0, 0, 255, 255);
+        guiGraphics.blit(TELESCOPE_TEXTURE, x, y, 0, 0, 255, 255);
     }    
     
     @SuppressWarnings("resource")
-	public void renderPlanets(PoseStack pPoseStack, int mouseX, int mouseY, float delta) {
-    	
-    	ResourceKey<Level> player_dim = Minecraft.getInstance().player.getLevel().dimension();
+	public void renderPlanets(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    	PoseStack pPoseStack = guiGraphics.pose();
+    	ResourceKey<Level> player_dim = Minecraft.getInstance().player.level().dimension();
     	if (player_dim != NorthstarDimensions.MARS_DIM_KEY) {
         int mars_x = (int) NorthstarPlanets.mars_x;
         int mars_y = (int) NorthstarPlanets.mars_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, MARS);
-        this.blit(pPoseStack, (mars_x * 20) + (int)scrollX * 20, (mars_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(MARS, (mars_x * 20) + (int)scrollX * 20, (mars_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         
         int pd_x = (int) NorthstarPlanets.pd_x;
         int pd_y = (int) NorthstarPlanets.pd_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, PHOBOS_DEIMOS);
-        this.blit(pPoseStack, (pd_x * 20) + (int)scrollX * 20, (pd_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(PHOBOS_DEIMOS, (pd_x * 20) + (int)scrollX * 20, (pd_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();}
         
     	if (player_dim != NorthstarDimensions.VENUS_DIM_KEY) {
@@ -145,10 +150,8 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
         int venus_y = (int) NorthstarPlanets.venus_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, VENUS);
-        this.blit(pPoseStack, ((venus_x * 20) + (int)scrollX * 20), ((venus_y * 20) + (int)scrollY * 20), 0, 0, 255, 255);
+        guiGraphics.blit(VENUS, ((venus_x * 20) + (int)scrollX * 20), ((venus_y * 20) + (int)scrollY * 20), 0, 0, 255, 255);
         pPoseStack.popPose();}
 
     	if (player_dim != NorthstarDimensions.MERCURY_DIM_KEY) {
@@ -156,10 +159,8 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
         int mercury_y = (int) NorthstarPlanets.mercury_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, MERCURY);
-        this.blit(pPoseStack, (mercury_x * 20) + (int)scrollX * 20, (mercury_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(MERCURY, (mercury_x * 20) + (int)scrollX * 20, (mercury_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
     	}
         
@@ -167,110 +168,91 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
         int jupiter_y = (int) NorthstarPlanets.jupiter_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, JUPITER);
-        this.blit(pPoseStack, (jupiter_x * 20) + (int)scrollX * 20, (jupiter_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(JUPITER, (jupiter_x * 20) + (int)scrollX * 20, (jupiter_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         
         int saturn_x = (int) NorthstarPlanets.saturn_x;
         int saturn_y = (int) NorthstarPlanets.saturn_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, SATURN);
-        this.blit(pPoseStack, (saturn_x * 20) + (int)scrollX * 20, (saturn_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(SATURN, (saturn_x * 20) + (int)scrollX * 20, (saturn_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         
         int uranus_x = (int) NorthstarPlanets.uranus_x;
         int uranus_y = (int) NorthstarPlanets.uranus_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, URANUS);
-        this.blit(pPoseStack, (uranus_x * 20) + (int)scrollX * 20, (uranus_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(URANUS, (uranus_x * 20) + (int)scrollX * 20, (uranus_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         
         int neptune_x = (int) NorthstarPlanets.neptune_x;
         int neptune_y = (int) NorthstarPlanets.neptune_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, NEPTUNE);
-        this.blit(pPoseStack, (neptune_x * 20) + (int)scrollX * 20, (neptune_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(NEPTUNE, (neptune_x * 20) + (int)scrollX * 20, (neptune_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         
         int pluto_x = (int) NorthstarPlanets.pluto_x;
-        int pluto_y = (int) NorthstarPlanets.pluto_x;
+        int pluto_y = (int) NorthstarPlanets.pluto_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, PLUTO);
-        this.blit(pPoseStack, (pluto_x * 20) + (int)scrollX * 20, (pluto_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(PLUTO, (pluto_x * 20) + (int)scrollX * 20, (pluto_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         
         int eris_x = (int) NorthstarPlanets.eris_x;
         int eris_y = (int) NorthstarPlanets.eris_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, ERIS);
-        this.blit(pPoseStack, (eris_x * 20) + (int)scrollX * 20, (eris_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(ERIS, (eris_x * 20) + (int)scrollX * 20, (eris_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         
-    	if (player_dim != ClientLevel.OVERWORLD && player_dim != NorthstarDimensions.MOON_DIM_KEY) {
+    	if (player_dim != Level.OVERWORLD && player_dim != NorthstarDimensions.MOON_DIM_KEY) {
     		
         int earth_x = (int) NorthstarPlanets.earth_x;
         int earth_y = (int) NorthstarPlanets.earth_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, EARTH);
-        this.blit(pPoseStack, (earth_x * 20) + (int)scrollX * 20, (earth_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(EARTH, (earth_x * 20) + (int)scrollX * 20, (earth_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
         int moon_x = (int) NorthstarPlanets.moon_x;
         int moon_y = (int) NorthstarPlanets.moon_y;
         pPoseStack.pushPose();
         pPoseStack.scale(0.05F, 0.05F, 0.05F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, MOON);
-        this.blit(pPoseStack, (moon_x * 20) + (int)scrollX * 20, (moon_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
+        guiGraphics.blit(MOON, (moon_x * 20) + (int)scrollX * 20, (moon_y * 20) + (int)scrollY * 20, 0, 0, 255, 255);
         pPoseStack.popPose();
     	}
         
         
-    	if (player_dim == ClientLevel.OVERWORLD) {
+    	if (player_dim == Level.OVERWORLD) {
         RenderSystem.enableBlend();
 	 	RenderSystem.defaultBlendFunc();
 	    RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         pPoseStack.pushPose();
         pPoseStack.scale(2F, 1F, 1F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, MOON_GLOW);
         int moon_phase = Minecraft.getInstance().level.getMoonPhase();
         int moon_uv_x = (moon_phase % 4) * 64;
         int moon_uv_y = (moon_phase / 4) * 128;
-        this.blit(pPoseStack, ((int)NorthstarPlanets.earth_moon_x + (int)scrollX / 2) - 27, ((int)NorthstarPlanets.earth_moon_y + (int)scrollY) - 57, 0 + moon_uv_x, 0 + moon_uv_y, 64, 128);
+        guiGraphics.blit(MOON_GLOW, ((int)NorthstarPlanets.earth_moon_x + (int)scrollX / 2) - 27, ((int)NorthstarPlanets.earth_moon_y + (int)scrollY) - 57, 0 + moon_uv_x, 0 + moon_uv_y, 64, 128);
         pPoseStack.popPose();
         RenderSystem.disableBlend();
+        pPoseStack.pushPose();
         pPoseStack.scale(2F, 1F, 1F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, MOON_FLAT);
-        this.blit(pPoseStack, ((int)NorthstarPlanets.earth_moon_x + (int)scrollX / 2) - 27, ((int)NorthstarPlanets.earth_moon_y + (int)scrollY) - 57, 0 + moon_uv_x, 0 + moon_uv_y, 64, 128);
+        guiGraphics.blit(MOON_FLAT, ((int)NorthstarPlanets.earth_moon_x + (int)scrollX / 2) - 27, ((int)NorthstarPlanets.earth_moon_y + (int)scrollY) - 57, 0 + moon_uv_x, 0 + moon_uv_y, 64, 128);
         pPoseStack.popPose();}
     }
     
     
-    public void renderPlanetTooltip(PoseStack pPoseStack, int mouseX, int mouseY, float delta) {
+    public void renderPlanetTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
         int mars_x = (int) NorthstarPlanets.mars_x;
         int mars_y = (int) NorthstarPlanets.mars_y;
         if (Math.abs(mars_x - mouseX) < 15 && Math.abs(mars_y - mouseY) < 15) {
@@ -278,35 +260,32 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
         }
     }
     
-    protected void renderFrame(PoseStack pPoseStack, int mouseX, int mouseY) {
+    protected void renderFrame(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        PoseStack pPoseStack = guiGraphics.pose();
         int x = ((width - (imageWidth + (imageWidth / 2))) / 2);
         int y = (height - (imageHeight + (imageHeight / 2))) / 2;
         int x2 = (int) (x - (imageWidth / 1.19));
     	
         
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, TELESCOPE_TEXTURE);
 
-        this.blit(pPoseStack, x, y, 0, 0, 255, 255);
+        guiGraphics.blit(TELESCOPE_TEXTURE, x, y, 0, 0, 255, 255);
         
         RenderSystem.depthFunc(518);
         pPoseStack.translate(0.0D, 0.0D, -950.0D);
         RenderSystem.colorMask(false, false, false, false);
-        fill(pPoseStack, 4680, 2260, -4680, -2260, -16777216);
+        guiGraphics.fill(4680, 2260, -4680, -2260, -16777216);
         RenderSystem.colorMask(true, true, true, true);
         RenderSystem.depthFunc(515);
 
         
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, TELESCOPE_TEXTURE_SIDE);
-        this.blit(pPoseStack, x2, y, 0, 0, 255, 255);     
+        guiGraphics.blit(TELESCOPE_TEXTURE_SIDE, x2, y, 0, 0, 255, 255);     
         
         if (SelectedPlanet != null) 
-        {this.font.draw(pPoseStack, getPlanetName(SelectedPlanet), (float) (x2 + (imageWidth / 1.6)), (float) (y + (imageHeight / 2.4)), 6944);
-        this.font.draw(pPoseStack, "X: " + (int) NorthstarPlanets.getPlanetX(SelectedPlanet), (float) (x2 + (imageWidth / 1.6)), (float) (y + (imageHeight / 1.48)), 6944);
-        this.font.draw(pPoseStack, "Y: " + (int) NorthstarPlanets.getPlanetY(SelectedPlanet), (float) (x2 + (imageWidth / 1.6)), (float) (y + (imageHeight / 1.36)), 6944);}
+        {guiGraphics.drawString(this.font, getPlanetName(SelectedPlanet), (int) (x2 + (imageWidth / 1.6)), (int) (y + (imageHeight / 2.4)), 6944, false);
+        guiGraphics.drawString(this.font, "X: " + (int) NorthstarPlanets.getPlanetX(SelectedPlanet), (int) (x2 + (imageWidth / 1.6)), (int) (y + (imageHeight / 1.48)), 6944, false);
+        guiGraphics.drawString(this.font, "Y: " + (int) NorthstarPlanets.getPlanetY(SelectedPlanet), (int) (x2 + (imageWidth / 1.6)), (int) (y + (imageHeight / 1.36)), 6944, false);}
         
         
         
@@ -314,17 +293,17 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
     
 	
     @Override
-    public void render(PoseStack pPoseStack, int mouseX, int mouseY, float delta) {
-        renderBackground(pPoseStack);
-        super.render(pPoseStack, mouseX, mouseY, delta);
-        renderPlanets(pPoseStack, mouseX, mouseY, delta);
-        renderFrame(pPoseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+        renderBackground(guiGraphics, mouseX, mouseY, delta);
+        super.render(guiGraphics, mouseX, mouseY, delta);
+        renderPlanets(guiGraphics, mouseX, mouseY, delta);
+        renderFrame(guiGraphics, mouseX, mouseY);
 
-        renderTooltip(pPoseStack, mouseX, mouseY);
-        renderPlanetTooltips(pPoseStack, mouseX, mouseY);
-        renderLabels(pPoseStack, mouseX, mouseY);
-        renderSelectedPlanet(pPoseStack);
-        renderButton(pPoseStack, mouseX, mouseY, delta);
+        renderTooltip(guiGraphics, mouseX, mouseY);
+        renderPlanetTooltips(guiGraphics, mouseX, mouseY);
+        renderLabels(guiGraphics, mouseX, mouseY);
+        renderSelectedPlanet(guiGraphics);
+        renderButton(guiGraphics, mouseX, mouseY, delta);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         
     }
@@ -343,57 +322,40 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
     
     
     
-    public void renderButton(PoseStack pPoseStack, int mouseX, int mouseY, float delta) {
-    	pPoseStack.scale(10, 10, 10);
+    public void renderButton(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+    	guiGraphics.pose().scale(10, 10, 10);
         int x = ((width - (imageWidth + (imageWidth / 2))) / 2);
         int y = (height - (imageHeight + (imageHeight / 2))) / 2;
-        IconButton printButton = new IconButton(x + imageWidth - 204, y + imageHeight - 1, AllIcons.I_ADD);
-        printButton.withCallback(() -> {
-        	if(SelectedPlanet != null) {
-			NorthstarPackets.getChannel()
-				.sendToServer(TelescopePrintPacket.print(menu.blockEntity.getBlockPos(), SelectedPlanet));
-//			System.out.println("WE'VE BEEN CLICKED, SCATTER!!!!!");
-			}
-		});
-
-        printButton.setToolTip(Component.translatable("container.northstar.paper_check"));
-		printButton.render(pPoseStack, mouseX, mouseY, delta);
-		printButton.renderToolTip(pPoseStack, mouseX, mouseY);
 		if(paperCheck())
 		{printButton.active = true;}else {printButton.active = false;}
-		printButton.renderButton(pPoseStack, mouseX, mouseY, delta);
-		if(printButton.isMouseOver(mouseX, mouseY)) {printButton.renderToolTip(pPoseStack, mouseX, mouseY);}
-		addRenderableWidget(printButton);
 		if ((Math.abs(x + imageWidth - 196 - mouseX) < 9 && Math.abs(y + imageHeight - 1 + 8 - mouseY) < 9)) {
 			List<Component> list = Lists.newArrayList();
 			RenderSystem.colorMask(true, true, true, true);
 			list.add((Lang.translateDirect("northstar.gui.telescope.button_tooltip").withStyle(ChatFormatting.WHITE)));
 
-		    this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+		    guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
 		}
     }
     
-    public void renderSelectedPlanet(PoseStack pPoseStack) {
+    public void renderSelectedPlanet(GuiGraphics guiGraphics) {
         int x = ((width - (imageWidth + (imageWidth / 2))) / 2);
         int y = (height - (imageHeight + (imageHeight / 2))) / 2;
         int x2 = (int) (x - (imageWidth / 1.19));
         
-        pPoseStack.scale(0.1F, 0.1F, 0.1F);
+        guiGraphics.pose().scale(0.1F, 0.1F, 0.1F);
         if (SelectedPlanet != null)
-        {RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, getPlanetSprite(SelectedPlanet));
-        this.blit(pPoseStack, (int) (x2 + (imageWidth / 1.51)) * 10,  (int)(y + (imageHeight / 2.06)) * 10, 0, 0, 255, 255);}
+        {RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blit(getPlanetSprite(SelectedPlanet), (int) (x2 + (imageWidth / 1.51)) * 10,  (int)(y + (imageHeight / 2.06)) * 10, 0, 0, 255, 255);}
     }
     
     
     
     @SuppressWarnings("resource")
-	public void renderPlanetTooltips(PoseStack pPoseStack, int mouseX, int mouseY) {
+	public void renderPlanetTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         int x = ((width - (imageWidth + (imageWidth / 2))) / 2);
         int y = (height - (imageHeight + (imageHeight / 2))) / 2;
     	
-    	ResourceKey<Level> player_dim = Minecraft.getInstance().player.getLevel().dimension();
+    	ResourceKey<Level> player_dim = Minecraft.getInstance().player.level().dimension();
         if ((Math.abs(NorthstarPlanets.mars_x + scrollX + 8 - mouseX) < 8 && Math.abs(NorthstarPlanets.mars_y + scrollY + 8 - mouseY) < 8) && player_dim != NorthstarDimensions.MARS_DIM_KEY) {
             List<Component> list = Lists.newArrayList();
             RenderSystem.colorMask(true, true, true, true);
@@ -405,9 +367,9 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.mars_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.mars_y)).withStyle(ChatFormatting.WHITE)));
             
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else
-        if ((Math.abs(NorthstarPlanets.earth_x + scrollX + 8 - mouseX) < 8 && Math.abs(NorthstarPlanets.earth_y + scrollY + 8 - mouseY) < 8) && player_dim != ClientLevel.OVERWORLD) {
+        if ((Math.abs(NorthstarPlanets.earth_x + scrollX + 8 - mouseX) < 8 && Math.abs(NorthstarPlanets.earth_y + scrollY + 8 - mouseY) < 8) && player_dim != Level.OVERWORLD) {
             List<Component> list = Lists.newArrayList();
             RenderSystem.colorMask(true, true, true, true);
             list.add((Component.translatable("planets.earth.name").withStyle(ChatFormatting.AQUA)));
@@ -418,9 +380,9 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.earth_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.earth_y)).withStyle(ChatFormatting.WHITE)));
                
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else        	
-        if ((Math.abs(NorthstarPlanets.moon_x + scrollX + 8 - mouseX) < 8 && Math.abs(NorthstarPlanets.moon_y + scrollY + 8 - mouseY) < 8) && player_dim != ClientLevel.OVERWORLD && player_dim != NorthstarDimensions.MOON_DIM_KEY ) {
+        if ((Math.abs(NorthstarPlanets.moon_x + scrollX + 8 - mouseX) < 8 && Math.abs(NorthstarPlanets.moon_y + scrollY + 8 - mouseY) < 8) && player_dim != Level.OVERWORLD && player_dim != NorthstarDimensions.MOON_DIM_KEY ) {
             List<Component> list = Lists.newArrayList();
             RenderSystem.colorMask(true, true, true, true);
             list.add((Component.translatable("planets.moon.name").withStyle(ChatFormatting.AQUA)));
@@ -431,7 +393,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.moon_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.moon_y)).withStyle(ChatFormatting.WHITE)));
                    
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else      
         if ((Math.abs((NorthstarPlanets.pd_x) + scrollX + 5 - mouseX) < 5 && Math.abs((NorthstarPlanets.pd_y) + scrollY + 5 - mouseY)< 5) && player_dim != NorthstarDimensions.MARS_DIM_KEY) {
             List<Component> list = Lists.newArrayList();
@@ -444,7 +406,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.pd_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.pd_y)).withStyle(ChatFormatting.WHITE)));
                         
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else
         if ((Math.abs((NorthstarPlanets.venus_x) + scrollX + 8 - mouseX) < 8 && Math.abs((NorthstarPlanets.venus_y) + scrollY + 8 - mouseY)< 8) && player_dim != NorthstarDimensions.VENUS_DIM_KEY) {
             List<Component> list = Lists.newArrayList();
@@ -457,7 +419,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.venus_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.venus_y)).withStyle(ChatFormatting.WHITE)));
             
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else
         if ((Math.abs(NorthstarPlanets.mercury_x + scrollX + 7 - mouseX) < 8 && Math.abs(NorthstarPlanets.mercury_y + scrollY + 7 - mouseY) < 8) && player_dim != NorthstarDimensions.MERCURY_DIM_KEY) {
             List<Component> list = Lists.newArrayList();
@@ -470,9 +432,9 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.mercury_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.mercury_y)).withStyle(ChatFormatting.WHITE)));
             
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else
-        if ((Math.abs(NorthstarPlanets.earth_moon_x + scrollX - mouseX) < 24 && Math.abs(NorthstarPlanets.earth_moon_y + scrollY - mouseY) < 24) && player_dim == ClientLevel.OVERWORLD  && player_dim != NorthstarDimensions.MOON_DIM_KEY) {
+        if ((Math.abs(NorthstarPlanets.earth_moon_x + scrollX - mouseX) < 24 && Math.abs(NorthstarPlanets.earth_moon_y + scrollY - mouseY) < 24) && player_dim == Level.OVERWORLD  && player_dim != NorthstarDimensions.MOON_DIM_KEY) {
             List<Component> list = Lists.newArrayList();
             RenderSystem.colorMask(true, true, true, true);
             list.add((Component.translatable("planets.moon.name").withStyle(ChatFormatting.AQUA)));
@@ -483,7 +445,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.earth_moon_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.earth_moon_y)).withStyle(ChatFormatting.WHITE)));
             
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else
         if ((Math.abs(NorthstarPlanets.ceres_x + scrollX + 6 - mouseX) < 6 && Math.abs(NorthstarPlanets.ceres_y + scrollY + 6 - mouseY) < 6)) {
             List<Component> list = Lists.newArrayList();
@@ -496,7 +458,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.ceres_x)).withStyle(ChatFormatting.WHITE)));
             list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.ceres_y)).withStyle(ChatFormatting.WHITE)));
                 
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else
         if (Math.abs((NorthstarPlanets.jupiter_x) + scrollX + 12 - mouseX) < 12 && Math.abs((NorthstarPlanets.jupiter_y) + scrollY + 12 - mouseY)< 12) {
         	List<Component> list = Lists.newArrayList();
@@ -507,9 +469,9 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
             list.add((Component.translatable("planets.jupiter.temp").withStyle(ChatFormatting.GRAY)));
             list.add((Component.translatable("planets.jupiter.atmosphere").withStyle(ChatFormatting.GRAY)));
             list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.jupiter_x)).withStyle(ChatFormatting.WHITE)));
-            list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.jupiter_x)).withStyle(ChatFormatting.WHITE)));
+            list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.jupiter_y)).withStyle(ChatFormatting.WHITE)));
                 
-            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
         }else
 	    if (Math.abs((NorthstarPlanets.saturn_x) + scrollX + 8 - mouseX) < 8 && Math.abs((NorthstarPlanets.saturn_y) + scrollY + 8 - mouseY)< 8) {
 	        List<Component> list = Lists.newArrayList();
@@ -522,7 +484,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
 	        list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.saturn_x)).withStyle(ChatFormatting.WHITE)));
 	        list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.saturn_y)).withStyle(ChatFormatting.WHITE)));
 	                    
-	        this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+	        guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
 	    }
 	    else
 		if (Math.abs((NorthstarPlanets.uranus_x) + scrollX + 8 - mouseX) < 8 && Math.abs((NorthstarPlanets.uranus_y) + scrollY + 8 - mouseY)< 8) {
@@ -536,7 +498,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
 		    list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.uranus_x)).withStyle(ChatFormatting.WHITE)));
 		    list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.uranus_y)).withStyle(ChatFormatting.WHITE)));
 		                    
-		    this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+		    guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
 		}else
 	    if (Math.abs((NorthstarPlanets.neptune_x) + scrollX + 8 - mouseX) < 8 && Math.abs((NorthstarPlanets.neptune_y) + scrollY + 8 - mouseY)< 8) {
 	        List<Component> list = Lists.newArrayList();
@@ -549,7 +511,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
 	        list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.neptune_x)).withStyle(ChatFormatting.WHITE)));
 	        list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.neptune_y)).withStyle(ChatFormatting.WHITE)));
 	                    
-	        this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+	        guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
 	    }else
 		if (Math.abs((NorthstarPlanets.pluto_x) + scrollX + 6 - mouseX) < 6 && Math.abs((NorthstarPlanets.pluto_y) + scrollY + 6 - mouseY)< 6) {
 		    List<Component> list = Lists.newArrayList();
@@ -562,7 +524,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
 		    list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.pluto_x)).withStyle(ChatFormatting.WHITE)));
 		    list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.pluto_y)).withStyle(ChatFormatting.WHITE)));
 		                    
-		    this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+		    guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
 		}else
 		if (Math.abs((NorthstarPlanets.eris_x) + scrollX + 6 - mouseX) < 6 && Math.abs((NorthstarPlanets.eris_y) + scrollY + 6 - mouseY)< 6) {
 		    List<Component> list = Lists.newArrayList();
@@ -575,7 +537,7 @@ public class TelescopeScreen extends AbstractContainerScreen<TelescopeMenu>{
 		    list.add((Component.literal("X:  " + String.valueOf((int)NorthstarPlanets.eris_x)).withStyle(ChatFormatting.WHITE)));
 		    list.add((Component.literal("Y:  " + String.valueOf((int)NorthstarPlanets.eris_y)).withStyle(ChatFormatting.WHITE)));
 			                    
-		    this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+		    guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
 		}
     }
     

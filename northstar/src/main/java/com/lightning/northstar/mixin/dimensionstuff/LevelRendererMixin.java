@@ -22,8 +22,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Matrix4f;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.MeshData;
 
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
@@ -77,12 +79,12 @@ public class LevelRendererMixin {
 	private static final ResourceLocation NORTHERN_STAR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/northernstar_sky.png");
 	private static final ResourceLocation MARS_DUST = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/mars_dust.png");
 	private static final ResourceLocation ACID_RAIN = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID,"textures/environment/acid_rain.png");
-	private static final ResourceLocation MOON_LOC = ResourceLocation.fromNamespaceAndPath("textures/environment/moon_phases.png");
+	private static final ResourceLocation MOON_LOC = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
 	
 	
-	private static final ResourceLocation CLOUDS_LOCATION = ResourceLocation.fromNamespaceAndPath("textures/environment/clouds.png");
+	private static final ResourceLocation CLOUDS_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/clouds.png");
 	
-	private static final ResourceLocation SNOW_LOCATION = ResourceLocation.fromNamespaceAndPath("textures/environment/snow.png");
+	private static final ResourceLocation SNOW_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/snow.png");
 	
 	
 	@Nullable
@@ -154,7 +156,6 @@ public class LevelRendererMixin {
 	 	      if (!(rain_det <= 0.0F)){
 	 	         pLightTexture.turnOnLightLayer();
 	 	    	 RenderSystem.setShader(GameRenderer::getPositionColorShader);
-	 		 	 RenderSystem.disableTexture();
 	 		 	 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 	 		 	 RenderSystem.depthMask(false);
 	 		 	 RenderSystem.enableBlend();
@@ -164,10 +165,7 @@ public class LevelRendererMixin {
 				 Vec3 vec3 = pCamera.getPosition();
 	 		 	 double fog_x = vec3.x();
 	 		 	 double fog_y = vec3.y();
-	 		     FogRenderer.setupColor(pCamera, pPartialTick, this.minecraft.level, this.minecraft.options.getEffectiveRenderDistance(), gRenderer.getDarkenWorldAmount(pPartialTick));
-	 		     FogRenderer.levelFogColor();
-	 		 	 boolean flag2 = this.minecraft.level.effects().isFoggyAt(Mth.floor(fog_x), Mth.floor(fog_y)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
-	 		 	 FogRenderer.setupFog(pCamera, FogRenderer.FogMode.FOG_TERRAIN, this.minecraft.options.getEffectiveRenderDistance() / 5, flag2, pPartialTick);
+	 		     FogRenderer.setupNoFog();
 	 		 	 
 	 		    
 	 			 FogRenderer.setupNoFog();
@@ -178,8 +176,7 @@ public class LevelRendererMixin {
 	 	         int i = Mth.floor(pCamX);
 	 	         int j = Mth.floor(pCamY);
 	 	         int k = Mth.floor(pCamZ);
-	 	         Tesselator tesselator = Tesselator.getInstance();
-	 	         BufferBuilder bufferbuilder = tesselator.getBuilder();
+	 	         BufferBuilder bufferbuilder = null;
 	 	         RenderSystem.disableCull();
 	 	         RenderSystem.enableBlend();
 	 	         RenderSystem.defaultBlendFunc();
@@ -190,7 +187,7 @@ public class LevelRendererMixin {
 	 	         }
 	 	         
 
-	 	         RenderSystem.depthMask(Minecraft.useShaderTransparency());
+	 	         RenderSystem.depthMask(true);
 	 	         int i1 = -1;
 	 	         float f1 = (float)this.ticks + pPartialTick;
 	 	         RenderSystem.setShader(GameRenderer::getParticleShader);
@@ -200,11 +197,11 @@ public class LevelRendererMixin {
 	 	         for(int j1 = k - l; j1 <= k + l; ++j1) {
 	 	            for(int k1 = i - l; k1 <= i + l; ++k1) {
 	 	               int l1 = (j1 - k + 8) * 32 + k1 - i + 8;
-	 	               double d0 = (double)this.rainSizeX[l1] * 1.25D;
-	 	               double d1 = (double)this.rainSizeZ[l1] * 1.25D;
-	 	               blockpos$mutableblockpos.set((double)k1, pCamY, (double)j1);
+	 	               double d0 = this.rainSizeX[l1] * 1.25D;
+	 	               double d1 = this.rainSizeZ[l1] * 1.25D;
+	 	               blockpos$mutableblockpos.set(k1, pCamY, j1);
 	 	               Biome biome = level.getBiome(blockpos$mutableblockpos).value();
-	 	               if (biome.getPrecipitation() == Biome.Precipitation.NONE) {
+	 	               if (!biome.hasPrecipitation()) {
 	 	                  int i2 = level.getHeight(Heightmap.Types.MOTION_BLOCKING, k1, j1);
 	 	                  int j2 = j - l;
 	 	                  int k2 = j + l;
@@ -226,18 +223,18 @@ public class LevelRendererMixin {
 	 	                     if ((biome.warmEnoughToRain(blockpos$mutableblockpos))) {
 	 	                        if (i1 != 0) {
 	 	                           if (i1 >= 0) {
-	 	                              tesselator.end();
+	 	                              BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 	 	                           }
 
 	 	                           i1 = 0;    
 	 	                           RenderSystem.setShaderTexture(0, MARS_DUST);
-	 	                           bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+	 	                           bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
 	 	                        }
 
 	 	                        int i3 = this.ticks + k1 * k1 * 3121 + k1 * 45238971 + j1 * j1 * 418711 + j1 * 13761 & 31;
 	 	                        float f2 = -((float)i3 + pPartialTick) / 32.0F * (0.75F);
-	 	                        //double d2 = (double)k1 + 0.5D - pCamX;
-	 	                        //double d4 = (double)j1 + 0.5D - pCamZ;
+	 	                        //double d2 = k1 + 0.5D - pCamX;
+	 	                        //double d4 = j1 + 0.5D - pCamZ;
 	 	                       // float f3 = (float)Math.sqrt(d2 * d2 + d4 * d4) / (float)l;
 	 	                       // float f4 = ((1.0F - f3 * f3) * 0.5F + 0.5F) * rain_det;
 	 	                        if (dust_bounce > 0)
@@ -246,25 +243,25 @@ public class LevelRendererMixin {
 	 	                        blockpos$mutableblockpos.set(k1, l2, j1);
 	 	                        RenderSystem.setShaderColor(2.0F, 1.178F, 0.698f, 0.5f);
 	 	                        int j3 = 0;
-	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + -10.5D, (double)k2 - pCamY, (double)j1 - pCamZ - d1 + 10.5D).uv(0.0F + f2, 0).color(1.0F, 1.0F, 1.0F, 0.2f).uv2(j3).endVertex();
-	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 10.5D, (double)k2 - pCamY, (double)j1 - pCamZ + d1 + -10.5D).uv(1.0F + f2, (float) (0 + dust_bounce / 2)).color(1.0F, 1.0F, 1.0F, 0.2f).uv2(j3).endVertex();
-	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 10.5D, (double)j2 - pCamY, (double)j1 - pCamZ + d1 + -10.5D).uv(1.0F + f2, (float) (1 + dust_bounce / 2)).color(1.0F, 1.0F, 1.0F, 0.2f).uv2(j3).endVertex();
-	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + -10.5D, (double)j2 - pCamY, (double)j1 - pCamZ - d1 + 10.5D).uv(0.0F + f2, 1).color(1.0F, 1.0F, 1.0F, 0.2f).uv2(j3).endVertex();
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX - d0 + -10.5D), (float)(k2 - pCamY), (float)(j1 - pCamZ - d1 + 10.5D)).setUv(0.0F + f2, 0).setColor(1.0F, 1.0F, 1.0F, 0.2f).setUv2(j3 & 65535, j3 >> 16 & 65535);
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX + d0 + 10.5D), (float)(k2 - pCamY), (float)(j1 - pCamZ + d1 + -10.5D)).setUv(1.0F + f2, (float) (0 + dust_bounce / 2)).setColor(1.0F, 1.0F, 1.0F, 0.2f).setUv2(j3 & 65535, j3 >> 16 & 65535);
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX + d0 + 10.5D), (float)(j2 - pCamY), (float)(j1 - pCamZ + d1 + -10.5D)).setUv(1.0F + f2, (float) (1 + dust_bounce / 2)).setColor(1.0F, 1.0F, 1.0F, 0.2f).setUv2(j3 & 65535, j3 >> 16 & 65535);
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX - d0 + -10.5D), (float)(j2 - pCamY), (float)(j1 - pCamZ - d1 + 10.5D)).setUv(0.0F + f2, 1).setColor(1.0F, 1.0F, 1.0F, 0.2f).setUv2(j3 & 65535, j3 >> 16 & 65535);
 	 	                     } else {
 	 	                        if (i1 != 1) {
 	 	                           if (i1 >= 0) {
-	 	                              tesselator.end();
+	 	                              BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 	 	                           }
 
 	 	                           i1 = 1;
 	 	                           RenderSystem.setShaderTexture(0, SNOW_LOCATION);
-	 	                           bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+	 	                           bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
 	 	                        }
 	 	                        float f5 = -((float)(this.ticks & 511) + pPartialTick) / 512.0F;
-	 	                        float f6 = (float)(randomsource.nextDouble() + (double)f1 * 0.01D * (double)((float)randomsource.nextGaussian()));
-	 	                        float f7 = (float)(randomsource.nextDouble() + (double)(f1 * (float)randomsource.nextGaussian()) * 0.001D);
-	 	                        double d3 = (double)k1 + 0.5D - pCamX;
-	 	                        double d5 = (double)j1 + 0.5D - pCamZ;
+	 	                        float f6 = (float)(randomsource.nextDouble() + f1 * 0.01D * ((float)randomsource.nextGaussian()));
+	 	                        float f7 = (float)(randomsource.nextDouble() + (f1 * (float)randomsource.nextGaussian()) * 0.001D);
+	 	                        double d3 = k1 + 0.5D - pCamX;
+	 	                        double d5 = j1 + 0.5D - pCamZ;
 	 	                        float f8 = (float)Math.sqrt(d3 * d3 + d5 * d5) / (float)l;
 	 	                        float f9 = ((1.0F - f8 * f8) * 0.3F + 0.5F) * rain_det;
 	 	                        blockpos$mutableblockpos.set(k1, l2, j1);
@@ -273,10 +270,10 @@ public class LevelRendererMixin {
 	 	                        int i4 = k3 & '\uffff';
 	 	                        int j4 = (l3 * 3 + 240) / 4;
 	 	                        int k4 = (i4 * 3 + 240) / 4;
-	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 0.5D, (double)k2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F + f6, (float)j2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, j4).endVertex();
-	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 0.5D, (double)k2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F + f6, (float)j2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, j4).endVertex();
-	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 0.5D, (double)j2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F + f6, (float)k2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, j4).endVertex();
-	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 0.5D, (double)j2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F + f6, (float)k2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, j4).endVertex();
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX - d0 + 0.5D), (float)(k2 - pCamY), (float)(j1 - pCamZ - d1 + 0.5D)).setUv(0.0F + f6, (float)j2 * 0.25F + f5 + f7).setColor(1.0F, 1.0F, 1.0F, f9).setUv2(k4, j4);
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX + d0 + 0.5D), (float)(k2 - pCamY), (float)(j1 - pCamZ + d1 + 0.5D)).setUv(1.0F + f6, (float)j2 * 0.25F + f5 + f7).setColor(1.0F, 1.0F, 1.0F, f9).setUv2(k4, j4);
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX + d0 + 0.5D), (float)(j2 - pCamY), (float)(j1 - pCamZ + d1 + 0.5D)).setUv(1.0F + f6, (float)k2 * 0.25F + f5 + f7).setColor(1.0F, 1.0F, 1.0F, f9).setUv2(k4, j4);
+	 	                        bufferbuilder.addVertex((float)(k1 - pCamX - d0 + 0.5D), (float)(j2 - pCamY), (float)(j1 - pCamZ - d1 + 0.5D)).setUv(0.0F + f6, (float)k2 * 0.25F + f5 + f7).setColor(1.0F, 1.0F, 1.0F, f9).setUv2(k4, j4);
 	 	                     }
 	 	                  }
 	 	               }
@@ -285,7 +282,7 @@ public class LevelRendererMixin {
 	 	         }
 
 	 	         if (i1 >= 0) {
-	 	            tesselator.end();
+	 	            BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 	 	         }
 
 	 	         RenderSystem.enableCull();
@@ -305,8 +302,7 @@ public class LevelRendererMixin {
  	         int i = Mth.floor(pCamX);
  	         int j = Mth.floor(pCamY);
  	         int k = Mth.floor(pCamZ);
- 	         Tesselator tesselator = Tesselator.getInstance();
- 	         BufferBuilder bufferbuilder = tesselator.getBuilder();
+ 	         BufferBuilder bufferbuilder = null;
  	         RenderSystem.disableCull();
  	         RenderSystem.enableBlend();
  	         RenderSystem.defaultBlendFunc();
@@ -316,7 +312,7 @@ public class LevelRendererMixin {
  	            l = 10;
  	         }
 
- 	         RenderSystem.depthMask(Minecraft.useShaderTransparency());
+ 	         RenderSystem.depthMask(true);
  	         int i1 = -1;
  	         RenderSystem.setShader(GameRenderer::getParticleShader);
  	         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -325,11 +321,11 @@ public class LevelRendererMixin {
  	         for(int j1 = k - l; j1 <= k + l; ++j1) {
  	            for(int k1 = i - l; k1 <= i + l; ++k1) {
  	               int l1 = (j1 - k + 16) * 32 + k1 - i + 16;
- 	               double d0 = (double)this.rainSizeX[l1] * 0.5D;
- 	               double d1 = (double)this.rainSizeZ[l1] * 0.5D;
- 	               blockpos$mutableblockpos.set((double)k1, pCamY, (double)j1);
+ 	               double d0 = this.rainSizeX[l1] * 0.5D;
+ 	               double d1 = this.rainSizeZ[l1] * 0.5D;
+ 	               blockpos$mutableblockpos.set(k1, pCamY, j1);
  	               Biome biome = level.getBiome(blockpos$mutableblockpos).value();
- 	               if (biome.getPrecipitation() == Biome.Precipitation.NONE) {
+ 	               if (!biome.hasPrecipitation()) {
  	                  int i2 = level.getHeight(Heightmap.Types.MOTION_BLOCKING, k1, j1);
  	                  int j2 = j - l;
  	                  int k2 = j + l;
@@ -352,26 +348,26 @@ public class LevelRendererMixin {
  	                     if (biome.warmEnoughToRain(blockpos$mutableblockpos)) {
  	                        if (i1 != 0) {
  	                           if (i1 >= 0) {
- 	                              tesselator.end();
+ 	                              BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
  	                           }
 
  	                           i1 = 0;
  	                           RenderSystem.setShaderTexture(0, ACID_RAIN);
- 	                           bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+ 	                           bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
  	                        }
 
  	                        int i3 = this.ticks + k1 * k1 * 3121 + k1 * 45238971 + j1 * j1 * 418711 + j1 * 13761 & 31;
  	                        float f2 = -((float)i3 + pPartialTick) / 32.0F * (3.0F + randomsource.nextFloat());
- 	                        double d2 = (double)k1 + 0.5D - pCamX;
- 	                        double d4 = (double)j1 + 0.5D - pCamZ;
+ 	                        double d2 = k1 + 0.5D - pCamX;
+ 	                        double d4 = j1 + 0.5D - pCamZ;
  	                        float f3 = (float)Math.sqrt(d2 * d2 + d4 * d4) / (float)l;
  	                        float f4 = ((1.0F - f3 * f3) * 0.5F + 0.5F) * rain_det;
  	                        blockpos$mutableblockpos.set(k1, l2, j1);
  	                        int j3 = LevelRenderer.getLightColor(level, blockpos$mutableblockpos);
- 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 0.5D, (double)k2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F, (float)j2 * 0.25F + f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
- 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 0.5D, (double)k2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F, (float)j2 * 0.25F + f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
- 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 0.5D, (double)j2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F, (float)k2 * 0.25F + f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
- 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 0.5D, (double)j2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F, (float)k2 * 0.25F + f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
+ 	                        bufferbuilder.addVertex((float)(k1 - pCamX - d0 + 0.5D), (float)(k2 - pCamY), (float)(j1 - pCamZ - d1 + 0.5D)).setUv(0.0F, (float)j2 * 0.25F + f2).setColor(1.0F, 1.0F, 1.0F, f4).setUv2(j3 & 65535, j3 >> 16 & 65535);
+ 	                        bufferbuilder.addVertex((float)(k1 - pCamX + d0 + 0.5D), (float)(k2 - pCamY), (float)(j1 - pCamZ + d1 + 0.5D)).setUv(1.0F, (float)j2 * 0.25F + f2).setColor(1.0F, 1.0F, 1.0F, f4).setUv2(j3 & 65535, j3 >> 16 & 65535);
+ 	                        bufferbuilder.addVertex((float)(k1 - pCamX + d0 + 0.5D), (float)(j2 - pCamY), (float)(j1 - pCamZ + d1 + 0.5D)).setUv(1.0F, (float)k2 * 0.25F + f2).setColor(1.0F, 1.0F, 1.0F, f4).setUv2(j3 & 65535, j3 >> 16 & 65535);
+ 	                        bufferbuilder.addVertex((float)(k1 - pCamX - d0 + 0.5D), (float)(j2 - pCamY), (float)(j1 - pCamZ - d1 + 0.5D)).setUv(0.0F, (float)k2 * 0.25F + f2).setColor(1.0F, 1.0F, 1.0F, f4).setUv2(j3 & 65535, j3 >> 16 & 65535);
  	                     }
  	                  }
  	               }
@@ -379,7 +375,7 @@ public class LevelRendererMixin {
  	         }
 
  	         if (i1 >= 0) {
- 	            tesselator.end();
+ 	            BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
  	         }
 
  	         RenderSystem.enableCull();
@@ -412,13 +408,11 @@ public class LevelRendererMixin {
 	        	level.addAlwaysVisibleParticle(new DustCloudParticleData(), newpos.getX(), newpos.getY() + level.random.nextInt(3), newpos.getZ(), 0, 0, 0);
 	        }
 	 	      if (!(rain_det <= 0.0F)){	 	    	 
-	      if (level.effects().tickRain(level, ticks, pCamera))
-	         return;
 	      float f = this.minecraft.level.getRainLevel(1.0F) / (Minecraft.useFancyGraphics() ? 1.0F : 2.0F);
 	      if (!(f <= 0.0F)) {
 	         RandomSource randomsource = RandomSource.create((long)this.ticks * 312987231L);
 	         LevelReader levelreader = this.minecraft.level;
-	         BlockPos blockpos = new BlockPos(pCamera.getPosition());
+	         BlockPos blockpos = BlockPos.containing(pCamera.getPosition());
 	         BlockPos blockpos1 = null;
 	         int i = (int)(100.0F * f * f) / (this.minecraft.options.particles().get() == ParticleStatus.DECREASED ? 2 : 1);
 
@@ -427,7 +421,7 @@ public class LevelRendererMixin {
 	            int l = randomsource.nextInt(21) - 10;
 	            BlockPos blockpos2 = levelreader.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockpos.offset(k, 0, l));
 	            Biome biome = levelreader.getBiome(blockpos2).value();
-	            if (blockpos2.getY() > levelreader.getMinBuildHeight() && blockpos2.getY() <= blockpos.getY() + 10 && blockpos2.getY() >= blockpos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.NONE && biome.warmEnoughToRain(blockpos2)) {
+	            if (blockpos2.getY() > levelreader.getMinBuildHeight() && blockpos2.getY() <= blockpos.getY() + 10 && blockpos2.getY() >= blockpos.getY() - 10 && !biome.hasPrecipitation() && biome.warmEnoughToRain(blockpos2)) {
 	               blockpos1 = blockpos2.below();
 	               if (this.minecraft.options.particles().get() == ParticleStatus.MINIMAL) {
 	                  break;
@@ -438,11 +432,11 @@ public class LevelRendererMixin {
 	               FluidState fluidstate = levelreader.getFluidState(blockpos1);
 	               VoxelShape voxelshape = blockstate.getCollisionShape(levelreader, blockpos1);
 	               double d2 = voxelshape.max(Direction.Axis.Y, d0, d1);
-	               double d3 = (double)fluidstate.getHeight(levelreader, blockpos1);
+	               double d3 = fluidstate.getHeight(levelreader, blockpos1);
 	               double d4 = Math.max(d2, d3);
 	               if(level.random.nextInt(10) == 0) 
 	               {ParticleOptions particleoptions = new DustCloudParticleData();
-	               this.minecraft.level.addParticle(particleoptions, (double)blockpos1.getX() + d0, (double)blockpos1.getY() + d4 + level.random.nextInt(4), (double)blockpos1.getZ() + d1, 0.0D, 0.0D, 0.0D);}
+	               this.minecraft.level.addParticle(particleoptions, blockpos1.getX() + d0, blockpos1.getY() + d4 + level.random.nextInt(4), blockpos1.getZ() + d1, 0.0D, 0.0D, 0.0D);}
 	            }
 	         }
 	         if (blockpos1 != null && randomsource.nextInt(12) < this.rainSoundTime++) {
@@ -460,13 +454,11 @@ public class LevelRendererMixin {
 	 	if (player_dim == NorthstarDimensions.VENUS_DIM_KEY) {info.cancel();
  		float rain_det = this.minecraft.level.getRainLevel(3);
  	      if (!(rain_det <= 0.0F)){
-      if (level.effects().tickRain(level, ticks, pCamera))
-         return;
       float f = this.minecraft.level.getRainLevel(1.0F) / (Minecraft.useFancyGraphics() ? 1.0F : 2.0F);
       if (!(f <= 0.0F)) {
          RandomSource randomsource = RandomSource.create((long)this.ticks * 312987231L);
          LevelReader levelreader = this.minecraft.level;
-         BlockPos blockpos = new BlockPos(pCamera.getPosition());
+         BlockPos blockpos = BlockPos.containing(pCamera.getPosition());
          BlockPos blockpos1 = null;
          int i = (int)(100.0F * f * f) / (this.minecraft.options.particles().get() == ParticleStatus.DECREASED ? 2 : 1);
 
@@ -475,7 +467,7 @@ public class LevelRendererMixin {
             int l = randomsource.nextInt(21) - 10;
             BlockPos blockpos2 = levelreader.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockpos.offset(k, 0, l));
             Biome biome = levelreader.getBiome(blockpos2).value();
-            if (blockpos2.getY() > levelreader.getMinBuildHeight() && blockpos2.getY() <= blockpos.getY() + 10 && blockpos2.getY() >= blockpos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.NONE && biome.warmEnoughToRain(blockpos2)) {
+            if (blockpos2.getY() > levelreader.getMinBuildHeight() && blockpos2.getY() <= blockpos.getY() + 10 && blockpos2.getY() >= blockpos.getY() - 10 && !biome.hasPrecipitation() && biome.warmEnoughToRain(blockpos2)) {
                blockpos1 = blockpos2.below();
                if (this.minecraft.options.particles().get() == ParticleStatus.MINIMAL) {
                   break;
@@ -486,10 +478,10 @@ public class LevelRendererMixin {
                FluidState fluidstate = levelreader.getFluidState(blockpos1);
                VoxelShape voxelshape = blockstate.getCollisionShape(levelreader, blockpos1);
                double d2 = voxelshape.max(Direction.Axis.Y, d0, d1);
-               double d3 = (double)fluidstate.getHeight(levelreader, blockpos1);
+               double d3 = fluidstate.getHeight(levelreader, blockpos1);
                double d4 = Math.max(d2, d3);
                ParticleOptions particleoptions = ParticleTypes.SMOKE;
-               this.minecraft.level.addParticle(particleoptions, (double)blockpos1.getX() + d0, (double)blockpos1.getY() + d4, (double)blockpos1.getZ() + d1, 0.0D, 0.0D, 0.0D);
+               this.minecraft.level.addParticle(particleoptions, blockpos1.getX() + d0, blockpos1.getY() + d4, blockpos1.getZ() + d1, 0.0D, 0.0D, 0.0D);
             }
          }
          if (blockpos1 != null && randomsource.nextInt(3) < this.rainSoundTime++) {
@@ -508,45 +500,41 @@ public class LevelRendererMixin {
 	@Inject(method = "createStars", at = @At("TAIL"), cancellable = true)
 	private void createStars(CallbackInfo ci) {
 			//stars 2
-			Tesselator tesselator2 = Tesselator.getInstance();
-			BufferBuilder bufferbuilder2 = tesselator2.getBuilder();
 			RenderSystem.setShader(GameRenderer::getPositionShader);
 			if (this.starBuffer2 != null) {
 				this.starBuffer2.close();
 			}
 
-			this.starBuffer2 = new VertexBuffer();
-			BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer2 = this.drawStars2(bufferbuilder2);
+			this.starBuffer2 = new VertexBuffer(VertexBuffer.Usage.STATIC);
+			MeshData bufferbuilder$renderedbuffer2 = this.drawStars2();
 			if (this.starBuffer2 != null) {
 				this.starBuffer2.bind();
 				this.starBuffer2.upload(bufferbuilder$renderedbuffer2);
 				VertexBuffer.unbind();
 			}
 			//stars 3
-			Tesselator tesselator3 = Tesselator.getInstance();
-			BufferBuilder bufferbuilder3 = tesselator3.getBuilder();
 			RenderSystem.setShader(GameRenderer::getPositionShader);
 			if (this.starBuffer3 != null) {
 				this.starBuffer3.close();
 			}
 
-			this.starBuffer3 = new VertexBuffer();
-			BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer3 = this.drawStars3(bufferbuilder3);
+			this.starBuffer3 = new VertexBuffer(VertexBuffer.Usage.STATIC);
+			MeshData bufferbuilder$renderedbuffer3 = this.drawStars3();
 			if (this.starBuffer3 != null) {
 				this.starBuffer3.bind();
 				this.starBuffer3.upload(bufferbuilder$renderedbuffer3);
 				VertexBuffer.unbind();
 			}
 	}
-	private BufferBuilder.RenderedBuffer drawStars2(BufferBuilder pBuilder) {
+	private MeshData drawStars2() {
 		RandomSource randomsource = RandomSource.create(92410L);
-		pBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+		BufferBuilder pBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
 //		System.out.println("big bingus");
 		for(int i = 0; i < 2500; ++i) {
-			double d0 = (double)(randomsource.nextFloat() * 2.0F - 1.0F);
-			double d1 = (double)(randomsource.nextFloat() * 2.0F - 1.0F);
-			double d2 = (double)(randomsource.nextFloat() * 2.0F - 1.0F);
-			double d3 = (double)(0.15F + randomsource.nextFloat() * 0.1F);
+			double d0 = (randomsource.nextFloat() * 2.0F - 1.0F);
+			double d1 = (randomsource.nextFloat() * 2.0F - 1.0F);
+			double d2 = (randomsource.nextFloat() * 2.0F - 1.0F);
+			double d3 = (0.15F + randomsource.nextFloat() * 0.1F);
 			double d4 = d0 * d0 + d1 * d1 + d2 * d2;
 			if (d4 < 1.0D && d4 > 0.01D) {
 				d4 = 1.0D / Math.sqrt(d4);
@@ -567,29 +555,29 @@ public class LevelRendererMixin {
 				double d16 = Math.cos(d14);
 				
 				for(int j = 0; j < 4; ++j) {
-					double d18 = (double)((j & 2) - 1) * d3;
-					double d19 = (double)((j + 1 & 2) - 1) * d3;
+					double d18 = ((j & 2) - 1) * d3;
+					double d19 = ((j + 1 & 2) - 1) * d3;
 					double d21 = d18 * d16 - d19 * d15;
 					double d22 = d19 * d16 + d18 * d15;
 					double d23 = d21 * d12 + 0.0D * d13;
 					double d24 = 0.0D * d12 - d21 * d13;
 					double d25 = d24 * d9 - d22 * d10;
 					double d26 = d22 * d9 + d24 * d10;
-					pBuilder.vertex(d5 + d25, d6 + d23, d7 + d26).endVertex();
+					pBuilder.addVertex((float)(d5 + d25), (float)(d6 + d23), (float)(d7 + d26));
 				}
 			}
 		}
 		
-		return pBuilder.end();
+		return pBuilder.buildOrThrow();
 	}
-	private BufferBuilder.RenderedBuffer drawStars3(BufferBuilder pBuilder) {
+	private MeshData drawStars3() {
 		RandomSource randomsource = RandomSource.create(64094L);
-		pBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+		BufferBuilder pBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
 		for(int i = 0; i < 1800; ++i) {
-			double d0 = (double)(randomsource.nextFloat() * 2.0F - 1.0F);
-			double d1 = (double)(randomsource.nextFloat() * 2.0F - 1.0F);
-			double d2 = (double)(randomsource.nextFloat() * 2.0F - 1.0F);
-			double d3 = (double)(0.15F + randomsource.nextFloat() * 0.1F);
+			double d0 = (randomsource.nextFloat() * 2.0F - 1.0F);
+			double d1 = (randomsource.nextFloat() * 2.0F - 1.0F);
+			double d2 = (randomsource.nextFloat() * 2.0F - 1.0F);
+			double d3 = (0.15F + randomsource.nextFloat() * 0.1F);
 			double d4 = d0 * d0 + d1 * d1 + d2 * d2;
 			if (d4 < 1.0D && d4 > 0.01D) {
 				d4 = 1.0D / Math.sqrt(d4);
@@ -610,34 +598,36 @@ public class LevelRendererMixin {
 				double d16 = Math.cos(d14);
 				
 				for(int j = 0; j < 4; ++j) {
-					double d18 = (double)((j & 2) - 1) * d3;
-					double d19 = (double)((j + 1 & 2) - 1) * d3;
+					double d18 = ((j & 2) - 1) * d3;
+					double d19 = ((j + 1 & 2) - 1) * d3;
 					double d21 = d18 * d16 - d19 * d15;
 					double d22 = d19 * d16 + d18 * d15;
 					double d23 = d21 * d12 + 0.0D * d13;
 					double d24 = 0.0D * d12 - d21 * d13;
 					double d25 = d24 * d9 - d22 * d10;
 					double d26 = d22 * d9 + d24 * d10;
-					pBuilder.vertex(d5 + d25, d6 + d23, d7 + d26).endVertex();
+					pBuilder.addVertex((float)(d5 + d25), (float)(d6 + d23), (float)(d7 + d26));
 				}
 			}
 		}
 		
-		return pBuilder.end();
+		return pBuilder.buildOrThrow();
 	}
 	
 	@SuppressWarnings("resource")
 	@Inject(method = "renderSky", at = @At("HEAD"), cancellable = true)
-    private void renderSky(PoseStack pPoseStack, Matrix4f pProjectionMatrix, float pPartialTick, Camera camera, boolean thing, Runnable runnable, CallbackInfo info) {
+    private void renderSky(Matrix4f pModelViewMatrix, Matrix4f pProjectionMatrix, float pPartialTick, Camera camera, boolean thing, Runnable runnable, CallbackInfo info) {
 		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
+		// Create PoseStack from modelView matrix for compatibility with existing rendering code
+		PoseStack pPoseStack = new PoseStack();
+		pPoseStack.last().pose().mul(pModelViewMatrix);
 		ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();
 		if(this.minecraft != null) {
  		float rain_det = 0;
     	if (player_dim == NorthstarDimensions.MARS_DIM_KEY)
     	{info.cancel();
         runnable.run();
-        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
-        RenderSystem.disableTexture();
+        BufferBuilder bufferbuilder = null;
         Vec3 vec3 = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), pPartialTick);    
         float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
         float f = (float)vec3.x;
@@ -676,34 +666,33 @@ public class LevelRendererMixin {
         float[] afloat = this.level.effects().getSunriseColor(this.level.getTimeOfDay(pPartialTick), pPartialTick);
         if (afloat != null) {
            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-           RenderSystem.disableTexture();
            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
            pPoseStack.pushPose();
-           pPoseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+           pPoseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
            float f3 = Mth.sin(this.level.getSunAngle(pPartialTick)) < 0.0F ? 180.0F : 0.0F;
-           pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(f3));
-           pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+           pPoseStack.mulPose(Axis.ZP.rotationDegrees(f3));
+           pPoseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
            float f4 = afloat[0];
            float f5 = afloat[1];
            float f6 = afloat[2];
            Matrix4f matrix4f = pPoseStack.last().pose();
-           bufferbuilder.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-           bufferbuilder.vertex(matrix4f, 0.0F, 100.0F, 0.0F).color(f4, f5, f6, afloat[3]).endVertex();
+           bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
+           bufferbuilder.addVertex(matrix4f, 0.0F, 100.0F, 0.0F).setColor(f4, f5, f6, afloat[3]);
 
            for(int j = 0; j <= 16; ++j) {
               float f7 = (float)j * ((float)Math.PI * 2F) / 16.0F;
               float f8 = Mth.sin(f7);
               float f9 = Mth.cos(f7);
-              bufferbuilder.vertex(matrix4f, f8 * 120.0F, f9 * 120.0F, -f9 * 40.0F * afloat[3]).color(afloat[0], afloat[1], afloat[2], 0.0F).endVertex();
+              bufferbuilder.addVertex(matrix4f, f8 * 120.0F, f9 * 120.0F, -f9 * 40.0F * afloat[3]).setColor(afloat[0], afloat[1], afloat[2], 0.0F);
            }
 
-           BufferUploader.drawWithShader(bufferbuilder.end());
+           BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
            pPoseStack.popPose();
         }
         
         pPoseStack.pushPose();
-        pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-        pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+        pPoseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+        pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
         
         Matrix4f matrix4f1 = pPoseStack.last().pose();
  		float rain_det2 = this.minecraft.level.getRainLevel(pPartialTick);
@@ -743,71 +732,70 @@ public class LevelRendererMixin {
         }
         
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f11);
-        RenderSystem.enableTexture();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, PHOBOS_DEIMOS);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, 10 +  PD, -100.0F, 5 + -PD).uv(0.0F, 0.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, 10 + -PD, -100.0F, 5 + -PD).uv(1.0F, 0.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, 10 + -PD, -100.0F, 5 + PD).uv(1.0F, 1.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, 10 +  PD, -100.0F, 5 + PD).uv(0.0F, 1.0F).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());	
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, 10 +  PD, -100.0F, 5 + -PD).setUv(0.0F, 0.0F);
+        bufferbuilder.addVertex(matrix4f1, 10 + -PD, -100.0F, 5 + -PD).setUv(1.0F, 0.0F);
+        bufferbuilder.addVertex(matrix4f1, 10 + -PD, -100.0F, 5 + PD).setUv(1.0F, 1.0F);
+        bufferbuilder.addVertex(matrix4f1, 10 +  PD, -100.0F, 5 + PD).setUv(0.0F, 1.0F);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());	
         
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, BARE_SUN);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1,  SUN, 100.0F, SUN).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -SUN, 100.0F, SUN).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -SUN, 100.0F, -SUN).uv(1, 1).endVertex();
-        bufferbuilder.vertex(matrix4f1,  SUN, 100.0F, -SUN).uv(0, 1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1,  SUN, 100.0F, SUN).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, -SUN, 100.0F, SUN).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, -SUN, 100.0F, -SUN).setUv(1, 1);
+        bufferbuilder.addVertex(matrix4f1,  SUN, 100.0F, -SUN).setUv(0, 1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 
         RenderSystem.setShaderColor(sky_brightness, sky_brightness, sky_brightness, 1);
    
         float EF = 3;
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, EARTH_FAR);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, 100, -40f +  EF, 50 +  EF).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100,  -39 +  EF, 50 + -EF).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100,  -39 + -EF, 50 + -EF).uv(1, -1).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100, -40f + -EF, 50 +  EF).uv(0, -1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, 100, -40f +  EF, 50 +  EF).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, 100,  -39 +  EF, 50 + -EF).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, 100,  -39 + -EF, 50 + -EF).setUv(1, -1);
+        bufferbuilder.addVertex(matrix4f1, 100, -40f + -EF, 50 +  EF).setUv(0, -1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         
         float MF = 1.5F;
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, MOON_FAR);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, 100, -40f +  MF, 55 +  MF).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100,  -39.5F +  MF, 55 + -MF).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100,  -39.5F + -MF, 55 + -MF).uv(1, -1).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100, -40f + -MF, 55 +  MF).uv(0, -1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, 100, -40f +  MF, 55 +  MF).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, 100,  -39.5F +  MF, 55 + -MF).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, 100,  -39.5F + -MF, 55 + -MF).setUv(1, -1);
+        bufferbuilder.addVertex(matrix4f1, 100, -40f + -MF, 55 +  MF).setUv(0, -1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         
         float NS = 2.0F;
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, NORTHERN_STAR);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, -100,  -30 + NS, -NS).uv(0.0F, 0.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, -100, -30 + NS,   NS).uv(1.0F, 0.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, -100, -30 + -NS,   NS).uv(1.0F, 1.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, -100,  -30 + -NS, -NS).uv(0.0F, 1.0F).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());	
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, -100,  -30 + NS, -NS).setUv(0.0F, 0.0F);
+        bufferbuilder.addVertex(matrix4f1, -100, -30 + NS,   NS).setUv(1.0F, 0.0F);
+        bufferbuilder.addVertex(matrix4f1, -100, -30 + -NS,   NS).setUv(1.0F, 1.0F);
+        bufferbuilder.addVertex(matrix4f1, -100,  -30 + -NS, -NS).setUv(0.0F, 1.0F);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());	
         
         float VF = 2;
         RenderSystem.setShaderTexture(0, VENUS_FAR);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, -58.75F, -30f +  VF, -80 +  -VF).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -60,  -29.25f +  VF, -80 +  VF).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -60,  -29.25f + -VF, -80 +  VF).uv(1, -1).endVertex();
-        bufferbuilder.vertex(matrix4f1, -58.75F, -30f + -VF, -80 +  -VF).uv(0, -1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, -58.75F, -30f +  VF, -80 +  -VF).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, -60,  -29.25f +  VF, -80 +  VF).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, -60,  -29.25f + -VF, -80 +  VF).setUv(1, -1);
+        bufferbuilder.addVertex(matrix4f1, -58.75F, -30f + -VF, -80 +  -VF).setUv(0, -1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 	    RenderSystem.depthMask(true);
         pPoseStack.popPose();
         pPoseStack.pushPose();
-        pPoseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-        pPoseStack.mulPose(Vector3f.XP.rotationDegrees(0));
+        pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
+        pPoseStack.mulPose(Axis.XP.rotationDegrees(0));
         float mars_alpha = (playerEyeLevel - 400) / 100;
         float mars_dist = (playerEyeLevel - 400) / 10;
         if (playerEyeLevel > 400) {
@@ -815,16 +803,15 @@ public class LevelRendererMixin {
             if (playerEyeLevel > 650) {RenderSystem.disableBlend();}else{RenderSystem.enableBlend();}
             Matrix4f matrix4f2 = pPoseStack.last().pose();
             RenderSystem.setShaderColor(1, 1, 1, mars_alpha);
-            RenderSystem.enableTexture();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, MARS_CLOSE);
-            bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder.vertex(matrix4f2, MC, -100.0F - mars_dist, -MC).uv(0.0F, 0.0F).endVertex();
-            bufferbuilder.vertex(matrix4f2, -MC, -100.0F - mars_dist, -MC).uv(1.0F, 0.0F).endVertex();
-            bufferbuilder.vertex(matrix4f2, -MC, -100.0F - mars_dist,  MC).uv(1.0F, 1.0F).endVertex();
-            bufferbuilder.vertex(matrix4f2, MC, -100.0F - mars_dist,  MC).uv(0.0F, 1.0F).endVertex();
-            BufferUploader.drawWithShader(bufferbuilder.end());
+            bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            bufferbuilder.addVertex(matrix4f2, MC, -100.0F - mars_dist, -MC).setUv(0.0F, 0.0F);
+            bufferbuilder.addVertex(matrix4f2, -MC, -100.0F - mars_dist, -MC).setUv(1.0F, 0.0F);
+            bufferbuilder.addVertex(matrix4f2, -MC, -100.0F - mars_dist,  MC).setUv(1.0F, 1.0F);
+            bufferbuilder.addVertex(matrix4f2, MC, -100.0F - mars_dist,  MC).setUv(0.0F, 1.0F);
+            BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         }
 	    RenderSystem.depthMask(true);
         RenderSystem.enableBlend();
@@ -835,8 +822,7 @@ public class LevelRendererMixin {
       if (playerEyeLevel > 450){
     	  info.cancel();
           runnable.run();
-          BufferBuilder bufferbuilder3 = Tesselator.getInstance().getBuilder();
-          RenderSystem.disableTexture();
+          BufferBuilder bufferbuilder3 = null;
           Vec3 vec3 = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), pPartialTick);    
           float f = (float)vec3.x;
           float f1 = (float)vec3.y;
@@ -860,8 +846,8 @@ public class LevelRendererMixin {
           VertexBuffer.unbind();
           
           pPoseStack.pushPose();
-          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+          pPoseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+          pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
           Matrix4f matrix4f3 = pPoseStack.last().pose();
           float starBrightness;
           float starBrightness2;
@@ -902,12 +888,11 @@ public class LevelRendererMixin {
           }
           
           
-          BufferBuilder bufferbuilder_earth_sky = Tesselator.getInstance().getBuilder();
+          BufferBuilder bufferbuilder_earth_sky = null;
           Matrix4f matrix4f_earth_sky = pPoseStack.last().pose();
           float earth_sky_planet_brightness = (float) (this.level.getStarBrightness(pPartialTick) * 1.5) * (this.level.isRaining() && playerEyeLevel < 450 ? 0 : 1);
           float northstar_brightness = earth_sky_planet_brightness * 2;
        
-          RenderSystem.enableTexture();
           RenderSystem.enableBlend();
           RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
           RenderSystem.depthMask(true);
@@ -919,42 +904,41 @@ public class LevelRendererMixin {
           RenderSystem.setShaderColor(northstar_brightness, northstar_brightness, northstar_brightness, northstar_brightness);
           RenderSystem.setShader(GameRenderer::getPositionTexShader);
           RenderSystem.setShaderTexture(0, NORTHERN_STAR);
-          bufferbuilder_earth_sky.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100,  -30 + NS, -NS).uv(0.0F, 0.0F).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100, -30 + NS,   NS).uv(1.0F, 0.0F).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100, -30 + -NS,   NS).uv(1.0F, 1.0F).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100,  -30 + -NS, -NS).uv(0.0F, 1.0F).endVertex();
-          BufferUploader.drawWithShader(bufferbuilder_earth_sky.end());	
+          bufferbuilder_earth_sky = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100,  -30 + NS, -NS).setUv(0.0F, 0.0F);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100, -30 + NS,   NS).setUv(1.0F, 0.0F);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100, -30 + -NS,   NS).setUv(1.0F, 1.0F);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100,  -30 + -NS, -NS).setUv(0.0F, 1.0F);
+          BufferUploader.drawWithShader(bufferbuilder_earth_sky.buildOrThrow());	
     	 
           if (playerEyeLevel >= 450) {
-        	  RenderSystem.setShaderColor(1, 1, 1, 1);//System.out.println("we gamin");
+        	  RenderSystem.setShaderColor(1, 1, 1, 1);
           }
           else {RenderSystem.setShaderColor(earth_sky_planet_brightness, earth_sky_planet_brightness, earth_sky_planet_brightness, earth_sky_planet_brightness);}
 
        
           float VF = 2;
           RenderSystem.setShaderTexture(0, VENUS_FAR);
-          bufferbuilder_earth_sky.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100, -40f +  VF, 50 +  VF).uv(0, 0).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100,  -39.4f +  VF, 50 + -VF).uv(1, 0).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100,  -39.4f + -VF, 50 + -VF).uv(1, -1).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100, -40f + -VF, 50 +  VF).uv(0, -1).endVertex();
-          BufferUploader.drawWithShader(bufferbuilder_earth_sky.end());
+          bufferbuilder_earth_sky = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100, -40f +  VF, 50 +  VF).setUv(0, 0);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100,  -39.4f +  VF, 50 + -VF).setUv(1, 0);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100,  -39.4f + -VF, 50 + -VF).setUv(1, -1);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100, -40f + -VF, 50 +  VF).setUv(0, -1);
+          BufferUploader.drawWithShader(bufferbuilder_earth_sky.buildOrThrow());
        
           float MVF = 1;
           RenderSystem.setShaderTexture(0, MARS_VERY_FAR);
-          bufferbuilder_earth_sky.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -59.25f, -30f +  MVF, -80 +  -MVF).uv(0, 0).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -60,  -29.65f +  MVF, -80 +  MVF).uv(1, 0).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -60,  -29.65f + -MVF, -80 +  MVF).uv(1, -1).endVertex();
-          bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -59.25f, -30f + -MVF, -80 +  -MVF).uv(0, -1).endVertex();
-          BufferUploader.drawWithShader(bufferbuilder_earth_sky.end());
+          bufferbuilder_earth_sky = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -59.25f, -30f +  MVF, -80 +  -MVF).setUv(0, 0);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -60,  -29.65f +  MVF, -80 +  MVF).setUv(1, 0);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -60,  -29.65f + -MVF, -80 +  MVF).setUv(1, -1);
+          bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -59.25f, -30f + -MVF, -80 +  -MVF).setUv(0, -1);
+          BufferUploader.drawWithShader(bufferbuilder_earth_sky.buildOrThrow());
           RenderSystem.disableBlend();
           RenderSystem.depthMask(true);
           RenderSystem.enableBlend();
         
           
-          RenderSystem.enableTexture();
           RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
           float f11 = 1.0F - this.level.getRainLevel(pPartialTick);
           if(playerEyeLevel > 400) {
@@ -965,12 +949,12 @@ public class LevelRendererMixin {
           float f12 = 30.0F;
           RenderSystem.setShader(GameRenderer::getPositionTexShader);
           RenderSystem.setShaderTexture(0, BARE_SUN);
-          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, -f12).uv(0.0F, 0.0F).endVertex();
-          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, -f12).uv(1.0F, 0.0F).endVertex();
-          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, f12).uv(1.0F, 1.0F).endVertex();
-          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, f12).uv(0.0F, 1.0F).endVertex();
-          BufferUploader.drawWithShader(bufferbuilder3.end());
+          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, -f12).setUv(0.0F, 0.0F);
+          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, -f12).setUv(1.0F, 0.0F);
+          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, f12).setUv(1.0F, 1.0F);
+          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, f12).setUv(0.0F, 1.0F);
+          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
           f12 = 20.0F;
           RenderSystem.setShaderTexture(0, MOON_LOC);
           int k = this.level.getMoonPhase();
@@ -980,12 +964,12 @@ public class LevelRendererMixin {
           float f14 = (float)(i1 + 0) / 2.0F;
           float f15 = (float)(l + 1) / 4.0F;
           float f16 = (float)(i1 + 1) / 2.0F;
-          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-          bufferbuilder3.vertex(matrix4f3, -f12, -100.0F, f12).uv(f15, f16).endVertex();
-          bufferbuilder3.vertex(matrix4f3, f12, -100.0F, f12).uv(f13, f16).endVertex();
-          bufferbuilder3.vertex(matrix4f3, f12, -100.0F, -f12).uv(f13, f14).endVertex();
-          bufferbuilder3.vertex(matrix4f3, -f12, -100.0F, -f12).uv(f15, f14).endVertex();
-          BufferUploader.drawWithShader(bufferbuilder3.end());
+          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+          bufferbuilder3.addVertex(matrix4f3, -f12, -100.0F, f12).setUv(f15, f16);
+          bufferbuilder3.addVertex(matrix4f3, f12, -100.0F, f12).setUv(f13, f16);
+          bufferbuilder3.addVertex(matrix4f3, f12, -100.0F, -f12).setUv(f13, f14);
+          bufferbuilder3.addVertex(matrix4f3, -f12, -100.0F, -f12).setUv(f15, f14);
+          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
           RenderSystem.enableDepthTest();
           pPoseStack.popPose();
           float earth_alpha = (playerEyeLevel - 450) / 300;
@@ -994,21 +978,20 @@ public class LevelRendererMixin {
         	  if (earth_alpha >= 1) {RenderSystem.disableBlend();}else{RenderSystem.enableBlend();}	
         	  float EC = 2000;
         	  pPoseStack.pushPose();
-        	  pPoseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-        	  pPoseStack.mulPose(Vector3f.XP.rotationDegrees(0));
+        	  pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
+        	  pPoseStack.mulPose(Axis.XP.rotationDegrees(0));
         	  Matrix4f matrix4f2 = pPoseStack.last().pose();
-        	  BufferBuilder bufferbuilder2 = Tesselator.getInstance().getBuilder();
+        	  BufferBuilder bufferbuilder2 = null;
         	  RenderSystem.setShaderColor(1, 1, 1, earth_alpha);
-        	  RenderSystem.enableTexture();
         	  RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         	  RenderSystem.setShader(GameRenderer::getPositionTexShader);
         	  RenderSystem.setShaderTexture(0, EARTH_CLOSE);
-        	  bufferbuilder2.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        	  bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist, -EC).uv(0.0F, 0.0F).endVertex();
-        	  bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).uv(1.0F, 0.0F).endVertex();
-        	  bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist, EC).uv(1.0F, -1.0F).endVertex();
-        	  bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist,  EC).uv(0.0F, -1.0F).endVertex();
-          	  BufferUploader.drawWithShader(bufferbuilder2.end());}
+        	  bufferbuilder2 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        	  bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist, -EC).setUv(0.0F, 0.0F);
+        	  bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).setUv(1.0F, 0.0F);
+        	  bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist, EC).setUv(1.0F, -1.0F);
+        	  bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist,  EC).setUv(0.0F, -1.0F);
+          	  BufferUploader.drawWithShader(bufferbuilder2.buildOrThrow());}
           RenderSystem.depthMask(true);
           RenderSystem.enableBlend();      
           pPoseStack.popPose();
@@ -1019,8 +1002,7 @@ public class LevelRendererMixin {
     	if (player_dim == NorthstarDimensions.VENUS_DIM_KEY)
     	{info.cancel();
         runnable.run();
-        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
-        RenderSystem.disableTexture();
+        BufferBuilder bufferbuilder = null;
         float time = this.level.getTimeOfDay(pPartialTick);
         float skydarken = Mth.cos(time * ((float)Math.PI * 2F)) * 2.0F + 0.5F;
         Vec3 skycolor = new Vec3(1F, 0.874F, 0.336F);
@@ -1062,57 +1044,55 @@ public class LevelRendererMixin {
         float[] afloat = this.level.effects().getSunriseColor(this.level.getTimeOfDay(pPartialTick), pPartialTick);
         if (afloat != null) {
            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-           RenderSystem.disableTexture();
            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
            pPoseStack.pushPose();
-           pPoseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+           pPoseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
            float f3 = Mth.sin(this.level.getSunAngle(pPartialTick)) < 0.0F ? 180.0F : 0.0F;
-           pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(f3));
-           pPoseStack.mulPose(Vector3f.ZP.rotationDegrees(-90.0F));
+           pPoseStack.mulPose(Axis.ZP.rotationDegrees(f3));
+           pPoseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
            float f4 = afloat[0];
            float f5 = afloat[1];
            float f6 = afloat[2];
            Matrix4f matrix4f = pPoseStack.last().pose();
-           bufferbuilder.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-           bufferbuilder.vertex(matrix4f, 0.0F, 100.0F, 0.0F).color(f4, f5, f6, afloat[3]).endVertex();
+           bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
+           bufferbuilder.addVertex(matrix4f, 0.0F, 100.0F, 0.0F).setColor(f4, f5, f6, afloat[3]);
 
            for(int j = 0; j <= 16; ++j) {
               float f7 = (float)j * ((float)Math.PI * 2F) / 16.0F;
               float f8 = Mth.sin(f7);
               float f9 = Mth.cos(f7);
-              bufferbuilder.vertex(matrix4f, f8 * 120.0F, f9 * 120.0F, -f9 * 40.0F * afloat[3]).color(afloat[0], afloat[1], afloat[2], 0.0F).endVertex();
+              bufferbuilder.addVertex(matrix4f, f8 * 120.0F, f9 * 120.0F, -f9 * 40.0F * afloat[3]).setColor(afloat[0], afloat[1], afloat[2], 0.0F);
            }
-           BufferUploader.drawWithShader(bufferbuilder.end());
+           BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
            pPoseStack.popPose();
         }
         
         pPoseStack.pushPose();
-        pPoseStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-        pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+        pPoseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+        pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
         
         Matrix4f matrix4f1 = pPoseStack.last().pose();
-        RenderSystem.enableTexture();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     	
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.25F);
         RenderSystem.setShaderTexture(0, BLURRED_SUN);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1,  SUN, 100.0F, SUN).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -SUN, 100.0F, SUN).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -SUN, 100.0F, -SUN).uv(1, 1).endVertex();
-        bufferbuilder.vertex(matrix4f1,  SUN, 100.0F, -SUN).uv(0, 1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1,  SUN, 100.0F, SUN).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, -SUN, 100.0F, SUN).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, -SUN, 100.0F, -SUN).setUv(1, 1);
+        bufferbuilder.addVertex(matrix4f1,  SUN, 100.0F, -SUN).setUv(0, 1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         float sun_alpha = (playerEyeLevel - 600) / 300;
         sun_alpha = Mth.clamp(sun_alpha, 0, 1);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, sun_alpha);
         RenderSystem.setShaderTexture(0, BARE_SUN);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1,  SUN, 100.0F, SUN).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -SUN, 100.0F, SUN).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -SUN, 100.0F, -SUN).uv(1, 1).endVertex();
-        bufferbuilder.vertex(matrix4f1,  SUN, 100.0F, -SUN).uv(0, 1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1,  SUN, 100.0F, SUN).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, -SUN, 100.0F, SUN).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, -SUN, 100.0F, -SUN).setUv(1, 1);
+        bufferbuilder.addVertex(matrix4f1,  SUN, 100.0F, -SUN).setUv(0, 1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         
         float f11 = 0.5F - this.level.getRainLevel(pPartialTick);
         float f10 = this.level.getStarBrightness(pPartialTick) * f11;
@@ -1161,36 +1141,36 @@ public class LevelRendererMixin {
         float EF = 3;
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, EARTH_FAR);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, 100, -40f +  EF, 50 +  EF).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100,  -39 +  EF, 50 + -EF).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100,  -39 + -EF, 50 + -EF).uv(1, -1).endVertex();
-        bufferbuilder.vertex(matrix4f1, 100, -40f + -EF, 50 +  EF).uv(0, -1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, 100, -40f +  EF, 50 +  EF).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, 100,  -39 +  EF, 50 + -EF).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, 100,  -39 + -EF, 50 + -EF).setUv(1, -1);
+        bufferbuilder.addVertex(matrix4f1, 100, -40f + -EF, 50 +  EF).setUv(0, -1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         
         float NS = 2.0F;
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, NORTHERN_STAR);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, -100,  -30 + NS, -NS).uv(0.0F, 0.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, -100, -30 + NS,   NS).uv(1.0F, 0.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, -100, -30 + -NS,   NS).uv(1.0F, 1.0F).endVertex();
-        bufferbuilder.vertex(matrix4f1, -100,  -30 + -NS, -NS).uv(0.0F, 1.0F).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());	
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, -100,  -30 + NS, -NS).setUv(0.0F, 0.0F);
+        bufferbuilder.addVertex(matrix4f1, -100, -30 + NS,   NS).setUv(1.0F, 0.0F);
+        bufferbuilder.addVertex(matrix4f1, -100, -30 + -NS,   NS).setUv(1.0F, 1.0F);
+        bufferbuilder.addVertex(matrix4f1, -100,  -30 + -NS, -NS).setUv(0.0F, 1.0F);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());	
         
         float MVF = 1;
         RenderSystem.setShaderTexture(0, MARS_VERY_FAR);
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferbuilder.vertex(matrix4f1, -59.25f, -30f +  MVF, -80 +  -MVF).uv(0, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -60,  -29.65f +  MVF, -80 +  MVF).uv(1, 0).endVertex();
-        bufferbuilder.vertex(matrix4f1, -60,  -29.65f + -MVF, -80 +  MVF).uv(1, -1).endVertex();
-        bufferbuilder.vertex(matrix4f1, -59.25f, -30f + -MVF, -80 +  -MVF).uv(0, -1).endVertex();
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferbuilder.addVertex(matrix4f1, -59.25f, -30f +  MVF, -80 +  -MVF).setUv(0, 0);
+        bufferbuilder.addVertex(matrix4f1, -60,  -29.65f +  MVF, -80 +  MVF).setUv(1, 0);
+        bufferbuilder.addVertex(matrix4f1, -60,  -29.65f + -MVF, -80 +  MVF).setUv(1, -1);
+        bufferbuilder.addVertex(matrix4f1, -59.25f, -30f + -MVF, -80 +  -MVF).setUv(0, -1);
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
 	    RenderSystem.depthMask(true);
         pPoseStack.popPose();
         pPoseStack.pushPose();
-        pPoseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-        pPoseStack.mulPose(Vector3f.XP.rotationDegrees(0));
+        pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
+        pPoseStack.mulPose(Axis.XP.rotationDegrees(0));
         float venus_alpha = (playerEyeLevel - 600) / 150;
         float venus_dist = (playerEyeLevel - 600) / 10;
         if (playerEyeLevel > 600) {
@@ -1198,16 +1178,15 @@ public class LevelRendererMixin {
             if (playerEyeLevel > 750) {RenderSystem.disableBlend();}else{RenderSystem.enableBlend();}
             Matrix4f matrix4f2 = pPoseStack.last().pose();
             RenderSystem.setShaderColor(1, 1, 1, venus_alpha);
-            RenderSystem.enableTexture();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, VENUS_CLOSE);
-            bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder.vertex(matrix4f2, VC, -100.0F - venus_dist, -VC).uv(0.0F, 0.0F).endVertex();
-            bufferbuilder.vertex(matrix4f2, -VC, -100.0F - venus_dist, -VC).uv(1.0F, 0.0F).endVertex();
-            bufferbuilder.vertex(matrix4f2, -VC, -100.0F - venus_dist,  VC).uv(1.0F, 1.0F).endVertex();
-            bufferbuilder.vertex(matrix4f2, VC, -100.0F - venus_dist,  VC).uv(0.0F, 1.0F).endVertex();
-            BufferUploader.drawWithShader(bufferbuilder.end());
+            bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            bufferbuilder.addVertex(matrix4f2, VC, -100.0F - venus_dist, -VC).setUv(0.0F, 0.0F);
+            bufferbuilder.addVertex(matrix4f2, -VC, -100.0F - venus_dist, -VC).setUv(1.0F, 0.0F);
+            bufferbuilder.addVertex(matrix4f2, -VC, -100.0F - venus_dist,  VC).setUv(1.0F, 1.0F);
+            bufferbuilder.addVertex(matrix4f2, VC, -100.0F - venus_dist,  VC).setUv(0.0F, 1.0F);
+            BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
         }
 	    RenderSystem.depthMask(true);
         RenderSystem.enableBlend();
@@ -1217,8 +1196,7 @@ public class LevelRendererMixin {
     	      float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
     	    	  info.cancel();
     	          runnable.run();
-    	          BufferBuilder bufferbuilder3 = Tesselator.getInstance().getBuilder();
-    	          RenderSystem.disableTexture();
+    	          BufferBuilder bufferbuilder3 = null;
     	          float f = 0;
     	          float f1 = 0;
     	          float f2 = 0;
@@ -1233,8 +1211,8 @@ public class LevelRendererMixin {
     	          VertexBuffer.unbind();
     	          
     	          pPoseStack.pushPose();
-    	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-    	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+    	          pPoseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+    	          pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
     	          Matrix4f matrix4f3 = pPoseStack.last().pose();
     	          float starBrightness;
     	          float f10 = 2;
@@ -1265,12 +1243,12 @@ public class LevelRendererMixin {
       	          RenderSystem.setShaderColor(1, 1, 1, 1);
       	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
       	          RenderSystem.setShaderTexture(0, NORTHERN_STAR);
-      	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-      	          bufferbuilder3.vertex(matrix4f3, -100,  -30 + NS, -NS).uv(0.0F, 0.0F).endVertex();
-      	          bufferbuilder3.vertex(matrix4f3, -100, -30 + NS,   NS).uv(1.0F, 0.0F).endVertex();
-      	          bufferbuilder3.vertex(matrix4f3, -100, -30 + -NS,   NS).uv(1.0F, 1.0F).endVertex();
-      	          bufferbuilder3.vertex(matrix4f3, -100,  -30 + -NS, -NS).uv(0.0F, 1.0F).endVertex();
-      	          BufferUploader.drawWithShader(bufferbuilder3.end());	
+      	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+      	          bufferbuilder3.addVertex(matrix4f3, -100,  -30 + NS, -NS).setUv(0.0F, 0.0F);
+      	          bufferbuilder3.addVertex(matrix4f3, -100, -30 + NS,   NS).setUv(1.0F, 0.0F);
+      	          bufferbuilder3.addVertex(matrix4f3, -100, -30 + -NS,   NS).setUv(1.0F, 1.0F);
+      	          bufferbuilder3.addVertex(matrix4f3, -100,  -30 + -NS, -NS).setUv(0.0F, 1.0F);
+      	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());	
       	          
     	          RenderSystem.setShaderColor(1, 1, 1, 1);
     	          int VF = 2;
@@ -1279,55 +1257,53 @@ public class LevelRendererMixin {
     	          RenderSystem.enableBlend();
     	          RenderSystem.defaultBlendFunc();
     	          RenderSystem.setShaderTexture(0, VENUS_FAR);
-    	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-    	          bufferbuilder3.vertex(matrix4f3, 100, -40f +  VF, 50 +  VF).uv(0, 0).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, 100,  -39.4f +  VF, 50 + -VF).uv(1, 0).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, 100,  -39.4f + -VF, 50 + -VF).uv(1, -1).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, 100, -40f + -VF, 50 +  VF).uv(0, -1).endVertex();
-    	          BufferUploader.drawWithShader(bufferbuilder3.end());
+    	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    	          bufferbuilder3.addVertex(matrix4f3, 100, -40f +  VF, 50 +  VF).setUv(0, 0);
+    	          bufferbuilder3.addVertex(matrix4f3, 100,  -39.4f +  VF, 50 + -VF).setUv(1, 0);
+    	          bufferbuilder3.addVertex(matrix4f3, 100,  -39.4f + -VF, 50 + -VF).setUv(1, -1);
+    	          bufferbuilder3.addVertex(matrix4f3, 100, -40f + -VF, 50 +  VF).setUv(0, -1);
+    	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
     	          RenderSystem.setShaderTexture(0, MARS_VERY_FAR);
-    	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-    	          bufferbuilder3.vertex(matrix4f3, -59.25f, -30f +  MVF, -80 +  -MVF).uv(0, 0).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, -60,  -29.65f +  MVF, -80 +  MVF).uv(1, 0).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, -60,  -29.65f + -MVF, -80 +  MVF).uv(1, -1).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, -59.25f, -30f + -MVF, -80 +  -MVF).uv(0, -1).endVertex();
-    	          BufferUploader.drawWithShader(bufferbuilder3.end());
+    	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    	          bufferbuilder3.addVertex(matrix4f3, -59.25f, -30f +  MVF, -80 +  -MVF).setUv(0, 0);
+    	          bufferbuilder3.addVertex(matrix4f3, -60,  -29.65f +  MVF, -80 +  MVF).setUv(1, 0);
+    	          bufferbuilder3.addVertex(matrix4f3, -60,  -29.65f + -MVF, -80 +  MVF).setUv(1, -1);
+    	          bufferbuilder3.addVertex(matrix4f3, -59.25f, -30f + -MVF, -80 +  -MVF).setUv(0, -1);
+    	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
     	          pPoseStack.popPose();
     	       	 RenderSystem.depthMask(true);
     	        
     	          
-    	          RenderSystem.enableTexture();
     	          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     	          float f11 = 1.0F - this.level.getRainLevel(pPartialTick);
     	          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0f);
     	          float f12 = 30.0F;
     	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
     	          RenderSystem.setShaderTexture(0, BARE_SUN);
-    	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-    	          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, -f12).uv(0.0F, 0.0F).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, -f12).uv(1.0F, 0.0F).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, f12).uv(1.0F, 1.0F).endVertex();
-    	          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, f12).uv(0.0F, 1.0F).endVertex();
-    	          BufferUploader.drawWithShader(bufferbuilder3.end());
+    	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    	          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, -f12).setUv(0.0F, 0.0F);
+    	          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, -f12).setUv(1.0F, 0.0F);
+    	          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, f12).setUv(1.0F, 1.0F);
+    	          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, f12).setUv(0.0F, 1.0F);
+    	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
     	          RenderSystem.disableBlend();
     	          
     	  		  pPoseStack.pushPose();
-    	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-    	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(-135));
+    	          pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
+    	          pPoseStack.mulPose(Axis.XP.rotationDegrees(-135));
     	          Matrix4f matrix4f2 = pPoseStack.last().pose();
     	          RenderSystem.setShaderColor(1, 1, 1, 1);
-    	          RenderSystem.enableTexture();
     	          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
     	          float earth_sky_dist = 35;
     	  		  float ECS = 45;
     	          RenderSystem.setShaderTexture(0, EARTH_CLOSE);
-    	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-    	          bufferbuilder3.vertex(matrix4f2, ECS, -100.0F - earth_sky_dist, -ECS).uv(0.0F, 0.0F).endVertex();
-    	          bufferbuilder3.vertex(matrix4f2, -ECS, -100.0F - earth_sky_dist,-ECS).uv(1.0F, 0.0F).endVertex();
-    	          bufferbuilder3.vertex(matrix4f2, -ECS, -100.0F - earth_sky_dist, ECS).uv(1.0F, -1.0F).endVertex();
-    	          bufferbuilder3.vertex(matrix4f2, ECS, -100.0F - earth_sky_dist,  ECS).uv(0.0F, -1.0F).endVertex();
-    	          BufferUploader.drawWithShader(bufferbuilder3.end());pPoseStack.popPose();RenderSystem.depthMask(true);  
+    	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    	          bufferbuilder3.addVertex(matrix4f2, ECS, -100.0F - earth_sky_dist, -ECS).setUv(0.0F, 0.0F);
+    	          bufferbuilder3.addVertex(matrix4f2, -ECS, -100.0F - earth_sky_dist,-ECS).setUv(1.0F, 0.0F);
+    	          bufferbuilder3.addVertex(matrix4f2, -ECS, -100.0F - earth_sky_dist, ECS).setUv(1.0F, -1.0F);
+    	          bufferbuilder3.addVertex(matrix4f2, ECS, -100.0F - earth_sky_dist,  ECS).setUv(0.0F, -1.0F);
+    	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());pPoseStack.popPose();RenderSystem.depthMask(true);  
     	          
     	          f12 = 20.0F;
     	          float earth_alpha = (playerEyeLevel - 450) / 300;
@@ -1336,28 +1312,26 @@ public class LevelRendererMixin {
     	          if (earth_alpha >= 1) {RenderSystem.disableBlend();}else{RenderSystem.enableBlend();}	
     	  		  float EC = 2000;
     	  		  pPoseStack.pushPose();
-    	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-    	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(0));
+    	          pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
+    	          pPoseStack.mulPose(Axis.XP.rotationDegrees(0));
     	          matrix4f2 = pPoseStack.last().pose();
-    	          BufferBuilder bufferbuilder2 = Tesselator.getInstance().getBuilder();
+    	          BufferBuilder bufferbuilder2 = null;
     	          RenderSystem.setShaderColor(1, 1, 1, earth_alpha);
-    	          RenderSystem.enableTexture();
     	          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
     	          RenderSystem.setShaderTexture(0, MOON_CLOSE);
-    	          bufferbuilder2.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-    	          bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist, -EC).uv(0.0F, 0.0F).endVertex();
-    	          bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).uv(1.0F, 0.0F).endVertex();
-    	          bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist, EC).uv(1.0F, -1.0F).endVertex();
-    	          bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist,  EC).uv(0.0F, -1.0F).endVertex();
-    	          BufferUploader.drawWithShader(bufferbuilder2.end());pPoseStack.popPose();RenderSystem.depthMask(true);  
+    	          bufferbuilder2 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    	          bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist, -EC).setUv(0.0F, 0.0F);
+    	          bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).setUv(1.0F, 0.0F);
+    	          bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist, EC).setUv(1.0F, -1.0F);
+    	          bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist,  EC).setUv(0.0F, -1.0F);
+    	          BufferUploader.drawWithShader(bufferbuilder2.buildOrThrow());pPoseStack.popPose();RenderSystem.depthMask(true);  
     	          }RenderSystem.depthMask(true);  
     	      }
     	if (player_dim == null) {
   	      float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
   	    	  info.cancel();
   	          runnable.run();
-  	          RenderSystem.disableTexture();
 	          float f = 0;
 	          float f1 = 0;
 	          float f2 = 0;
@@ -1371,8 +1345,8 @@ public class LevelRendererMixin {
   	          VertexBuffer.unbind();
   	          
   	          pPoseStack.pushPose();
-  	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-  	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+  	          pPoseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+  	          pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
   	          float starBrightness;
   	          float f10 = 2;
   	          if (f10 > 0) {starBrightness = -(f10 - playerEyeLevel - 300) / 100;}
@@ -1406,8 +1380,7 @@ public class LevelRendererMixin {
   	      float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
   	    	  info.cancel();
   	          runnable.run();
-  	          BufferBuilder bufferbuilder3 = Tesselator.getInstance().getBuilder();
-  	          RenderSystem.disableTexture();
+  	          BufferBuilder bufferbuilder3 = null;
 	          float f = 0;
 	          float f1 = 0;
 	          float f2 = 0;
@@ -1421,8 +1394,8 @@ public class LevelRendererMixin {
   	          VertexBuffer.unbind();
   	          
   	          pPoseStack.pushPose();
-  	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-  	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+  	          pPoseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+  	          pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
   	          Matrix4f matrix4f3 = pPoseStack.last().pose();
   	          float starBrightness;
   	          float f10 = 2;
@@ -1454,12 +1427,12 @@ public class LevelRendererMixin {
   	          RenderSystem.setShaderColor(1, 1, 1, 1);
   	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
   	          RenderSystem.setShaderTexture(0, NORTHERN_STAR);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, -100,  -30 + NS, -NS).uv(0.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -100, -30 + NS,   NS).uv(1.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -100, -30 + -NS,   NS).uv(1.0F, 1.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -100,  -30 + -NS, -NS).uv(0.0F, 1.0F).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());	
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, -100,  -30 + NS, -NS).setUv(0.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -100, -30 + NS,   NS).setUv(1.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -100, -30 + -NS,   NS).setUv(1.0F, 1.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -100,  -30 + -NS, -NS).setUv(0.0F, 1.0F);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());	
   	          
   	          RenderSystem.setShaderColor(1, 1, 1, 1);
   	          int VF = 2;
@@ -1468,36 +1441,35 @@ public class LevelRendererMixin {
   	          RenderSystem.enableBlend();
   	          RenderSystem.defaultBlendFunc();
   	          RenderSystem.setShaderTexture(0, VENUS_FAR);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, 100, -40f +  VF, 50 +  VF).uv(0, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, 100,  -39.4f +  VF, 50 + -VF).uv(1, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, 100,  -39.4f + -VF, 50 + -VF).uv(1, -1).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, 100, -40f + -VF, 50 +  VF).uv(0, -1).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, 100, -40f +  VF, 50 +  VF).setUv(0, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, 100,  -39.4f +  VF, 50 + -VF).setUv(1, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, 100,  -39.4f + -VF, 50 + -VF).setUv(1, -1);
+  	          bufferbuilder3.addVertex(matrix4f3, 100, -40f + -VF, 50 +  VF).setUv(0, -1);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
   	          RenderSystem.setShaderTexture(0, MARS_VERY_FAR);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, -59.25f, -30f +  MVF, -80 +  -MVF).uv(0, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -60,  -29.65f +  MVF, -80 +  MVF).uv(1, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -60,  -29.65f + -MVF, -80 +  MVF).uv(1, -1).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -59.25f, -30f + -MVF, -80 +  -MVF).uv(0, -1).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, -59.25f, -30f +  MVF, -80 +  -MVF).setUv(0, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, -60,  -29.65f +  MVF, -80 +  MVF).setUv(1, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, -60,  -29.65f + -MVF, -80 +  MVF).setUv(1, -1);
+  	          bufferbuilder3.addVertex(matrix4f3, -59.25f, -30f + -MVF, -80 +  -MVF).setUv(0, -1);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
   	          pPoseStack.popPose();
   	       	 RenderSystem.depthMask(true);
   	        
   	          
-  	          RenderSystem.enableTexture();
   	          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
   	          float f11 = 1.0F - this.level.getRainLevel(pPartialTick);
   	          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f11);
   	          float f12 = 30.0F;
   	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
   	          RenderSystem.setShaderTexture(0, BARE_SUN);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, -f12).uv(0.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, -f12).uv(1.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, f12).uv(1.0F, 1.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, f12).uv(0.0F, 1.0F).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, -f12).setUv(0.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, -f12).setUv(1.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, f12).setUv(1.0F, 1.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, f12).setUv(0.0F, 1.0F);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
   	          RenderSystem.disableBlend();
   	          
   	          f12 = 20.0F;
@@ -1506,29 +1478,27 @@ public class LevelRendererMixin {
   	  		  float EC = 2000;
   	          Matrix4f matrix4f2 = pPoseStack.last().pose();
   	  		  pPoseStack.pushPose();
-  	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-  	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(0));
+  	          pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
+  	          pPoseStack.mulPose(Axis.XP.rotationDegrees(0));
   	          matrix4f2 = pPoseStack.last().pose();
-  	          BufferBuilder bufferbuilder2 = Tesselator.getInstance().getBuilder();
+  	          BufferBuilder bufferbuilder2 = null;
   	          RenderSystem.setShaderColor(1, 1, 1, 1);
-  	          RenderSystem.enableTexture();
   	          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
   	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
   	          RenderSystem.setShaderTexture(0, EARTH_CLOSE);
-  	          bufferbuilder2.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist, -EC).uv(0.0F, 0.0F).endVertex();
-  	          bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).uv(1.0F, 0.0F).endVertex();
-  	          bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist, EC).uv(1.0F, -1.0F).endVertex();
-  	          bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist,  EC).uv(0.0F, -1.0F).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder2.end());pPoseStack.popPose();RenderSystem.depthMask(true);  
+  	          bufferbuilder2 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist, -EC).setUv(0.0F, 0.0F);
+  	          bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).setUv(1.0F, 0.0F);
+  	          bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist, EC).setUv(1.0F, -1.0F);
+  	          bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist,  EC).setUv(0.0F, -1.0F);
+  	          BufferUploader.drawWithShader(bufferbuilder2.buildOrThrow());pPoseStack.popPose();RenderSystem.depthMask(true);  
   	          RenderSystem.depthMask(true);  
   	      }
     	if (player_dim == NorthstarDimensions.MERCURY_DIM_KEY) {
   	      float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
   	    	  info.cancel();
   	          runnable.run();
-  	          BufferBuilder bufferbuilder3 = Tesselator.getInstance().getBuilder();
-  	          RenderSystem.disableTexture();
+  	          BufferBuilder bufferbuilder3 = null;
 	          float f = 0;
 	          float f1 = 0;
 	          float f2 = 0;
@@ -1542,8 +1512,8 @@ public class LevelRendererMixin {
   	          VertexBuffer.unbind();
   	          
   	          pPoseStack.pushPose();
-  	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-  	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+  	          pPoseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+  	          pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
   	          Matrix4f matrix4f3 = pPoseStack.last().pose();
   	          float starBrightness;
   	          float f10 = 2;
@@ -1575,12 +1545,12 @@ public class LevelRendererMixin {
   	          RenderSystem.setShaderColor(1, 1, 1, 1);
   	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
   	          RenderSystem.setShaderTexture(0, NORTHERN_STAR);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, -100,  -30 + NS, -NS).uv(0.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -100, -30 + NS,   NS).uv(1.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -100, -30 + -NS,   NS).uv(1.0F, 1.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -100,  -30 + -NS, -NS).uv(0.0F, 1.0F).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());	
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, -100,  -30 + NS, -NS).setUv(0.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -100, -30 + NS,   NS).setUv(1.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -100, -30 + -NS,   NS).setUv(1.0F, 1.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -100,  -30 + -NS, -NS).setUv(0.0F, 1.0F);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());	
   	          
   	          
   	            RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -1591,44 +1561,43 @@ public class LevelRendererMixin {
   	          RenderSystem.enableBlend();
   	          RenderSystem.defaultBlendFunc();
   	          RenderSystem.setShaderTexture(0, VENUS_FAR);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, 100, -40f +  VF, 50 +  VF).uv(0, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, 100,  -39.4f +  VF, 50 + -VF).uv(1, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, 100,  -39.4f + -VF, 50 + -VF).uv(1, -1).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, 100, -40f + -VF, 50 +  VF).uv(0, -1).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, 100, -40f +  VF, 50 +  VF).setUv(0, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, 100,  -39.4f +  VF, 50 + -VF).setUv(1, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, 100,  -39.4f + -VF, 50 + -VF).setUv(1, -1);
+  	          bufferbuilder3.addVertex(matrix4f3, 100, -40f + -VF, 50 +  VF).setUv(0, -1);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
   	          RenderSystem.setShaderTexture(0, EARTH_FAR);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, -58f, -30f +  EF, -80 +  -EF).uv(0, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -60,  -29.65f +  EF, -80 +  EF).uv(1, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -60,  -29.65f + -EF, -80 +  EF).uv(1, -1).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -58f, -30f + -EF, -80 +  -EF).uv(0, -1).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, -58f, -30f +  EF, -80 +  -EF).setUv(0, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, -60,  -29.65f +  EF, -80 +  EF).setUv(1, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, -60,  -29.65f + -EF, -80 +  EF).setUv(1, -1);
+  	          bufferbuilder3.addVertex(matrix4f3, -58f, -30f + -EF, -80 +  -EF).setUv(0, -1);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
   	          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
   	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
   	          RenderSystem.setShaderTexture(0, BARE_SUN);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3,  SUN, 100.0F, SUN).uv(0, 0).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -SUN, 100.0F, SUN).uv(1, 0).endVertex();
-  	    	  bufferbuilder3.vertex(matrix4f3, -SUN, 100.0F, -SUN).uv(1, 1).endVertex();
-  	    	  bufferbuilder3.vertex(matrix4f3,  SUN, 100.0F, -SUN).uv(0, 1).endVertex();
-  	    	  BufferUploader.drawWithShader(bufferbuilder3.end());
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3,  SUN, 100.0F, SUN).setUv(0, 0);
+  	          bufferbuilder3.addVertex(matrix4f3, -SUN, 100.0F, SUN).setUv(1, 0);
+  	    	  bufferbuilder3.addVertex(matrix4f3, -SUN, 100.0F, -SUN).setUv(1, 1);
+  	    	  bufferbuilder3.addVertex(matrix4f3,  SUN, 100.0F, -SUN).setUv(0, 1);
+  	    	  BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
   	          pPoseStack.popPose();
   	       	 RenderSystem.depthMask(true);
   	        
   	          
-  	          RenderSystem.enableTexture();
   	          float f11 = 1.0F - this.level.getRainLevel(pPartialTick);
   	          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f11);
   	          float f12 = 30.0F;
   	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
   	          RenderSystem.setShaderTexture(0, BARE_SUN);
-  	          bufferbuilder3.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, -f12).uv(0.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, -f12).uv(1.0F, 0.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, f12, 100.0F, f12).uv(1.0F, 1.0F).endVertex();
-  	          bufferbuilder3.vertex(matrix4f3, -f12, 100.0F, f12).uv(0.0F, 1.0F).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder3.end());
+  	          bufferbuilder3 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, -f12).setUv(0.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, -f12).setUv(1.0F, 0.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, f12, 100.0F, f12).setUv(1.0F, 1.0F);
+  	          bufferbuilder3.addVertex(matrix4f3, -f12, 100.0F, f12).setUv(0.0F, 1.0F);
+  	          BufferUploader.drawWithShader(bufferbuilder3.buildOrThrow());
   	          RenderSystem.disableBlend();
 
   	          Matrix4f matrix4f2 = pPoseStack.last().pose();
@@ -1641,22 +1610,23 @@ public class LevelRendererMixin {
   	          if (earth_alpha >= 1) {RenderSystem.disableBlend();}else{RenderSystem.enableBlend();}	
   	  		  float EC = 2000;
   	  		  pPoseStack.pushPose();
-  	          pPoseStack.mulPose(Vector3f.YP.rotationDegrees(0));
-  	          pPoseStack.mulPose(Vector3f.XP.rotationDegrees(0));
+  	          pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
+  	          pPoseStack.mulPose(Axis.XP.rotationDegrees(0));
   	          matrix4f2 = pPoseStack.last().pose();
-  	          BufferBuilder bufferbuilder2 = Tesselator.getInstance().getBuilder();
+  	          BufferBuilder bufferbuilder2 = null;
   	          RenderSystem.setShaderColor(1, 1, 1, earth_alpha);
-  	          RenderSystem.enableTexture();
   	          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
   	          RenderSystem.setShader(GameRenderer::getPositionTexShader);
   	          RenderSystem.setShaderTexture(0, MERCURY_CLOSE);
-  	          bufferbuilder2.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-  	          bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist, -EC).uv(0.0F, 0.0F).endVertex();
-  	          bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).uv(1.0F, 0.0F).endVertex();
-  	          bufferbuilder2.vertex(matrix4f2, -EC, -100.0F - earth_dist, EC).uv(1.0F, -1.0F).endVertex();
-  	          bufferbuilder2.vertex(matrix4f2, EC, -100.0F - earth_dist,  EC).uv(0.0F, -1.0F).endVertex();
-  	          BufferUploader.drawWithShader(bufferbuilder2.end());pPoseStack.popPose();RenderSystem.depthMask(true);  
-  	          }RenderSystem.depthMask(true);  
+  	          bufferbuilder2 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+  	          bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist, -EC).setUv(0.0F, 0.0F);
+  	          bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist,-EC).setUv(1.0F, 0.0F);
+  	          bufferbuilder2.addVertex(matrix4f2, -EC, -100.0F - earth_dist, EC).setUv(1.0F, -1.0F);
+  	          bufferbuilder2.addVertex(matrix4f2, EC, -100.0F - earth_dist,  EC).setUv(0.0F, -1.0F);
+  	          BufferUploader.drawWithShader(bufferbuilder2.buildOrThrow());pPoseStack.popPose();RenderSystem.depthMask(true);  
+  	          }RenderSystem.depthMask(true);
+  	          RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+  	          RenderSystem.defaultBlendFunc();
   	      }
 		}
       
@@ -1666,25 +1636,27 @@ public class LevelRendererMixin {
 	// THIS IS FOR WHEN THE PLAYER IS **NOT** LEAVING THE PLANET
 	@SuppressWarnings("resource")
 	@Inject(method = "renderSky", at = @At("TAIL"), cancellable = true)
-    private void renderSky2(PoseStack pPoseStack, Matrix4f pProjectionMatrix, float pPartialTick, Camera camera, boolean thing, Runnable runnable, CallbackInfo info) {
+    private void renderSky2(Matrix4f pModelViewMatrix, Matrix4f pProjectionMatrix, float pPartialTick, Camera camera, boolean thing, Runnable runnable, CallbackInfo info) {
 		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
+		// Create PoseStack from modelView matrix for compatibility with existing rendering code
+		PoseStack pPoseStack = new PoseStack();
+		pPoseStack.last().pose().mul(pModelViewMatrix);
 		if(this.minecraft != null) {
 		ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();
     	if (player_dim == Level.OVERWORLD)
     	{float playerEyeLevel = (float) this.minecraft.player.getEyePosition(pPartialTick).y;
             //venus off in the distance (cool)
          pPoseStack.pushPose();
-         pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-         pPoseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
+         pPoseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+         pPoseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(pPartialTick) * 360.0F));
             
             
             
-         BufferBuilder bufferbuilder_earth_sky = Tesselator.getInstance().getBuilder();
+         BufferBuilder bufferbuilder_earth_sky = null;
          Matrix4f matrix4f_earth_sky = pPoseStack.last().pose();
          float earth_sky_planet_brightness = (float) (this.level.getStarBrightness(pPartialTick) * 1.5) * (this.level.isRaining() && playerEyeLevel < 450 ? 0 : 1);
          float northstar_brightness = earth_sky_planet_brightness * 2;
          
-         RenderSystem.enableTexture();
          RenderSystem.enableBlend();
          RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
       	 RenderSystem.depthMask(true);
@@ -1696,40 +1668,43 @@ public class LevelRendererMixin {
          RenderSystem.setShaderColor(northstar_brightness, northstar_brightness, northstar_brightness, northstar_brightness);
          RenderSystem.setShader(GameRenderer::getPositionTexShader);
          RenderSystem.setShaderTexture(0, NORTHERN_STAR);
-         bufferbuilder_earth_sky.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100,  -30 + NS, -NS).uv(0.0F, 0.0F).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100, -30 + NS,   NS).uv(1.0F, 0.0F).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100, -30 + -NS,   NS).uv(1.0F, 1.0F).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -100,  -30 + -NS, -NS).uv(0.0F, 1.0F).endVertex();
-         BufferUploader.drawWithShader(bufferbuilder_earth_sky.end());	
+         bufferbuilder_earth_sky = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100,  -30 + NS, -NS).setUv(0.0F, 0.0F);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100, -30 + NS,   NS).setUv(1.0F, 0.0F);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100, -30 + -NS,   NS).setUv(1.0F, 1.0F);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -100,  -30 + -NS, -NS).setUv(0.0F, 1.0F);
+         BufferUploader.drawWithShader(bufferbuilder_earth_sky.buildOrThrow());	
       	 
       	 if (playerEyeLevel >= 450) {
-      	   RenderSystem.setShaderColor(1, 1, 1, 1);//System.out.println("we gamin");
+      	   RenderSystem.setShaderColor(1, 1, 1, 1);
       	   }
       	   else {RenderSystem.setShaderColor(earth_sky_planet_brightness, earth_sky_planet_brightness, earth_sky_planet_brightness, earth_sky_planet_brightness);}
 
          
          float VF = 2;
          RenderSystem.setShaderTexture(0, VENUS_FAR);
-         bufferbuilder_earth_sky.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100, -40f +  VF, 50 +  VF).uv(0, 0).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100,  -39.4f +  VF, 50 + -VF).uv(1, 0).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100,  -39.4f + -VF, 50 + -VF).uv(1, -1).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, 100, -40f + -VF, 50 +  VF).uv(0, -1).endVertex();
-         BufferUploader.drawWithShader(bufferbuilder_earth_sky.end());
+         bufferbuilder_earth_sky = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100, -40f +  VF, 50 +  VF).setUv(0, 0);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100,  -39.4f +  VF, 50 + -VF).setUv(1, 0);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100,  -39.4f + -VF, 50 + -VF).setUv(1, -1);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, 100, -40f + -VF, 50 +  VF).setUv(0, -1);
+         BufferUploader.drawWithShader(bufferbuilder_earth_sky.buildOrThrow());
          
          float MVF = 1;
          RenderSystem.setShaderTexture(0, MARS_VERY_FAR);
-         bufferbuilder_earth_sky.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -59.25f, -30f +  MVF, -80 +  -MVF).uv(0, 0).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -60,  -29.65f +  MVF, -80 +  MVF).uv(1, 0).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -60,  -29.65f + -MVF, -80 +  MVF).uv(1, -1).endVertex();
-         bufferbuilder_earth_sky.vertex(matrix4f_earth_sky, -59.25f, -30f + -MVF, -80 +  -MVF).uv(0, -1).endVertex();
-         BufferUploader.drawWithShader(bufferbuilder_earth_sky.end());
+         bufferbuilder_earth_sky = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -59.25f, -30f +  MVF, -80 +  -MVF).setUv(0, 0);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -60,  -29.65f +  MVF, -80 +  MVF).setUv(1, 0);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -60,  -29.65f + -MVF, -80 +  MVF).setUv(1, -1);
+         bufferbuilder_earth_sky.addVertex(matrix4f_earth_sky, -59.25f, -30f + -MVF, -80 +  -MVF).setUv(0, -1);
+         BufferUploader.drawWithShader(bufferbuilder_earth_sky.buildOrThrow());
          RenderSystem.disableBlend();
          RenderSystem.depthMask(true);
          RenderSystem.enableBlend();      
          pPoseStack.popPose();
+         // Reset shader color so subsequent block/terrain rendering is not affected
+         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+         RenderSystem.defaultBlendFunc();
     	}
 		}
 		
@@ -1738,7 +1713,7 @@ public class LevelRendererMixin {
 	
 	@SuppressWarnings("resource")
 	@Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
-   public void renderClouds(PoseStack pPoseStack, Matrix4f pProjectionMatrix, float pPartialTick, double pCamX, double pCamY, double pCamZ, CallbackInfo info) {
+   public void renderClouds(PoseStack pPoseStack, Matrix4f pModelViewMatrix, Matrix4f pProjectionMatrix, float pPartialTick, double pCamX, double pCamY, double pCamZ, CallbackInfo info) {
 		if(this.minecraft == null || this.minecraft.player == null || this.minecraft.level == null) return;
 		ResourceKey<Level> player_dim = Minecraft.getInstance().level.dimension();
 		if(this.minecraft != null) {
@@ -1755,8 +1730,6 @@ public class LevelRendererMixin {
     	{info.cancel();}
 		if (player_dim == NorthstarDimensions.VENUS_DIM_KEY && !(playerEyeLevel > 500)) {
 			info.cancel();
-			if (level.effects().renderClouds(level, ticks, pPartialTick, pPoseStack, pCamX, pCamY, pCamZ, pProjectionMatrix))
-		         return;
 		      float f = this.level.effects().getCloudHeight();
 		      if (!Float.isNaN(f)) {
 		         RenderSystem.disableCull();
@@ -1764,15 +1737,15 @@ public class LevelRendererMixin {
 		         RenderSystem.enableDepthTest();
 		         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 		         RenderSystem.depthMask(true);
-		         double d1 = (double)(((float)this.ticks + pPartialTick) * 0.03F);
+		         double d1 = (((float)this.ticks + pPartialTick) * 0.03F);
 		         double d2 = (pCamX + d1) / 12.0D;
-		         double d3 = (double)(f - (float)pCamY + 0.33F);
-		         double d4 = pCamZ / 12.0D + (double)0.33F;
-		         d2 -= (double)(Mth.floor(d2 / 2048.0D) * 2048);
-		         d4 -= (double)(Mth.floor(d4 / 2048.0D) * 2048);
-		         float f3 = (float)(d2 - (double)Mth.floor(d2));
-		         float f4 = (float)(d3 / 4.0D - (double)Mth.floor(d3 / 4.0D)) * 4.0F;
-		         float f5 = (float)(d4 - (double)Mth.floor(d4));
+		         double d3 = (f - (float)pCamY + 0.33F);
+		         double d4 = pCamZ / 12.0D + 0.33F;
+		         d2 -= (Mth.floor(d2 / 2048.0D) * 2048);
+		         d4 -= (Mth.floor(d4 / 2048.0D) * 2048);
+		         float f3 = (float)(d2 - Mth.floor(d2));
+		         float f4 = (float)(d3 / 4.0D - Mth.floor(d3 / 4.0D)) * 4.0F;
+		         float f5 = (float)(d4 - Mth.floor(d4));
 		         float time = level.getTimeOfDay(pPartialTick);
 		         float cloudcolor = Mth.cos(time * ((float)Math.PI * 2F)) * 2.0F + 0.5F;
 		         cloudcolor = Mth.clamp(cloudcolor, 0.25F, 1.0F);
@@ -1790,29 +1763,28 @@ public class LevelRendererMixin {
 		         }
 		         if (this.generateClouds) {
 		            this.generateClouds = false;
-		            BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
 		            if (this.cloudBuffer != null) {
 		               this.cloudBuffer.close();
 		            }
-		            this.cloudBuffer = new VertexBuffer();
-		            BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer = this.buildClouds(bufferbuilder, d2, d3, d4, vec3, 1);
+		            this.cloudBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
+		            MeshData bufferbuilder$renderedbuffer = this.buildClouds(d2, d3, d4, vec3, 1);
 		            this.cloudBuffer.bind();
 		            this.cloudBuffer.upload(bufferbuilder$renderedbuffer);
 		            VertexBuffer.unbind();
 		            
-//		            this.cloudBuffer2 = new VertexBuffer();
-//		            BufferBuilder.RenderedBuffer bufferbuilder$renderedbuffer2 = this.buildClouds(bufferbuilder, d2 + 50, d3 + 50, d4 + 50, vec3,   2);
+//		            this.cloudBuffer2 = new VertexBuffer(VertexBuffer.Usage.STATIC);
+//		            MeshData bufferbuilder$renderedbuffer2 = this.buildClouds(bufferbuilder, d2 + 50, d3 + 50, d4 + 50, vec3,   2);
 //		            this.cloudBuffer2.bind();
 //		            this.cloudBuffer2.upload(bufferbuilder$renderedbuffer2);
 //		            VertexBuffer.unbind();
 		         }
 
-		         RenderSystem.setShader(GameRenderer::getPositionTexColorNormalShader);
+		         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
 		         RenderSystem.setShaderTexture(0, CLOUDS_LOCATION);
-		         FogRenderer.levelFogColor();
+		         FogRenderer.setupNoFog();
 		         pPoseStack.pushPose();
 		         pPoseStack.scale(12.0F, 1.0F, 12.0F);
-		         pPoseStack.translate((double)(-f3), (double)f4, (double)(-f5));
+		         pPoseStack.translate((-f3), f4, (-f5));
 		         if (this.cloudBuffer != null) {
 		            this.cloudBuffer.bind();
 		            int l = this.prevCloudsType == CloudStatus.FANCY ? 0 : 1;
@@ -1843,7 +1815,7 @@ public class LevelRendererMixin {
 		}
 	}
 	
-	   private BufferBuilder.RenderedBuffer buildClouds(BufferBuilder pBuilder, double pX, double pY, double pZ, Vec3 pCloudColor, float offset) {
+	   private MeshData buildClouds(double pX, double pY, double pZ, Vec3 pCloudColor, float offset) {
 		      float f3 = (float)Mth.floor(pX) * 0.00390625F;
 		      float f4 = (float)Mth.floor(pZ) * 0.00390625F;
 		      float f5 = (float)pCloudColor.x;
@@ -1858,8 +1830,8 @@ public class LevelRendererMixin {
 		      float f14 = f5 * 0.8F;
 		      float f15 = f6 * 0.8F;
 		      float f16 = f7 * 0.8F;
-		      RenderSystem.setShader(GameRenderer::getPositionTexColorNormalShader);
-		      pBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+		      RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+		      BufferBuilder pBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
 		      float f17 = (float)Math.floor(pY / 4.0D) * 4.0F;
 		      if (this.prevCloudsType == CloudStatus.FANCY) {
 		         for(int k = -3; k <= 4; ++k) {
@@ -1867,52 +1839,52 @@ public class LevelRendererMixin {
 		               float f18 = (float)(k * 8);
 		               float f19 = (float)(l * 8);
 		               if (f17 > -5.0F) {
-		                  pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 0.0F), (double)(f19 + 8.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-		                  pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 0.0F), (double)(f19 + 8.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-		                  pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 0.0F), (double)(f19 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-		                  pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 0.0F), (double)(f19 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f11, f12, f13, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
+		                  pBuilder.addVertex((f18 + 0.0F), (f17 + 0.0F), (f19 + 8.0F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f11, f12, f13, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
+		                  pBuilder.addVertex((f18 + 8.0F), (f17 + 0.0F), (f19 + 8.0F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f11, f12, f13, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
+		                  pBuilder.addVertex((f18 + 8.0F), (f17 + 0.0F), (f19 + 0.0F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f11, f12, f13, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
+		                  pBuilder.addVertex((f18 + 0.0F), (f17 + 0.0F), (f19 + 0.0F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f11, f12, f13, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
 		               }
 
 		               if (f17 <= 5.0F) {
-		                  pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 4.0F - 9.765625E-4F), (double)(f19 + 8.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
-		                  pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 4.0F - 9.765625E-4F), (double)(f19 + 8.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
-		                  pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 4.0F - 9.765625E-4F), (double)(f19 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
-		                  pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 4.0F - 9.765625E-4F), (double)(f19 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, 1.0F, 0.0F).endVertex();
+		                  pBuilder.addVertex((f18 + 0.0F), (f17 + 4.0F - 9.765625E-4F), (f19 + 8.0F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, 1.0F, 0.0F);
+		                  pBuilder.addVertex((f18 + 8.0F), (f17 + 4.0F - 9.765625E-4F), (f19 + 8.0F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, 1.0F, 0.0F);
+		                  pBuilder.addVertex((f18 + 8.0F), (f17 + 4.0F - 9.765625E-4F), (f19 + 0.0F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, 1.0F, 0.0F);
+		                  pBuilder.addVertex((f18 + 0.0F), (f17 + 4.0F - 9.765625E-4F), (f19 + 0.0F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, 1.0F, 0.0F);
 		               }
 
 		               if (k > -1) {
 		                  for(int i1 = 0; i1 < 8; ++i1) {
-		                     pBuilder.vertex((double)(f18 + (float)i1 + 0.0F), (double)(f17 + 0.0F), (double)(f19 + 8.0F)).uv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + (float)i1 + 0.0F), (double)(f17 + 4.0F), (double)(f19 + 8.0F)).uv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + (float)i1 + 0.0F), (double)(f17 + 4.0F), (double)(f19 + 0.0F)).uv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + (float)i1 + 0.0F), (double)(f17 + 0.0F), (double)(f19 + 0.0F)).uv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(-1.0F, 0.0F, 0.0F).endVertex();
+		                     pBuilder.addVertex((f18 + (float)i1 + 0.0F), (f17 + 0.0F), (f19 + 8.0F)).setUv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(-1.0F, 0.0F, 0.0F);
+		                     pBuilder.addVertex((f18 + (float)i1 + 0.0F), (f17 + 4.0F), (f19 + 8.0F)).setUv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(-1.0F, 0.0F, 0.0F);
+		                     pBuilder.addVertex((f18 + (float)i1 + 0.0F), (f17 + 4.0F), (f19 + 0.0F)).setUv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(-1.0F, 0.0F, 0.0F);
+		                     pBuilder.addVertex((f18 + (float)i1 + 0.0F), (f17 + 0.0F), (f19 + 0.0F)).setUv((f18 + (float)i1 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(-1.0F, 0.0F, 0.0F);
 		                  }
 		               }
 
 		               if (k <= 1) {
 		                  for(int j2 = 0; j2 < 8; ++j2) {
-		                     pBuilder.vertex((double)(f18 + (float)j2 + 1.0F - 9.765625E-4F), (double)(f17 + 0.0F), (double)(f19 + 8.0F)).uv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + (float)j2 + 1.0F - 9.765625E-4F), (double)(f17 + 4.0F), (double)(f19 + 8.0F)).uv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + (float)j2 + 1.0F - 9.765625E-4F), (double)(f17 + 4.0F), (double)(f19 + 0.0F)).uv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + (float)j2 + 1.0F - 9.765625E-4F), (double)(f17 + 0.0F), (double)(f19 + 0.0F)).uv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).color(f8, f9, f10, 0.8F).normal(1.0F, 0.0F, 0.0F).endVertex();
+		                     pBuilder.addVertex((f18 + (float)j2 + 1.0F - 9.765625E-4F), (f17 + 0.0F), (f19 + 8.0F)).setUv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(1.0F, 0.0F, 0.0F);
+		                     pBuilder.addVertex((f18 + (float)j2 + 1.0F - 9.765625E-4F), (f17 + 4.0F), (f19 + 8.0F)).setUv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 8.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(1.0F, 0.0F, 0.0F);
+		                     pBuilder.addVertex((f18 + (float)j2 + 1.0F - 9.765625E-4F), (f17 + 4.0F), (f19 + 0.0F)).setUv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(1.0F, 0.0F, 0.0F);
+		                     pBuilder.addVertex((f18 + (float)j2 + 1.0F - 9.765625E-4F), (f17 + 0.0F), (f19 + 0.0F)).setUv((f18 + (float)j2 + 0.5F) * 0.00390625F + f3, (f19 + 0.0F) * 0.00390625F + f4).setColor(f8, f9, f10, 0.8F).setNormal(1.0F, 0.0F, 0.0F);
 		                  }
 		               }
 
 		               if (l > -1) {
 		                  for(int k2 = 0; k2 < 8; ++k2) {
-		                     pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 4.0F), (double)(f19 + (float)k2 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 4.0F), (double)(f19 + (float)k2 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 0.0F), (double)(f19 + (float)k2 + 0.0F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 0.0F), (double)(f19 + (float)k2 + 0.0F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, -1.0F).endVertex();
+		                     pBuilder.addVertex((f18 + 0.0F), (f17 + 4.0F), (f19 + (float)k2 + 0.0F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, -1.0F);
+		                     pBuilder.addVertex((f18 + 8.0F), (f17 + 4.0F), (f19 + (float)k2 + 0.0F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, -1.0F);
+		                     pBuilder.addVertex((f18 + 8.0F), (f17 + 0.0F), (f19 + (float)k2 + 0.0F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, -1.0F);
+		                     pBuilder.addVertex((f18 + 0.0F), (f17 + 0.0F), (f19 + (float)k2 + 0.0F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)k2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, -1.0F);
 		                  }
 		               }
 
 		               if (l <= 1) {
 		                  for(int l2 = 0; l2 < 8; ++l2) {
-		                     pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 4.0F), (double)(f19 + (float)l2 + 1.0F - 9.765625E-4F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 4.0F), (double)(f19 + (float)l2 + 1.0F - 9.765625E-4F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + 8.0F), (double)(f17 + 0.0F), (double)(f19 + (float)l2 + 1.0F - 9.765625E-4F)).uv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
-		                     pBuilder.vertex((double)(f18 + 0.0F), (double)(f17 + 0.0F), (double)(f19 + (float)l2 + 1.0F - 9.765625E-4F)).uv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).color(f14, f15, f16, 0.8F).normal(0.0F, 0.0F, 1.0F).endVertex();
+		                     pBuilder.addVertex((f18 + 0.0F), (f17 + 4.0F), (f19 + (float)l2 + 1.0F - 9.765625E-4F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, 1.0F);
+		                     pBuilder.addVertex((f18 + 8.0F), (f17 + 4.0F), (f19 + (float)l2 + 1.0F - 9.765625E-4F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, 1.0F);
+		                     pBuilder.addVertex((f18 + 8.0F), (f17 + 0.0F), (f19 + (float)l2 + 1.0F - 9.765625E-4F)).setUv((f18 + 8.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, 1.0F);
+		                     pBuilder.addVertex((f18 + 0.0F), (f17 + 0.0F), (f19 + (float)l2 + 1.0F - 9.765625E-4F)).setUv((f18 + 0.0F) * 0.00390625F + f3, (f19 + (float)l2 + 0.5F) * 0.00390625F + f4).setColor(f14, f15, f16, 0.8F).setNormal(0.0F, 0.0F, 1.0F);
 		                  }
 		               }
 		            }
@@ -1920,15 +1892,15 @@ public class LevelRendererMixin {
 		      } else {
 		         for(int l1 = -32; l1 < 32; l1 += 32) {
 		            for(int i2 = -32; i2 < 32; i2 += 32) {
-		               pBuilder.vertex((double)(l1 + 0), (double)f17, (double)(i2 + 32)).uv((float)(l1 + 0) * 0.00390625F + f3, (float)(i2 + 32) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-		               pBuilder.vertex((double)(l1 + 32), (double)f17, (double)(i2 + 32)).uv((float)(l1 + 32) * 0.00390625F + f3, (float)(i2 + 32) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-		               pBuilder.vertex((double)(l1 + 32), (double)f17, (double)(i2 + 0)).uv((float)(l1 + 32) * 0.00390625F + f3, (float)(i2 + 0) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
-		               pBuilder.vertex((double)(l1 + 0), (double)f17, (double)(i2 + 0)).uv((float)(l1 + 0) * 0.00390625F + f3, (float)(i2 + 0) * 0.00390625F + f4).color(f5, f6, f7, 0.8F).normal(0.0F, -1.0F, 0.0F).endVertex();
+		               pBuilder.addVertex((float)(l1 + 0), f17, (float)(i2 + 32)).setUv((float)(l1 + 0) * 0.00390625F + f3, (float)(i2 + 32) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
+		               pBuilder.addVertex((float)(l1 + 32), f17, (float)(i2 + 32)).setUv((float)(l1 + 32) * 0.00390625F + f3, (float)(i2 + 32) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
+		               pBuilder.addVertex((float)(l1 + 32), f17, (float)(i2 + 0)).setUv((float)(l1 + 32) * 0.00390625F + f3, (float)(i2 + 0) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
+		               pBuilder.addVertex((float)(l1 + 0), f17, (float)(i2 + 0)).setUv((float)(l1 + 0) * 0.00390625F + f3, (float)(i2 + 0) * 0.00390625F + f4).setColor(f5, f6, f7, 0.8F).setNormal(0.0F, -1.0F, 0.0F);
 		            }
 		         }
 		      }
 		      
-		      return pBuilder.end();
+		      return pBuilder.buildOrThrow();
 		   }
 	   
 	

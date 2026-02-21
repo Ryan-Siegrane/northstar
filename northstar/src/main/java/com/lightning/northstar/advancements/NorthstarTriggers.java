@@ -1,25 +1,22 @@
 package com.lightning.northstar.advancements;
 
-import java.util.LinkedList;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import net.minecraft.advancements.CriteriaTriggers;
 
 public class NorthstarTriggers {
 	
-	private static final List<CriterionTriggerBase2ElectricBoogaloo<?>> triggers = new LinkedList<>();
+	private static final Map<String, SimpleNorthstarTrigger> triggers = new LinkedHashMap<>();
 
 	public static SimpleNorthstarTrigger addSimple(String id) {
-		return add(new SimpleNorthstarTrigger(id));
-	}
-
-	private static <T extends CriterionTriggerBase2ElectricBoogaloo<?>> T add(T instance) {
-		triggers.add(instance);
-		return instance;
+		SimpleNorthstarTrigger trigger = new SimpleNorthstarTrigger();
+		triggers.put(id, trigger);
+		return trigger;
 	}
 
 	public static void register() {
-		triggers.forEach(CriteriaTriggers::register);
+		triggers.forEach((id, trigger) -> CriteriaTriggers.register("northstar:" + id, trigger));
 	}
 	
 }

@@ -2,13 +2,13 @@ package com.lightning.northstar.block.tech.rocket_controls;
 
 import java.util.Collection;
 
-import com.jozufozu.flywheel.core.virtual.VirtualRenderWorld;
+import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.behaviour.MovementBehaviour;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import net.createmod.catnip.utility.AnimationTickHolder;
+import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
 
@@ -57,7 +57,7 @@ public class RocketControlsMovementBehaviour  implements MovementBehaviour{
 		if (!(context.temporaryData instanceof LeverAngles angles))
 			return;
 
-		float pt = AnimationTickHolder.getPartialTicks(context.world);
+		float pt = AnimationTickHolder.getPartialTicks();
 		RocketControlsRenderer.render(context, renderWorld, matrices, buffer, angles.equipAnimation.getValue(pt),
 				angles.speed.getValue(pt), angles.steering.getValue(pt));
 

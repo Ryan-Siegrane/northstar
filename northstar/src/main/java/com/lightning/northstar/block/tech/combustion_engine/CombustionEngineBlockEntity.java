@@ -3,18 +3,18 @@ package com.lightning.northstar.block.tech.combustion_engine;
 import java.util.List;
 
 import com.lightning.northstar.NorthstarTags;
-import com.lightning.northstar.block.tech.oxygen_concentrator.OxygenConcentratorBlock;
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
-import net.createmod.catnip.utility.lang.Lang;
-import net.createmod.catnip.utility.lang.LangBuilder;
+import com.lightning.northstar.util.Lang;
+import net.createmod.catnip.lang.LangBuilder;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -82,21 +82,21 @@ public class CombustionEngineBlockEntity extends GeneratingKineticBlockEntity im
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, NorthstarBlockEntityTypes.COMBUSTION_ENGINE.get(),
 			(be, side) -> {
-				Direction allowed = be.getBlockState().getValue(OxygenConcentratorBlock.HORIZONTAL_FACING);
-				if (side != null && side != allowed)
+				Direction facing = be.getBlockState().getValue(CombustionEngineBlock.HORIZONTAL_FACING);
+				if (side != null && side != facing.getOpposite())
 					return null;
 				return be.tank.getCapability();
 			});
 	}
 	
 	@Override
-	public void write(CompoundTag tag, boolean clientPacket) {
-		super.write(tag, clientPacket);
+	public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(tag, registries, clientPacket);
 	}
 	
 	@Override
-	protected void read(CompoundTag tag, boolean clientPacket) {		
-		super.read(tag, clientPacket);
+	protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {		
+		super.read(tag, registries, clientPacket);
 	}
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {

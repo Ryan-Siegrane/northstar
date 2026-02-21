@@ -64,7 +64,7 @@ public class ServerLevelMixin {
         if (optional.isPresent()) {
            return optional.get();
         } else {
-           AABB aabb = (new AABB(blockpos, new BlockPos(blockpos.getX(), level.getMaxBuildHeight(), blockpos.getZ()))).inflate(3.0D);
+           AABB aabb = (new AABB(blockpos.getX(), blockpos.getY(), blockpos.getZ(), blockpos.getX(), level.getMaxBuildHeight(), blockpos.getZ())).inflate(3.0D);
            List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, aabb, (p_184067_) -> {
               return p_184067_ != null && p_184067_.isAlive() && level.canSeeSky(p_184067_.blockPosition());
            });
@@ -98,7 +98,7 @@ public class ServerLevelMixin {
     public void getSeed(CallbackInfoReturnable<Long> info) {
     	ServerLevel level = (ServerLevel) (Object) this;
     	if(level != null) {
-	        long seed = level.getServer().getWorldData().worldGenSettings().seed();
+	        long seed = level.getServer().getWorldData().worldGenOptions().seed();
 	        info.cancel();
 	        info.setReturnValue(seed + NorthstarPlanets.getSeedOffset(level.dimension()));
     	}

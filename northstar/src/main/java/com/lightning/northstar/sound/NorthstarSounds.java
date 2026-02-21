@@ -118,11 +118,11 @@ public class NorthstarSounds {
 	
 	public static Supplier<SoundEvent> registerSound(String name){
 		ResourceLocation sound_loc = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, name);
-		return SOUNDS.register(name, () -> new SoundEvent(sound_loc));
+		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(sound_loc));
 	}
 	public static Supplier<SoundEvent> registerRangedSound(String name, float range){
 		ResourceLocation sound_loc = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, name);
-		return SOUNDS.register(name, () -> new SoundEvent(sound_loc, range));
+		return SOUNDS.register(name, () -> SoundEvent.createFixedRangeEvent(sound_loc, range));
 	}
 	
 	

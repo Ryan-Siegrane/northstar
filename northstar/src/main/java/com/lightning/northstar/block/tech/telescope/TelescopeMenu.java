@@ -23,18 +23,18 @@ public class TelescopeMenu extends AbstractContainerMenu {
 	 public Inventory inv;
 	 
 	 public TelescopeMenu(int id, Inventory inv, FriendlyByteBuf extraData) {
-	    this(id, inv, inv.player.level.getBlockEntity(extraData.readBlockPos()), new SimpleContainerData(2));
+	    this(id, inv, inv.player.level().getBlockEntity(extraData.readBlockPos()), new SimpleContainerData(2));
 	 }
 	 
 	public TelescopeMenu(int id, Inventory inv, BlockEntity entity, ContainerData data) {
 		 super(NorthstarMenuTypes.TELESCOPE_MENU.get(), id);
 	     checkContainerSize(inv, 3);
 	     blockEntity = (TelescopeBlockEntity) entity;
-	     this.level = inv.player.level;
+	     this.level = inv.player.level();
 	     this.data = data;
 	     this.inv = inv;
 
-	     IItemHandler handler = this.blockEntity.getCapability(Capabilities.ItemHandler.BLOCK, null);
+	     IItemHandler handler = this.level.getCapability(Capabilities.ItemHandler.BLOCK, this.blockEntity.getBlockPos(), null);
 	     if (handler != null) {
 	     	this.addSlot(new SlotItemHandler(handler, 0, 12, 15));
 	     	this.addSlot(new SlotItemHandler(handler, 1, 86, 15));
@@ -45,8 +45,7 @@ public class TelescopeMenu extends AbstractContainerMenu {
 
 	@Override
 	public ItemStack quickMoveStack(Player pPlayer, int pIndex) {
-		// TODO Auto-generated method stub
-		return null;
+		return ItemStack.EMPTY;
 	}
 
 	@Override

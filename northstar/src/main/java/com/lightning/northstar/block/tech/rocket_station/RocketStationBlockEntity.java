@@ -33,14 +33,15 @@ import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
-import net.createmod.catnip.utility.lang.Lang;
-import net.createmod.catnip.utility.WorldAttached;
+import com.lightning.northstar.util.Lang;
+import net.createmod.catnip.data.WorldAttached;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -51,7 +52,9 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -139,8 +142,9 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 		i++;
 		ItemStack item = container.getItem(0);
 		if (item.getItem() == NorthstarItems.STAR_MAP.get() || item.getItem() == NorthstarItems.RETURN_TICKET.get()) {
-			if(item.getTagElement("Planet") != null)
-			target = NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(item.getTagElement("Planet").toString()));
+			CompoundTag customTag = item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+			if(customTag.contains("Planet"))
+			target = NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(customTag.getCompound("Planet").toString()));
 		}
 		if(getBlockState().getValue(RocketStationBlock.ASSEMBLING)){
 			assembleNextTick = true;
@@ -190,7 +194,6 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 			contraption.fuelCost = fuelCost;
 			contraption.fuelReturnCost = fuelReturnCost;
 			contraption.dest = target;
-			System.out.println(this.container);
 			heatCost = (TemperatureStuff.getHeatRating(target) * (contraption.blockCount)) + TemperatureStuff.getHeatConstant(target);
 			heatCostHome = (TemperatureStuff.getHeatRating(level.dimension()) * (contraption.blockCount)) + TemperatureStuff.getHeatConstant(level.dimension());
 			if(heatCostHome > heatCost) {
@@ -211,20 +214,20 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 			movementDirection))
 			{
 
-			if(!this.level.getBlockState(worldPosition.above()).isAir())
+			if(!this.getLevel().getBlockState(worldPosition.above()).isAir())
 			{contraption.owner.displayClientMessage(Component.literal
 			("Rocket Stations require at least 1 block of space above them").withStyle(ChatFormatting.RED), false);}else {
 				contraption.owner.displayClientMessage(Component.literal
 						("Something's blocking your rocket! Make sure everything is glued together!").withStyle(ChatFormatting.RED), false);
 			}
-			return;}else {System.out.println("Obamna");}
+			return;}
 		
 		Set<BlockPos> oxyCheck = new HashSet<BlockPos>();
 		boolean oxygenSealed = true;
 		if(!oxyCheck.contains(this.getBlockPos().above()))
 			oxyCheck.add(this.getBlockPos().above());
 		if(oxyCheck.size() < OxygenStuff.maximumOxy) {		  
-			OxygenStuff.spreadOxy(this.level, oxyCheck, OxygenStuff.maximumOxy);
+			OxygenStuff.spreadOxy(this.getLevel(), oxyCheck, OxygenStuff.maximumOxy);
 //			System.out.println(oxyCheck.size());
 		}
 		if(oxyCheck.size() >= OxygenStuff.maximumOxy) {
@@ -242,8 +245,7 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 			("Interplanetary travel requires a Interplanetary Navigator!").withStyle(ChatFormatting.RED), false);
 		}
 		
-		if (engines >= requiredJets && hasStation && hasFuel && fuelAmount > (fuelCost + contraption.weightCost) && heatShielding >= heatCost && oxygenSealed && !interplanetaryFlag && contraption.hasControls && contraption.dest != null && contraption.dest != this.level.dimension()) {
-		System.out.println(engines);
+		if (engines >= requiredJets && hasStation && hasFuel && fuelAmount > (fuelCost + contraption.weightCost) && heatShielding >= heatCost && oxygenSealed && !interplanetaryFlag && contraption.hasControls && contraption.dest != null && contraption.dest != this.getLevel().dimension()) {
 		contraption.removeBlocksFromWorld(level, BlockPos.ZERO);
 		RocketContraptionEntity movedContraption =
 				RocketContraptionEntity.create(level, contraption);
@@ -251,9 +253,8 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 		movedContraption.setPos(anchor.getX(), anchor.getY(), anchor.getZ());
 		AllSoundEvents.CONTRAPTION_ASSEMBLE.playOnServer(level, worldPosition);
 		movedContraption.destination = target;
-		movedContraption.home = this.level.dimension();
+		movedContraption.home = this.getLevel().dimension();
 		RocketHandler.ROCKETS.add(movedContraption);
-		System.out.println(level);
 		level.addFreshEntity(movedContraption);}else
 		{
 			contraption.owner.displayClientMessage(Component.literal
@@ -295,7 +296,7 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 			if(container.getItem(0).isEmpty()) {
 				contraption.owner.displayClientMessage(Component.literal
 				("No star map or ticket present!").withStyle(ChatFormatting.DARK_RED), false);
-			}else if(contraption.dest == null || contraption.dest == this.level.dimension()) {
+			}else if(contraption.dest == null || contraption.dest == this.getLevel().dimension()) {
 				contraption.owner.displayClientMessage(Component.literal
 				("Invalid Target!").withStyle(ChatFormatting.DARK_RED), false);
 			}
@@ -319,7 +320,7 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 		return state.hasProperty(StationBlock.ASSEMBLING) && state.getValue(StationBlock.ASSEMBLING);
 	}
 	public int fuelCalc() {
-		String home = NorthstarPlanets.getPlanetName(this.level.dimension());
+		String home = NorthstarPlanets.getPlanetName(this.getLevel().dimension());
 		String targ = NorthstarPlanets.getPlanetName(target);
 		
 		int home_x = (int) NorthstarPlanets.getPlanetX(home);
@@ -330,7 +331,7 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 		
 		int dif = (int) (Math.pow(home_x - targ_x, 2) + Math.pow(home_y - targ_y, 2));
 		dif = Mth.roundToward(dif, 100) / 20;
-		int cost = dif + NorthstarPlanets.getPlanetAtmosphereCost(this.level.dimension()) + 1000;
+		int cost = dif + NorthstarPlanets.getPlanetAtmosphereCost(this.getLevel().dimension()) + 1000;
 		
 		if (dif != 0) {
 	//		System.out.println(dif);
@@ -339,7 +340,7 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 	}
 
 	public int fuelReturnCalc() {
-		String home = NorthstarPlanets.getPlanetName(this.level.dimension());
+		String home = NorthstarPlanets.getPlanetName(this.getLevel().dimension());
 		String targ = NorthstarPlanets.getPlanetName(target);
 		
 		int home_x = (int) NorthstarPlanets.getPlanetX(home);
@@ -379,20 +380,26 @@ public class RocketStationBlockEntity extends SmartBlockEntity implements IDispl
 	// this is extremely buggy for some reason, this NEEDS to be fixed before release
 	//not sure what's making it so buggy but it saves really inconsistently despite sharing the code of the oxygen filler which works fine
 	@Override
-	protected void write(CompoundTag compound, boolean clientPacket) {
-		super.write(compound, clientPacket);
-		compound.put("item", container.getItem(0).serializeNBT());
+	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(compound, registries, clientPacket);
+		ItemStack item = container.getItem(0);
+		if (!item.isEmpty()) {
+			compound.put("item", item.save(registries, new CompoundTag()));
+		}
 	}
 	@Override
-	public void writeSafe(CompoundTag compound) {
-		super.writeSafe(compound);
-		compound.put("item", container.getItem(0).serializeNBT());
+	public void writeSafe(CompoundTag compound, HolderLookup.Provider registries) {
+		super.writeSafe(compound, registries);
+		ItemStack item = container.getItem(0);
+		if (!item.isEmpty()) {
+			compound.put("item", item.save(registries, new CompoundTag()));
+		}
 	}
 	@Override
-	protected void read(CompoundTag compound, boolean clientPacket) {
-		super.read(compound, clientPacket);
+	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.read(compound, registries, clientPacket);
 	    if (compound.contains("item", 10)) {
-		container.setItem(0, ItemStack.of(compound.getCompound("item")));}
+		container.setItem(0, ItemStack.parseOptional(registries, compound.getCompound("item")));}
 	}
 	
 	private void exception(AssemblyException exception, int carriage) {

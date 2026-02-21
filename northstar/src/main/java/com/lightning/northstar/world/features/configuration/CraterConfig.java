@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.block.Block;
@@ -24,7 +24,7 @@ public class CraterConfig implements FeatureConfiguration{
 			   return p_161135_.block_provider;
 		   }), BlockStateProvider.CODEC.fieldOf("air_provider").forGetter((p_161136_) -> {
 			   return p_161136_.air_provider;
-		   }), RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("can_delete").forGetter((p_226234_) -> {
+		   }), RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_delete").forGetter((p_226234_) -> {
 		         return p_226234_.canDelete;
 		   })).apply(p_160784_, CraterConfig::new);
 	   });

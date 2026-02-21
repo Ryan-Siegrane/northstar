@@ -4,18 +4,26 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.UUID;
 
+import com.lightning.northstar.Northstar;
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
-import com.simibubi.create.foundation.networking.SimplePacketBase;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.NetworkEvent.Context;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class RocketControlsInputPacket extends SimplePacketBase {
+public class RocketControlsInputPacket implements CustomPacketPayload {
+	public static final CustomPacketPayload.Type<RocketControlsInputPacket> TYPE =
+		new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "rocket_controls_input"));
+
+	public static final StreamCodec<FriendlyByteBuf, RocketControlsInputPacket> STREAM_CODEC =
+		StreamCodec.of(RocketControlsInputPacket::encode, RocketControlsInputPacket::decode);
 
 	private Collection<Integer> activatedButtons;
 	private boolean press;
@@ -32,51 +40,53 @@ public class RocketControlsInputPacket extends SimplePacketBase {
 		this.stopControlling = stopControlling;
 	}
 
-	public RocketControlsInputPacket(FriendlyByteBuf buffer) {
-		contraptionEntityId = buffer.readInt();
-		activatedButtons = new ArrayList<>();
-		press = buffer.readBoolean();
+	private static RocketControlsInputPacket decode(FriendlyByteBuf buffer) {
+		int contraptionEntityId = buffer.readInt();
+		ArrayList<Integer> activatedButtons = new ArrayList<>();
+		boolean press = buffer.readBoolean();
 		int size = buffer.readVarInt();
 		for (int i = 0; i < size; i++)
 			activatedButtons.add(buffer.readVarInt());
-		controlsPos = buffer.readBlockPos();
-		stopControlling = buffer.readBoolean();
+		BlockPos controlsPos = buffer.readBlockPos();
+		boolean stopControlling = buffer.readBoolean();
+		return new RocketControlsInputPacket(activatedButtons, press, contraptionEntityId, controlsPos, stopControlling);
 	}
 
-	@Override
-	public void write(FriendlyByteBuf buffer) {
-		buffer.writeInt(contraptionEntityId);
-		buffer.writeBoolean(press);
-		buffer.writeVarInt(activatedButtons.size());
-		activatedButtons.forEach(buffer::writeVarInt);
-		buffer.writeBlockPos(controlsPos);
-		buffer.writeBoolean(stopControlling);
+	private static void encode(FriendlyByteBuf buffer, RocketControlsInputPacket pkt) {
+		buffer.writeInt(pkt.contraptionEntityId);
+		buffer.writeBoolean(pkt.press);
+		buffer.writeVarInt(pkt.activatedButtons.size());
+		pkt.activatedButtons.forEach(buffer::writeVarInt);
+		buffer.writeBlockPos(pkt.controlsPos);
+		buffer.writeBoolean(pkt.stopControlling);
 	}
 
-	@Override
-	public boolean handle(Context context) {
+	public static void handle(RocketControlsInputPacket packet, IPayloadContext context) {
 		context.enqueueWork(() -> {
-			ServerPlayer player = context.getSender();
+			if (!(context.player() instanceof ServerPlayer player))
+				return;
 			Level world = player.getCommandSenderWorld();
 			UUID uniqueID = player.getUUID();
 
-			if (player.isSpectator() && press)
+			if (player.isSpectator() && packet.press)
 				return;
 
-			Entity entity = world.getEntity(contraptionEntityId);
+			Entity entity = world.getEntity(packet.contraptionEntityId);
 			if (!(entity instanceof RocketContraptionEntity rce))
 				return;
-			if (stopControlling) {
-				rce.stopControlling(controlsPos);
+			if (packet.stopControlling) {
+				rce.stopControlling(packet.controlsPos);
 				return;
 			}
 
-			if (rce.toGlobalVector(Vec3.atCenterOf(controlsPos), 0)
+			if (rce.toGlobalVector(Vec3.atCenterOf(packet.controlsPos), 0)
 				.closerThan(player.position(), 16))
-//				System.out.println("Key press Detected!");
-				RocketControlsServerHandler.receivePressed(world, rce, controlsPos, uniqueID, activatedButtons, press);
+				RocketControlsServerHandler.receivePressed(world, rce, packet.controlsPos, uniqueID, packet.activatedButtons, packet.press);
 		});
-		return true;
 	}
 
+	@Override
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
+	}
 }

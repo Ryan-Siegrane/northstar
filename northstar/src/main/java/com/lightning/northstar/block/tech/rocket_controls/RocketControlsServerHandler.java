@@ -9,8 +9,8 @@ import java.util.Map.Entry;
 import java.util.UUID;
 
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
-import net.createmod.catnip.utility.IntAttached;
-import net.createmod.catnip.utility.WorldAttached;
+import net.createmod.catnip.data.IntAttached;
+import net.createmod.catnip.data.WorldAttached;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;

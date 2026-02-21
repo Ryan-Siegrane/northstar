@@ -64,37 +64,36 @@ public abstract class BucketItemMixin extends Item{
     cancellable = true)
     private void emptyContentsReal(@Nullable Player pPlayer, Level pLevel, BlockPos pPos, @Nullable BlockHitResult blockHitResult, ItemStack container, CallbackInfoReturnable<Boolean> info) {
 //		System.out.println("YOooo buckets are real");
-    	BucketItem item = (BucketItem) (Object) this;
- //   	System.out.println(item.getFluid());
+ //   	System.out.println(this.content);
 		int temp = TemperatureStuff.getTemp(pPos, pLevel);
 //		System.out.println(temp);
 		BlockState blockstate = pLevel.getBlockState(pPos);
 //		System.out.println(item.getFluid());
-		if(item.getFluid() == null)
+		if(this.content == null)
 			return;
-		int boilingpoint = TemperatureStuff.getBoilingPoint(item.getFluid().defaultFluidState());
-		int freezingpoint = TemperatureStuff.getFreezingPoint(item.getFluid().defaultFluidState());
+		int boilingpoint = TemperatureStuff.getBoilingPoint(this.content.defaultFluidState());
+		int freezingpoint = TemperatureStuff.getFreezingPoint(this.content.defaultFluidState());
 		Block block = pLevel.getBlockState(pPos).getBlock();
-		if (!(item.getFluid() instanceof FlowingFluid)) {
+		if (!(this.content instanceof FlowingFluid)) {
 			return;
 		} else if (pLevel.dimensionType().ultraWarm() && temp < boilingpoint && temp > freezingpoint) {
 			if(pLevel.getBlockState(pPos).is(Blocks.AIR) || pLevel.getBlockState(pPos).canBeReplaced(content)) {
-				if (!pLevel.setBlock(pPos, item.getFluid().defaultFluidState().createLegacyBlock(), 11) && !blockstate.getFluidState().isSource()) {
+				if (!pLevel.setBlock(pPos, this.content.defaultFluidState().createLegacyBlock(), 11) && !blockstate.getFluidState().isSource()) {
 					return;
 				} else {
-					this.playEmptySound(pPlayer, pLevel, pPos, item.getFluid());
+					this.playEmptySound(pPlayer, pLevel, pPos, this.content);
 					info.setReturnValue(true);
 				}
-			}else if(block instanceof LiquidBlockContainer && ((LiquidBlockContainer)block).canPlaceLiquid(pLevel,pPos,blockstate,content)) {
+			}else if(block instanceof LiquidBlockContainer && ((LiquidBlockContainer)block).canPlaceLiquid(pPlayer,pLevel,pPos,blockstate,content)) {
 	            ((LiquidBlockContainer)block).placeLiquid(pLevel, pPos, blockstate, ((FlowingFluid)this.content).getSource(false));
-	            this.playEmptySound(pPlayer, pLevel, pPos, item.getFluid());
+			    this.playEmptySound(pPlayer, pLevel, pPos, this.content);
 				info.setReturnValue(true);
 			}
-		} else if (temp < freezingpoint && item.getFluid().is(FluidTags.WATER) && pLevel.getBlockState(pPos).is(Blocks.AIR)) {
+		} else if (temp < freezingpoint && this.content.is(FluidTags.WATER) && pLevel.getBlockState(pPos).is(Blocks.AIR)) {
 			if (!pLevel.setBlock(pPos, Blocks.ICE.defaultBlockState(), 11)) {
 				return;
 			} else {
-				this.playEmptySound(pPlayer, pLevel, pPos, item.getFluid());
+				this.playEmptySound(pPlayer, pLevel, pPos, this.content);
 				info.setReturnValue(true);
 			}
 		}

@@ -1,13 +1,12 @@
 package com.lightning.northstar.entity;
 
-import java.util.UUID;
-
 import com.lightning.northstar.NorthstarTags.NorthstarBlockTags;
 import com.lightning.northstar.entity.goals.PushRedstoneComponentsGoal;
 import com.lightning.northstar.sound.NorthstarSounds;
 import com.lightning.northstar.world.dimension.NorthstarDimensions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -36,22 +35,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MercuryRaptorEntity extends Monster implements GeoAnimatable, IAnimationTickable {
+public class MercuryRaptorEntity extends Monster implements GeoAnimatable {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-	private static final UUID SPEED_MODIFIER_ATTACKING_UUID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.1D, AttributeModifier.Operation.ADDITION);
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(ResourceLocation.fromNamespaceAndPath("northstar", "attacking_speed_boost"), 0.1D, AttributeModifier.Operation.ADD_VALUE);
 	private int attackTick;
 	public int timeSpentAttacking;
 	public int disruptTimer;
@@ -59,7 +53,7 @@ public class MercuryRaptorEntity extends Monster implements GeoAnimatable, IAnim
 	@SuppressWarnings("deprecation")
 	public MercuryRaptorEntity(EntityType<? extends MercuryRaptorEntity> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
-		this.maxUpStep = 1f;
+		this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1);
 	}
 	
 	public static AttributeSupplier.Builder createAttributes() {
@@ -80,13 +74,13 @@ public class MercuryRaptorEntity extends Monster implements GeoAnimatable, IAnim
 		
 		if(this.attackTick > 0) {
 			this.attackTick--;
-			event.getController().setAnimation(new RawAnimation().addAnimation("bite", EDefaultLoopTypes.PLAY_ONCE));
+			event.getController().setAnimation(RawAnimation.begin().thenPlay("bite"));
 		}else if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F) ) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = event.getLimbSwingAmount() * 2;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
+			event.getController().setAnimationSpeed(event.getLimbSwingAmount() * 2);
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
+			event.getController().setAnimationSpeed(1);
 		}
 
 		return PlayState.CONTINUE;
@@ -94,7 +88,7 @@ public class MercuryRaptorEntity extends Monster implements GeoAnimatable, IAnim
 	
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<MercuryRaptorEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<MercuryRaptorEntity>(this, "controller", 2, this::predicate));
 		
 	}
 	
@@ -111,8 +105,8 @@ public class MercuryRaptorEntity extends Monster implements GeoAnimatable, IAnim
 	public void aiStep() {
 		super.aiStep();
 		boolean flag = this.isSunBurnTick();
-		if (flag && (level.dimension() == NorthstarDimensions.MERCURY_DIM_KEY || level.dimension() == Level.OVERWORLD)) {
-			this.setSecondsOnFire(8);
+		if (flag && (level().dimension() == NorthstarDimensions.MERCURY_DIM_KEY || level().dimension() == Level.OVERWORLD)) {
+			this.igniteForSeconds(8);
 		}
 	}
 	
@@ -129,12 +123,12 @@ public class MercuryRaptorEntity extends Monster implements GeoAnimatable, IAnim
 	protected void customServerAiStep() {
 	      AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
 	      if (this.getTarget() != null) {
-	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
 	            attributeinstance.addTransientModifier(SPEED_MODIFIER_ATTACKING);
 	         }
 
-	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
-	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING);
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
+	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING.id());
 	      }
 
 	      super.customServerAiStep();
@@ -169,19 +163,19 @@ public class MercuryRaptorEntity extends Monster implements GeoAnimatable, IAnim
 	}
 	@Override
 	public boolean doHurtTarget(Entity pEntity) {
-		this.level.broadcastEntityEvent(this, (byte)4);
+		this.level().broadcastEntityEvent(this, (byte)4);
 		this.playSound(NorthstarSounds.MERCURY_RAPTOR_ATTACK.get(), 1.0F, 1.0F);
 		return super.doHurtTarget(pEntity);
 	}
 
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 }

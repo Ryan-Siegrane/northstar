@@ -25,15 +25,15 @@ import com.lightning.northstar.world.features.NorthstarConfiguredFeatures;
 import com.lightning.northstar.world.features.grower.ArgyreSaplingTreeGrower;
 import com.lightning.northstar.world.features.grower.CoilerTreeGrower;
 import com.lightning.northstar.world.features.grower.MercuryCactusGrower;
-import com.lightning.northstar.world.features.grower.TestTreeGrower;
 import com.lightning.northstar.world.features.grower.WilterTreeGrower;
-import com.simibubi.create.content.kinetics.BlockStressDefaults;
+import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.BlockStateGen;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tterrag.registrate.util.entry.BlockEntry;
 
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
@@ -42,7 +42,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
-import net.minecraft.world.level.block.GravelBlock;
+import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RedStoneOreBlock;
@@ -159,10 +159,10 @@ public class NorthstarBlocks {
     		() -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).lightLevel((p_50872_) -> {return 15;}) .sound(SoundType.GLASS) .strength(2f,5f)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);    
     
     public static final Supplier<Block> MARS_SAND = registerBlock("mars_sand",
-            () -> new GravelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.GRAVEL)
+            () -> new ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xC87637FF), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.GRAVEL)
                     .strength(0.5f, 1.6f)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_GRAVEL = registerBlock("mars_gravel",
-    		() -> new GravelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.GRAVEL)
+    		() -> new ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xC87637FF), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.GRAVEL)
                     .strength(0.65f, 2.0f)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_SOIL = registerBlock("mars_soil",
             () -> new MarsSoilBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.GRAVEL)
@@ -212,7 +212,7 @@ public class NorthstarBlocks {
             () -> new VineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).sound(SoundType.VINE)
                     .noOcclusion().noCollission().randomTicks().strength(0.2f).isSuffocating(NorthstarBlocks::never).isViewBlocking(NorthstarBlocks::never)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> COILER_SAPLING = registerBlock("coiler_sapling",
-            () -> new SaplingBlock(new CoilerTreeGrower(), BlockBehaviour.Properties.of().sound(SoundType.GRASS)
+            () -> new SaplingBlock(CoilerTreeGrower.GROWER, BlockBehaviour.Properties.of().sound(SoundType.GRASS)
                     .randomTicks() .instabreak() .noCollission()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARTIAN_STRAWBERRY_BUSH = registerBlock("martian_strawberry_bush",
             () -> new MartianStrawberryBushBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS)
@@ -261,7 +261,7 @@ public class NorthstarBlocks {
     
     
     public static final Supplier<Block> ARGYRE_SAPLING = registerBlock("argyre_sapling",
-            () -> new SaplingBlock(new ArgyreSaplingTreeGrower(), BlockBehaviour.Properties.of().sound(SoundType.GRASS)
+            () -> new SaplingBlock(ArgyreSaplingTreeGrower.GROWER, BlockBehaviour.Properties.of().sound(SoundType.GRASS)
                     .randomTicks() .instabreak() .noCollission()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     
     
@@ -270,18 +270,18 @@ public class NorthstarBlocks {
             () -> new LeavesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).sound(SoundType.GRASS)
                     .noOcclusion() .strength(0.5f).isSuffocating(NorthstarBlocks::never).isViewBlocking(NorthstarBlocks::never)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> WILTER_SAPLING = registerBlock("wilter_sapling",
-            () -> new SaplingBlock(new WilterTreeGrower(), BlockBehaviour.Properties.of().sound(SoundType.GRASS)
+            () -> new SaplingBlock(WilterTreeGrower.GROWER, BlockBehaviour.Properties.of().sound(SoundType.GRASS)
                     .randomTicks() .instabreak() .noCollission()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     
     
     public static final Supplier<Block> MARS_TULIP = registerBlock("mars_tulip",
-            () -> new MarsTulipBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS).color(MapColor.COLOR_ORANGE)
+            () -> new MarsTulipBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS).mapColor(MapColor.COLOR_ORANGE)
                     .randomTicks() .instabreak() .noCollission().offsetType(BlockBehaviour.OffsetType.XZ)), null);
     public static final Supplier<Block> MARS_PALM = registerBlock("mars_palm",
-            () -> new MarsPalmBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS).color(MapColor.COLOR_BLUE)
+            () -> new MarsPalmBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS).mapColor(MapColor.COLOR_BLUE)
                     .randomTicks() .instabreak() .noCollission().offsetType(BlockBehaviour.OffsetType.XZ)), null);
     public static final Supplier<Block> MARS_SPROUT = registerBlock("mars_sprout",
-            () -> new MarsSproutBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS).color(MapColor.COLOR_PINK)
+            () -> new MarsSproutBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS).mapColor(MapColor.COLOR_PINK)
                     .randomTicks() .instabreak() .noCollission().offsetType(BlockBehaviour.OffsetType.XZ).lightLevel((l) -> {return 7;})), null);
     public static final Supplier<Block> MARS_SPROUT_BIG = registerBlock("mars_sprout_big",
             () -> new MartianTallFlowerBlock(BlockBehaviour.Properties.of().sound(SoundType.GRASS)
@@ -338,14 +338,14 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_DIAMOND_ORE = registerBlock("mars_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_REDSTONE_ORE = registerBlock("mars_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_QUARTZ_ORE = registerBlock("mars_quartz_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
-                    .strength(5f, 12f).requiresCorrectToolForDrops(),  UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
+                    .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     //mars deep ores
     public static final Supplier<Block> MARS_DEEP_IRON_ORE = registerBlock("mars_deep_iron_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
@@ -357,14 +357,14 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_DEEP_DIAMOND_ORE = registerBlock("mars_deep_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
-                    .strength(7f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
+                    .strength(7f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_DEEP_REDSTONE_ORE = registerBlock("mars_deep_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MARS_DEEP_QUARTZ_ORE = registerBlock("mars_deep_quartz_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     
     
     public static final Supplier<Block> VOLCANIC_ASH = registerBlock("volcanic_ash",
@@ -377,7 +377,7 @@ public class NorthstarBlocks {
     
     //moon stone stuff
     public static final Supplier<Block> MOON_SAND = registerBlock("moon_sand",
-            () -> new GravelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.SAND)
+            () -> new ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xC0C0C0FF), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.SAND)
                     .strength(0.5f, 8.0f)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_STONE = registerBlock("moon_stone",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
@@ -431,17 +431,17 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_DIAMOND_ORE = registerBlock("moon_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_REDSTONE_ORE = registerBlock("moon_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_LAPIS_ORE = registerBlock("moon_lapis_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(5f, 12f).requiresCorrectToolForDrops(),  UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_ZINC_ORE = registerBlock("moon_zinc_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(5f, 12f).requiresCorrectToolForDrops(),  UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_GLOWSTONE_ORE = registerBlock("moon_glowstone_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops().lightLevel((p_50872_) -> {return 15;})), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
@@ -456,17 +456,17 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_DEEP_DIAMOND_ORE = registerBlock("moon_deep_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(7f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(7f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_DEEP_REDSTONE_ORE = registerBlock("moon_deep_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_DEEP_LAPIS_ORE = registerBlock("moon_deep_lapis_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_DEEP_ZINC_ORE = registerBlock("moon_deep_zinc_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MOON_DEEP_GLOWSTONE_ORE = registerBlock("moon_deep_glowstone_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops().lightLevel((p_50872_) -> {return 15;})), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
@@ -502,7 +502,7 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
                     .strength(4.5f, 8f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_GRAVEL = registerBlock("venus_gravel",
-            () -> new GravelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.GRAVEL)
+            () -> new ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xD4C95AFF), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.GRAVEL)
                     .strength(1.1f, 2f)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_PLUME = registerBlock("venus_plume",
             () -> new VenusExhaustBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
@@ -510,13 +510,13 @@ public class NorthstarBlocks {
     
     public static final Supplier<Block> SPIKE_FUNGUS = registerBlock("spike_fungus",
             () -> new VenusMushroomBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.FUNGUS)
-            		.strength(0f, 0.5f).noCollission().instabreak(), () -> {return NorthstarConfiguredFeatures.SPIKE_FUNGUS.getHolder().get();}, () -> {return null;}),   NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            		.strength(0f, 0.5f).noCollission().instabreak(), asFeatureHolder(NorthstarConfiguredFeatures.SPIKE_FUNGUS), () -> {return null;}),   NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> BLOOM_FUNGUS = registerBlock("bloom_fungus",
             () -> new VenusMushroomBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.FUNGUS)
-            		.strength(0f, 0.5f).noCollission().instabreak().lightLevel((p_50872_) -> {return 7;}), () -> {return NorthstarConfiguredFeatures.BLOOM_FUNGUS.getHolder().get();}, () -> {return NorthstarConfiguredFeatures.ROOF_BLOOM_FUNGUS.getHolder().get();}), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            		.strength(0f, 0.5f).noCollission().instabreak().lightLevel((p_50872_) -> {return 7;}), asFeatureHolder(NorthstarConfiguredFeatures.BLOOM_FUNGUS), asFeatureHolder(NorthstarConfiguredFeatures.ROOF_BLOOM_FUNGUS)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> PLATE_FUNGUS = registerBlock("plate_fungus",
             () -> new VenusMushroomBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).sound(SoundType.FUNGUS)
-            		.strength(0f, 0.5f).noCollission().instabreak(), () -> {return NorthstarConfiguredFeatures.PLATE_FUNGUS.getHolder().get();}, () -> {return NorthstarConfiguredFeatures.ROOF_PLATE_FUNGUS.getHolder().get();}),   NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            		.strength(0f, 0.5f).noCollission().instabreak(), asFeatureHolder(NorthstarConfiguredFeatures.PLATE_FUNGUS), asFeatureHolder(NorthstarConfiguredFeatures.ROOF_PLATE_FUNGUS)),   NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> SPIKE_FUNGUS_BLOCK = registerBlock("spike_fungus_block",
             () -> new HugeMushroomBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.FUNGUS)
             		.strength(3f, 6f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
@@ -536,7 +536,7 @@ public class NorthstarBlocks {
     
     public static final Supplier<Block> TOWER_FUNGUS = registerBlock("tower_fungus",
             () -> new TallFungusBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).sound(SoundType.FUNGUS)
-                    .randomTicks() .instabreak() .noCollission(), () -> {return NorthstarConfiguredFeatures.TOWER_FUNGUS.getHolder().get();}, () -> {return NorthstarConfiguredFeatures.ROOF_TOWER_FUNGUS.getHolder().get();}),  NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+                    .randomTicks() .instabreak() .noCollission(), asFeatureHolder(NorthstarConfiguredFeatures.TOWER_FUNGUS), asFeatureHolder(NorthstarConfiguredFeatures.ROOF_TOWER_FUNGUS)),  NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> TOWER_FUNGUS_STEM_BLOCK = registerBlock("tower_fungus_stem_block",
             () -> new HugeMushroomBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).sound(SoundType.FUNGUS)
             		.strength(3f, 6f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
@@ -596,14 +596,14 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_DIAMOND_ORE = registerBlock("venus_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_REDSTONE_ORE = registerBlock("venus_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_QUARTZ_ORE = registerBlock("venus_quartz_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
-                    .strength(5f, 12f).requiresCorrectToolForDrops(),  UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
+                    .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_GLOWSTONE_ORE = registerBlock("venus_glowstone_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops().lightLevel((p_50872_) -> {return 6;})), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
@@ -618,14 +618,14 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_DEEP_DIAMOND_ORE = registerBlock("venus_deep_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
-                    .strength(7f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
+                    .strength(7f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_DEEP_REDSTONE_ORE = registerBlock("venus_deep_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_DEEP_QUARTZ_ORE = registerBlock("venus_deep_quartz_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> VENUS_DEEP_GLOWSTONE_ORE = registerBlock("venus_deep_glowstone_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops().lightLevel((p_50872_) -> {return 6;})), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
@@ -677,23 +677,23 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_DIAMOND_ORE = registerBlock("mercury_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_REDSTONE_ORE = registerBlock("mercury_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_LAPIS_ORE = registerBlock("mercury_lapis_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(5f, 12f).requiresCorrectToolForDrops(),  UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_ZINC_ORE = registerBlock("mercury_zinc_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(5f, 12f).requiresCorrectToolForDrops(),  UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(5f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_GLOWSTONE_ORE = registerBlock("mercury_glowstone_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(5f, 12f).requiresCorrectToolForDrops().lightLevel((p_50872_) -> {return 15;})), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_TUNGSTEN_ORE = registerBlock("mercury_tungsten_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 20f).requiresCorrectToolForDrops(),  UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 20f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     //mercury deep ores
     public static final Supplier<Block> MERCURY_DEEP_IRON_ORE = registerBlock("mercury_deep_iron_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
@@ -705,23 +705,23 @@ public class NorthstarBlocks {
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_DEEP_DIAMOND_ORE = registerBlock("mercury_deep_diamond_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(7f, 12f).requiresCorrectToolForDrops(),UniformInt.of(3, 7)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(3, 7), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(7f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_DEEP_REDSTONE_ORE = registerBlock("mercury_deep_redstone_ore",
             () -> new RedStoneOreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9))), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_DEEP_LAPIS_ORE = registerBlock("mercury_deep_lapis_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_DEEP_ZINC_ORE = registerBlock("mercury_deep_zinc_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(6f, 12f).requiresCorrectToolForDrops(),UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(6f, 12f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_DEEP_GLOWSTONE_ORE = registerBlock("mercury_deep_glowstone_ore",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .strength(6f, 12f).requiresCorrectToolForDrops().lightLevel((p_50872_) -> {return 15;})), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     public static final Supplier<Block> MERCURY_DEEP_TUNGSTEN_ORE = registerBlock("mercury_deep_tungsten_ore",
-            () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
-                    .strength(7f, 20f).requiresCorrectToolForDrops(),UniformInt.of(2, 5)), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
+            () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+                    .strength(7f, 20f).requiresCorrectToolForDrops()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     
     public static final Supplier<Block> CALORIAN_LOG = registerBlock("calorian_log",
             () -> new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.BASALT)
@@ -749,11 +749,11 @@ public class NorthstarBlocks {
  
     
  //   public static final Supplier<Block> TEST = registerBlock("test_sapling",
- //           () -> new SaplingBlock(new TestTreeGrower(), BlockBehaviour.Properties.of().sound(SoundType.GRASS)
+ //           () -> new SaplingBlock(TestTreeGrower.GROWER, BlockBehaviour.Properties.of().sound(SoundType.GRASS)
  //                   .randomTicks() .instabreak() .noCollission()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     
  //   public static final Supplier<Block> CACTUS_TEST = registerBlock("cactus_test_sapling",
- //          () -> new SaplingBlock(new MercuryCactusGrower(), BlockBehaviour.Properties.of().sound(SoundType.GRASS)
+ //          () -> new SaplingBlock(MercuryCactusGrower.GROWER, BlockBehaviour.Properties.of().sound(SoundType.GRASS)
  //                 .randomTicks() .instabreak() .noCollission()), NorthstarCreativeModeTab.NORTHSTAR_BLOCKS);
     
     
@@ -775,12 +775,12 @@ public class NorthstarBlocks {
 	@SuppressWarnings("removal")
 	public static final BlockEntry<TelescopeBlock> TELESCOPE = REGISTRATE.block("telescope", TelescopeBlock::new)
 			.initialProperties(SharedProperties::stone)
-			.properties(p -> p.color(MapColor.COLOR_BROWN).isViewBlocking(NorthstarBlocks::never).sound(SoundType.COPPER).strength(8f,8f))
+			.properties(p -> p.mapColor(MapColor.COLOR_BROWN).isViewBlocking(NorthstarBlocks::never).sound(SoundType.COPPER).strength(8f,8f))
 			.properties(BlockBehaviour.Properties::noOcclusion)
 			.transform(axeOrPickaxe())
 			.addLayer(() -> RenderType::cutoutMipped)
-			.transform(BlockStressDefaults.setCapacity(128.0))
-			.transform(BlockStressDefaults.setGeneratorSpeed(SolarPanelBlock::getSpeedRange))
+			.onRegister(block -> BlockStressValues.CAPACITIES.register(block, () -> 128.0))
+			.onRegister(BlockStressValues.setGeneratorSpeed(16))
 			.item()
 			.transform(customItemModel())
 			.register();
@@ -797,7 +797,7 @@ public class NorthstarBlocks {
 	
 	
     @SuppressWarnings("unused")
-    private static <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block, CreativeModeTab tab) {
+    private static <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block, Supplier<CreativeModeTab> tab) {
         Supplier<T> toReturn = BLOCKS.register(name, block);
         registerBlockItem(name, toReturn);
         return toReturn;
@@ -810,6 +810,11 @@ public class NorthstarBlocks {
 	
     private static <T extends Block> Supplier<Item> registerBlockItem(String name, Supplier<T> block) {
         return NorthstarItems.ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> Supplier<Holder<? extends T>> asFeatureHolder(Supplier<T> deferredHolder) {
+        return () -> (Holder<? extends T>) (Object) deferredHolder;
     }
 	
 	public static void register(IEventBus eventBus)

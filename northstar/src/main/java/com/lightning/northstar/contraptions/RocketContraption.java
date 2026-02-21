@@ -8,6 +8,7 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import com.lightning.northstar.NorthstarTags;
 import com.lightning.northstar.block.NorthstarBlocks;
+import com.lightning.northstar.util.NbtCompat;
 import com.lightning.northstar.block.NorthstarTechBlocks;
 import com.lightning.northstar.block.tech.computer_rack.TargetingComputerRackBlockEntity;
 import com.lightning.northstar.block.tech.jet_engine.JetEngineBlock;
@@ -19,13 +20,11 @@ import com.lightning.northstar.world.dimension.NorthstarPlanets;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.AssemblyException;
 import com.simibubi.create.content.contraptions.Contraption;
-import com.simibubi.create.content.contraptions.ContraptionType;
+import com.simibubi.create.api.contraption.ContraptionType;
 import com.simibubi.create.content.contraptions.ContraptionWorld;
 import com.simibubi.create.content.contraptions.MountedStorageManager;
 import com.simibubi.create.content.contraptions.TranslatingContraption;
 import com.simibubi.create.content.contraptions.minecart.TrainCargoManager;
-import com.simibubi.create.content.contraptions.render.ContraptionLighter;
-import com.simibubi.create.content.contraptions.render.NonStationaryLighter;
 import com.simibubi.create.content.fluids.tank.CreativeFluidTankBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 
@@ -95,7 +94,6 @@ public class RocketContraption extends TranslatingContraption{
 	public boolean assemble(Level world, BlockPos pos) throws AssemblyException {
 		if (!searchMovedStructure(world, pos, null))
 			return false;
-		System.out.print(blocks.size());
 		startMoving(world);
 		
 		return true;
@@ -132,10 +130,11 @@ public class RocketContraption extends TranslatingContraption{
 				// though I can't figure that out so this may have to do
 				
 				if(rsbe.container.getItem(0).is(NorthstarItems.RETURN_TICKET.get())) {
-					if(rsbe.container.getItem(0).getTagElement("Planet") != null) {
-						if(NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(rsbe.container.getItem(0).getTagElement("Planet").toString())) == dest)
+					CompoundTag planetTag = NbtCompat.getTagElement(rsbe.container.getItem(0), "Planet");
+					if(planetTag != null) {
+						if(NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(planetTag.toString())) == dest) {
 						this.isUsingTicket = true;
-						this.isUsingTicket = true;
+					}
 					}
 				}
 			}
@@ -229,19 +228,17 @@ public class RocketContraption extends TranslatingContraption{
 	}
 	
 	public void changeDim(ResourceKey<Level> targetDim, RocketContraptionEntity entity) {
-		entity.level.getProfiler().push("changeDimension");
-		ServerLevel serverlevel = (ServerLevel)entity.level;
+		entity.level().getProfiler().push("changeDimension");
+		ServerLevel serverlevel = (ServerLevel)entity.level();
         MinecraftServer minecraftserver = serverlevel.getServer();
         ServerLevel target = minecraftserver.getLevel(targetDim);
         target.setChunkForced((int)entity.getX(), (int)entity.getZ(), true);
-		System.out.println(target.isLoaded(entity.blockPosition()));
 		for (Entity e : entity.getPassengers()) {
-			System.out.println(e);
-			e.changeDimension(target);
+			e.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, e.position(), e.getDeltaMovement(), e.getYRot(), e.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
 		}
-		entity.changeDimension(target);
+		entity.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(target, entity.position(), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
 		entity.getContraption().getContraptionWorld();
-		entity.level.getProfiler().pop();
+		entity.level().getProfiler().pop();
 	}	
 
 	@Override
@@ -251,7 +248,7 @@ public class RocketContraption extends TranslatingContraption{
 
 	@Override
 	public ContraptionType getType() {
-		return NorthstarContraptionTypes.ROCKET;
+		return NorthstarContraptionTypes.ROCKET.value();
 	}
 	
 	public boolean hasRocketStation() {
@@ -278,11 +275,5 @@ public class RocketContraption extends TranslatingContraption{
 	@Override
 	protected boolean isAnchoringBlockAt(BlockPos pos) {
 		return super.isAnchoringBlockAt(pos.relative(Direction.DOWN));
-	}
-
-	@Override
-	@OnlyIn(Dist.CLIENT)
-	public ContraptionLighter<?> makeLighter() {
-		return new NonStationaryLighter<>(this);
 	}
 }

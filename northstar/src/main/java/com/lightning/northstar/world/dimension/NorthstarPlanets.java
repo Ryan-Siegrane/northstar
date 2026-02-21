@@ -7,12 +7,11 @@ import com.lightning.northstar.Northstar;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 
-@EventBusSubscriber(modid = Northstar.MOD_ID, bus = Bus.FORGE)
+@EventBusSubscriber
 public class NorthstarPlanets {	 
 	
     private static final double EARTH_GRAV = 1;
@@ -169,8 +168,8 @@ public class NorthstarPlanets {
 	static long time;
 
     @SubscribeEvent
-    public static void onWorldTick(TickEvent.LevelTickEvent event){
-    	time = (long) (event.level.getGameTime() * 2);
+    public static void onWorldTick(LevelTickEvent.Post event){
+    	time = (long) (event.getLevel().getGameTime() * 2);
         //mercury!!!! yeah cool
         double mercury_radian = mercury_orbit_speed * time;
         mercury_x = (mercury_origin_x + (Math.cos(mercury_radian)* mercury_orbit_radius_x));
@@ -205,8 +204,8 @@ public class NorthstarPlanets {
         
         //calcs for ceres
         double ceres_radian = ceres_orbit_speed * time;
-        ceres_x = (ceres_x + (Math.cos(ceres_radian)* ceres_orbit_radius_x));
-        ceres_y = (ceres_y + (Math.sin(ceres_radian)* ceres_orbit_radius_y));
+        ceres_x = (ceres_origin_x + (Math.cos(ceres_radian)* ceres_orbit_radius_x));
+        ceres_y = (ceres_origin_y + (Math.sin(ceres_radian)* ceres_orbit_radius_y));
         
         //calcs for jupiter
         double jupiter_radian = jupiter_orbit_speed * time;
@@ -346,6 +345,8 @@ public class NorthstarPlanets {
     	if(level == NorthstarDimensions.MERCURY_DIM_KEY) {return false;}
     	if(level == NorthstarDimensions.MOON_DIM_KEY) {return false;}
     	if(level == NorthstarDimensions.VENUS_DIM_KEY) {return false;}
+    	if(level == NorthstarDimensions.EARTH_ORBIT_DIM_KEY) {return false;}
+    	if(level == NorthstarDimensions.EARTH_ORBIT_DIM_KEY) {return false;}
     	return true;
     }
     
@@ -459,7 +460,6 @@ public class NorthstarPlanets {
     
     
 	public static void register() {
-		System.out.println("Calculating Planets for " + Northstar.MOD_ID);
 	}
 
 }

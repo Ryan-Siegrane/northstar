@@ -2,11 +2,10 @@ package com.lightning.northstar.advancements;
 
 import static com.lightning.northstar.advancements.NorthstarAdvancement.TaskType.SILENT;
 
-import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
@@ -17,37 +16,55 @@ import com.google.gson.JsonObject;
 import com.lightning.northstar.block.NorthstarBlocks;
 import com.mojang.logging.LogUtils;
 
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 
 public class NorthstarAdvancements implements DataProvider {
 
 	public static final List<NorthstarAdvancement> ENTRIES = new ArrayList<>();
-	public static final NorthstarAdvancement START = null,
-			
-			ROOT = create("root", b -> b.icon(NorthstarBlocks.TELESCOPE.get().asItem())
-					.title("Welcome to Northstar!")
-					.description("Shoot for the stars!")
-					.awardedForFree()
-					.special(SILENT)),
-
-				// Andesite - Central Branch
-			
-			ONE_SMALL_STEP = create("one_small_step", b -> b.icon(NorthstarBlocks.MOON_SAND.get().asItem())
-					.title("One Small Step")
-					.description("Set foot on the moon")
-					.after(ROOT)),
-			
-			ONE_GIANT_LEAP = create("one_giant_leap", b -> b.icon(NorthstarBlocks.MARS_SAND.get().asItem())
-					.title("One Giant Leap")
-					.description("Set foot on Mars")
-					.after(ONE_SMALL_STEP)),
-			
-
-			END = null;
+	
+	// Lazy-initialized advancements (deferred to avoid circular init dependencies)
+	private static NorthstarAdvancement ROOT;
+	private static NorthstarAdvancement ONE_SMALL_STEP;
+	private static NorthstarAdvancement ONE_GIANT_LEAP;
+	
+	private static synchronized void ensureAdvancementsInitialized() {
+		if (ROOT != null) return; // Already initialized
+		
+		ROOT = create("root", b -> b.icon(NorthstarBlocks.TELESCOPE.get().asItem())
+				.title("Welcome to Northstar!")
+				.description("Shoot for the stars!")
+				.awardedForFree()
+				.special(SILENT));
+		
+		ONE_SMALL_STEP = create("one_small_step", b -> b.icon(NorthstarBlocks.MOON_SAND.get().asItem())
+				.title("One Small Step")
+				.description("Set foot on the moon")
+				.after(ROOT));
+		
+		ONE_GIANT_LEAP = create("one_giant_leap", b -> b.icon(NorthstarBlocks.MARS_SAND.get().asItem())
+				.title("One Giant Leap")
+				.description("Set foot on Mars")
+				.after(ONE_SMALL_STEP));
+	}
+	
+	public static NorthstarAdvancement getRootAdvancement() {
+		ensureAdvancementsInitialized();
+		return ROOT;
+	}
+	
+	public static NorthstarAdvancement getOneSmallStepAdvancement() {
+		ensureAdvancementsInitialized();
+		return ONE_SMALL_STEP;
+	}
+	
+	public static NorthstarAdvancement getOneGiantLeapAdvancement() {
+		ensureAdvancementsInitialized();
+		return ONE_GIANT_LEAP;
+	}
 	
 	private static NorthstarAdvancement create(String id, UnaryOperator<NorthstarAdvancement.Builder> b) {
 		return new NorthstarAdvancement(id, b);
@@ -56,40 +73,24 @@ public class NorthstarAdvancements implements DataProvider {
 	// Datagen
 
 	private static final Logger LOGGER = LogUtils.getLogger();
-	private final DataGenerator generator;
+	private final PackOutput packOutput;
 
-	public NorthstarAdvancements(DataGenerator generatorIn) {
-		this.generator = generatorIn;
+	public NorthstarAdvancements(PackOutput packOutput) {
+		this.packOutput = packOutput;
 	}
 
 	@Override
-	public void run(CachedOutput cache) throws IOException {
-		Path path = this.generator.getOutputFolder();
+	public CompletableFuture<?> run(CachedOutput cache) {
 		Set<ResourceLocation> set = Sets.newHashSet();
-		Consumer<Advancement> consumer = (p_204017_3_) -> {
-			if (!set.add(p_204017_3_.getId()))
-				throw new IllegalStateException("Duplicate advancement " + p_204017_3_.getId());
-
-			Path path1 = getPath(path, p_204017_3_);
-
-			try {
-				DataProvider.saveStable(cache, p_204017_3_.deconstruct()
-					.serializeToJson(), path1);
-			} catch (IOException ioexception) {
-				LOGGER.error("Couldn't save advancement {}", path1, ioexception);
-			}
+		Consumer<AdvancementHolder> consumer = (holder) -> {
+			if (!set.add(holder.id()))
+				throw new IllegalStateException("Duplicate advancement " + holder.id());
 		};
 
 		for (NorthstarAdvancement advancement : ENTRIES)
 			advancement.save(consumer);
-	}
-
-	private static Path getPath(Path pathIn, Advancement advancementIn) {
-		return pathIn.resolve("data/" + advancementIn.getId()
-			.getNamespace() + "/advancements/"
-			+ advancementIn.getId()
-				.getPath()
-			+ ".json");
+		
+		return CompletableFuture.completedFuture(null);
 	}
 
 	@Override

@@ -3,16 +3,14 @@
   "ingredients": [
     {
       "amount": 1000,
-      "fluid": "northstar:oxygen",
-      "nbt": {}
+      "fluid": "northstar:oxygen"
     }
   ],
   "processingTime": 185,
   "results": [
     {
       "amount": 1000,
-      "fluid": "northstar:liquid_oxygen",
-      "nbt": {}
+      "fluid": "northstar:liquid_oxygen"
     }
   ]
 }

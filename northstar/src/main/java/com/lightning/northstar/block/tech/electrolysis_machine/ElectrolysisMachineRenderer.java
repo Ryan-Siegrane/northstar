@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
-import com.simibubi.create.foundation.fluid.FluidRenderer;
+import net.createmod.catnip.render.FluidRenderHelper;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
@@ -57,8 +57,8 @@ public class ElectrolysisMachineRenderer extends SmartBlockEntityRenderer<Electr
 
 					float partial = Mth.clamp(units / totalUnits, 0, 1);
 					xMax += partial * 12 / 16f;
-					FluidRenderer.renderFluidBox(renderedFluid, xMin, yMin, zMin, xMax, yMax, zMax, buffer, ms, light,
-						false);
+					new FluidRenderHelper<>().renderFluidBox(renderedFluid.getFluid().defaultFluidState(), xMin, yMin, zMin, xMax, yMax, zMax, buffer, ms, light,
+						false, false);
 
 					xMin = xMax;
 				}

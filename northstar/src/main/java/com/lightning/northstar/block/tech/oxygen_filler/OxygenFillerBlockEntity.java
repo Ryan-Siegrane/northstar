@@ -14,18 +14,20 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.particle.AirParticleData;
-import net.createmod.catnip.utility.lang.Lang;
-import net.createmod.catnip.utility.lang.LangBuilder;
-import net.createmod.catnip.utility.VecHelper;
+import com.lightning.northstar.util.Lang;
+import net.createmod.catnip.lang.LangBuilder;
+import net.createmod.catnip.math.VecHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -80,8 +82,8 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 		 if (pInventory == this.container) {
 			 ItemStack item = container.getItem(0);
 			 if (container.getItem(0).is(NorthstarItemTags.OXYGEN_SOURCES.tag)) {
-				 CompoundTag thing = item.getTag();
-				 ListTag lore = new ListTag();
+				 if (!item.has(DataComponents.CUSTOM_DATA)) return;
+				 CompoundTag thing = item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 				 int currentOxy = thing.getInt("Oxygen");
 				 if(currentOxy < OxygenStuff.maximumOxy) {
 					 int oxytarget = OxygenStuff.maximumOxy - currentOxy;
@@ -89,10 +91,9 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 					 if(this.tank.getPrimaryHandler().getFluidAmount() > oxytarget) {
 						 newoxy += oxytarget;
 						 thing.putInt("Oxygen", newoxy);
-						 lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
-						 item.getOrCreateTagElement("display").put("Lore", lore);
-						 item.setTag(thing);
-						 System.out.println(thing);
+						 Component loreComponent = Component.literal("Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
+						 item.set(DataComponents.LORE, new ItemLore(List.of(loreComponent)));
+						 item.set(DataComponents.CUSTOM_DATA, CustomData.of(thing));
 						 this.tank.getPrimaryHandler().drain(
 						 new FluidStack(NorthstarFluids.OXYGEN.get(), oxytarget), FluidAction.EXECUTE);
 						 return;
@@ -100,9 +101,9 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 					 {
 						 newoxy += this.tank.getPrimaryHandler().getFluidAmount();
 						 thing.putInt("Oxygen", newoxy);
-						 lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
-						 item.getOrCreateTagElement("display").put("Lore", lore);
-						 item.setTag(thing);
+						 Component loreComponent = Component.literal("Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
+						 item.set(DataComponents.LORE, new ItemLore(List.of(loreComponent)));
+						 item.set(DataComponents.CUSTOM_DATA, CustomData.of(thing));
 						 this.tank.getPrimaryHandler().drain(
 						 new FluidStack(NorthstarFluids.OXYGEN.get(), this.tank.getPrimaryHandler().getFluidAmount()), FluidAction.EXECUTE);
 						 return;
@@ -121,10 +122,9 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 		int increment = 2;
 		 if (item.is(NorthstarItemTags.OXYGEN_SOURCES.tag) && (tankFluid.is(NorthstarTags.NorthstarFluidTags.IS_OXY.tag) || tankFluid.isSame(NorthstarFluids.OXYGEN.get()))) {
 
-			 CompoundTag thing = item.getTag();
-			 if (thing == null)
+			 if (!item.has(DataComponents.CUSTOM_DATA))
 				 return;
-			 ListTag lore = new ListTag();
+			 CompoundTag thing = item.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 			 int currentOxy = thing.getInt("Oxygen");
 			 while(currentOxy + increment > OxygenStuff.maximumOxy) {
 				 increment--;
@@ -153,9 +153,9 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 			 int newOxyAmount =  Mth.clamp(increment, 0, tank.getPrimaryHandler().getFluidAmount());
 			 int newoxy = currentOxy + newOxyAmount;
 			 thing.putInt("Oxygen", newoxy);
-			 lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
-			 item.getOrCreateTagElement("display").put("Lore", lore);
-			 item.setTag(thing);
+			 Component loreComponent = Component.literal("Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
+			 item.set(DataComponents.LORE, new ItemLore(List.of(loreComponent)));
+			 item.set(DataComponents.CUSTOM_DATA, CustomData.of(thing));
 			 this.tank.getPrimaryHandler().drain(new FluidStack(tankFluid,newOxyAmount), FluidAction.EXECUTE);
 		 }
 		
@@ -169,23 +169,23 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 	
 	
 	@Override
-	protected void write(CompoundTag compound, boolean clientPacket) {
-		super.write(compound, clientPacket);
+	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(compound, registries, clientPacket);
 		compound.putInt("Air", airLevel);
 		compound.putInt("Timer", airTimer);
-		compound.put("item", this.container.getItem(0).save(new CompoundTag()));
+		compound.put("item", this.container.getItem(0).saveOptional(registries));
 	}
 	@Override
-	public void writeSafe(CompoundTag compound) {
-		super.writeSafe(compound);
-		compound.put("item", this.container.getItem(0).save(new CompoundTag()));
+	public void writeSafe(CompoundTag compound, HolderLookup.Provider registries) {
+		super.writeSafe(compound, registries);
+		compound.put("item", this.container.getItem(0).saveOptional(registries));
 	}
 	@Override
-	protected void read(CompoundTag compound, boolean clientPacket) {
-		super.read(compound, clientPacket);
+	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.read(compound, registries, clientPacket);
 		airLevel = compound.getInt("Air");
 		airTimer = compound.getInt("Timer");
-		this.container.setItem(0, ItemStack.of(compound.getCompound("item")));
+		this.container.setItem(0, ItemStack.parseOptional(registries, compound.getCompound("item")));
 	}
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
@@ -220,7 +220,7 @@ public class OxygenFillerBlockEntity extends SmartBlockEntity implements IHaveGo
 				.add(Lang.itemName(itemStack)
 				.style(ChatFormatting.GRAY))
 			.forGoggles(tooltip, 1);
-			CompoundTag thing = itemStack.getTag();
+			CompoundTag thing = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 			int currentOxy = thing.getInt("Oxygen");
 			if(currentOxy != 0) {
 				Lang.builder()

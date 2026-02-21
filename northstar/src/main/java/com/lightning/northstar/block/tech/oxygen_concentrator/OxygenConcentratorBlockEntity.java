@@ -1,5 +1,7 @@
 package com.lightning.northstar.block.tech.oxygen_concentrator;
 
+import com.lightning.northstar.util.NbtCompat;
+
 import java.util.List;
 
 import com.lightning.northstar.fluids.NorthstarFluids;
@@ -7,13 +9,14 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
-import net.createmod.catnip.utility.lang.Lang;
-import net.createmod.catnip.utility.lang.LangBuilder;
+import com.lightning.northstar.util.Lang;
+import net.createmod.catnip.lang.LangBuilder;
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -66,7 +69,7 @@ public class OxygenConcentratorBlockEntity  extends KineticBlockEntity implement
 //						 System.out.println("oxytarget " + oxytarget);
 //						 thing.putInt("Oxygen", newoxy);
 //						 lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
-//						 item.getOrCreateTagElement("display").put("Lore", lore);
+//						 NbtCompat.getOrCreateTagElement(item, "display").put("Lore", lore);
 //						 item.setTag(thing);
 //						 System.out.println(thing);
 //						 this.tank.getPrimaryHandler().drain(
@@ -78,7 +81,7 @@ public class OxygenConcentratorBlockEntity  extends KineticBlockEntity implement
 //						 System.out.println("oxytarget " + oxytarget);
 //						 thing.putInt("Oxygen", newoxy);
 //						 lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "Oxygen: " + newoxy + "mb").setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
-//						 item.getOrCreateTagElement("display").put("Lore", lore);
+//						 NbtCompat.getOrCreateTagElement(item, "display").put("Lore", lore);
 //						 item.setTag(thing);
 //						 System.out.println(thing);
 //						 this.tank.getPrimaryHandler().drain(
@@ -134,18 +137,18 @@ public class OxygenConcentratorBlockEntity  extends KineticBlockEntity implement
 		tank.getPrimaryHandler().fill(new FluidStack(NorthstarFluids.OXYGEN.get(), increment), FluidAction.EXECUTE);
 	}
 	@Override
-	protected void write(CompoundTag compound, boolean clientPacket) {
-		super.write(compound, clientPacket);
+	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(compound, registries, clientPacket);
 		compound.putInt("Air", airLevel);
 		compound.putInt("Timer", airTimer);
 	}
 	@Override
-	public void writeSafe(CompoundTag compound) {
-		super.writeSafe(compound);
+	public void writeSafe(CompoundTag compound, HolderLookup.Provider registries) {
+		super.writeSafe(compound, registries);
 	}
 	@Override
-	protected void read(CompoundTag compound, boolean clientPacket) {
-		super.read(compound, clientPacket);
+	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.read(compound, registries, clientPacket);
 		airLevel = compound.getInt("Air");
 		airTimer = compound.getInt("Timer");
 	}

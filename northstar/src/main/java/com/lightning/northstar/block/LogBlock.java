@@ -6,8 +6,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.ToolAction;
-import net.neoforged.neoforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 public class LogBlock extends RotatedPillarBlock {
 	
@@ -20,8 +20,8 @@ public class LogBlock extends RotatedPillarBlock {
 	
 	@Override
 	@Nullable
-	public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction, boolean simulate) {
-		if (toolAction.equals(ToolActions.AXE_STRIP) ) {
+	public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction, boolean simulate) {
+		if (toolAction.equals(ItemAbilities.AXE_STRIP) ) {
 			return strippedVariant.defaultBlockState().setValue(AXIS, state.getValue(AXIS));
 		}
 		return null;

@@ -14,7 +14,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import org.joml.Vector3f;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.content.fluids.VirtualFluid;
-import com.simibubi.create.foundation.utility.Color;
+import net.createmod.catnip.theme.Color;
 import com.tterrag.registrate.builders.FluidBuilder.FluidTypeFactory;
 import com.tterrag.registrate.util.entry.FluidEntry;
 
@@ -41,23 +41,23 @@ public class NorthstarFluids {
 	
 	public static final FluidEntry<VirtualFluid> OXYGEN = REGISTRATE.virtualFluid("oxygen")
 			.lang("Oxygen")
-			.tag(AllTags.forgeFluidTag("oxygen"))
+			.tag(AllTags.commonFluidTag("oxygen"))
 			.register();
 	public static final FluidEntry<VirtualFluid> HYDROGEN = REGISTRATE.virtualFluid("hydrogen")
 			.lang("Hydrogen")
-			.tag(AllTags.forgeFluidTag("hydrogen"))
+			.tag(AllTags.commonFluidTag("hydrogen"))
 			.register();
 	public static final FluidEntry<VirtualFluid> CHOCOLATE_ICE_CREAM = REGISTRATE.virtualFluid("chocolate_ice_cream")
 			.lang("Chocolate Ice Cream")
-			.tag(AllTags.forgeFluidTag("chocolate_ice_cream"))
+			.tag(AllTags.commonFluidTag("chocolate_ice_cream"))
 			.register();
 	public static final FluidEntry<VirtualFluid> VANILLA_ICE_CREAM = REGISTRATE.virtualFluid("vanilla_ice_cream")
 			.lang("Vanilla Ice Cream")
-			.tag(AllTags.forgeFluidTag("vanilla_ice_cream"))
+			.tag(AllTags.commonFluidTag("vanilla_ice_cream"))
 			.register();
 	public static final FluidEntry<VirtualFluid> STRAWBERRY_ICE_CREAM = REGISTRATE.virtualFluid("strawberry_ice_cream")
 			.lang("Strawberry Ice Cream")
-			.tag(AllTags.forgeFluidTag("strawberry_ice_cream"))
+			.tag(AllTags.commonFluidTag("strawberry_ice_cream"))
 			.register();
 	
 	public static final FluidEntry<BaseFlowingFluid.Flowing> LIQUID_HYDROGEN =

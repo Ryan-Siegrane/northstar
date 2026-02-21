@@ -1,0 +1,117 @@
+﻿
+=== MovementBehaviour ===
+  [create_src] com/simibubi/create/api/behaviour/movement/MovementBehaviour.java
+  [create_src] com/simibubi/create/content/redstone/contact/ContactMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/bearing/StabilizedBearingMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/actors/roller/RollerMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/actors/plough/PloughMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/actors/seat/SeatMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/actors/trainControls/ControlsMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/actors/harvester/HarvesterMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/behaviour/BellMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/behaviour/CampfireMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/behaviour/dispenser/DispenserMovementBehaviour.java
+  [create_src] com/simibubi/create/content/contraptions/behaviour/dispenser/DropperMovementBehaviour.java
+  [create_src] com/simibubi/create/content/logistics/funnel/FunnelMovementBehaviour.java
+  [create_src] com/simibubi/create/content/decoration/slidingDoor/SlidingDoorMovementBehaviour.java
+  [create_src] com/simibubi/create/content/kinetics/base/BlockBreakingMovementBehaviour.java
+  [create_src] com/simibubi/create/content/kinetics/deployer/DeployerMovementBehaviour.java
+  [create_src] com/simibubi/create/content/kinetics/saw/SawMovementBehaviour.java
+  [create_src] com/simibubi/create/content/kinetics/drill/DrillMovementBehaviour.java
+  [create_src] com/simibubi/create/content/equipment/bell/HauntedBellMovementBehaviour.java
+  [create_src] com/simibubi/create/content/processing/basin/BasinMovementBehaviour.java
+  [create_src] com/simibubi/create/content/processing/burner/BlazeBurnerMovementBehaviour.java
+  [create_src] com/simibubi/create/AllMovementBehaviours.java
+  [create_jar] com/simibubi/create/api/behaviour/movement/MovementBehaviour.class
+  [create_jar] com/simibubi/create/content/redstone/contact/ContactMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/bearing/StabilizedBearingMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/roller/RollerMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/roller/RollerMovementBehaviour$RollerTravellingPoint.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/roller/RollerMovementBehaviour$PaveResult.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/plough/PloughMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/seat/SeatMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/trainControls/ControlsMovementBehaviour$LeverAngles.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/trainControls/ControlsMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/actors/harvester/HarvesterMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/behaviour/CampfireMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/behaviour/dispenser/DispenserMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/behaviour/dispenser/DropperMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/contraptions/behaviour/BellMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/logistics/funnel/FunnelMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/decoration/slidingDoor/SlidingDoorMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/kinetics/base/BlockBreakingMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/kinetics/deployer/DeployerMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/kinetics/saw/SawMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/kinetics/drill/DrillMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/equipment/bell/HauntedBellMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/processing/basin/BasinMovementBehaviour.class
+  [create_jar] com/simibubi/create/content/processing/burner/BlazeBurnerMovementBehaviour.class
+  [create_jar] com/simibubi/create/AllMovementBehaviours.class
+
+=== MovingInteractionBehaviour ===
+  [create_src] com/simibubi/create/api/behaviour/interaction/MovingInteractionBehaviour.java
+  [create_jar] com/simibubi/create/api/behaviour/interaction/MovingInteractionBehaviour.class
+
+=== MovementContext ===
+  [create_src] com/simibubi/create/content/contraptions/behaviour/MovementContext.java
+  [create_jar] com/simibubi/create/content/contraptions/behaviour/MovementContext.class
+
+=== SimplePacketBase ===
+
+=== ContraptionType ===
+  [create_src] com/simibubi/create/infrastructure/data/CreateContraptionTypeTagsProvider.java
+  [create_src] com/simibubi/create/api/contraption/ContraptionType.java
+  [create_src] com/simibubi/create/AllContraptionTypes.java
+  [create_jar] com/simibubi/create/infrastructure/data/CreateContraptionTypeTagsProvider.class
+  [create_jar] com/simibubi/create/AllContraptionTypes.class
+  [create_jar] com/simibubi/create/api/contraption/ContraptionType.class
+  [create_jar] com/simibubi/create/AllTags$AllContraptionTypeTags.class
+
+=== ContraptionLighter ===
+
+=== NonStationaryLighter ===
+
+=== ContraptionRenderDispatcher ===
+
+=== ScreenOpener ===
+  [catnip_jar] net/createmod/catnip/gui/ScreenOpener.class
+
+=== FluidRenderer ===
+  [create_src] com/simibubi/create/foundation/fluid/FluidRenderer.java
+  [create_jar] com/simibubi/create/foundation/fluid/FluidRenderer.class
+  [catnip_jar] net/createmod/catnip/utility/BasicFluidRenderer.class
+
+=== AllInteractionBehaviours ===
+  [create_src] com/simibubi/create/AllInteractionBehaviours.java
+  [create_jar] com/simibubi/create/AllInteractionBehaviours.class
+
+=== AllMovementBehaviours ===
+  [create_src] com/simibubi/create/AllMovementBehaviours.java
+  [create_jar] com/simibubi/create/AllMovementBehaviours.class
+
+=== ContraptionMatrices ===
+  [create_src] com/simibubi/create/content/contraptions/render/ContraptionMatrices.java
+  [create_jar] com/simibubi/create/content/contraptions/render/ContraptionMatrices.class
+
+=== ProcessingRecipeParams ===
+  [create_src] com/simibubi/create/content/processing/recipe/ProcessingRecipeParams.java
+  [create_jar] com/simibubi/create/content/processing/recipe/ProcessingRecipeParams.class
+
+=== ProcessingRecipe ===
+  [create_src] com/simibubi/create/api/data/recipe/StandardProcessingRecipeGen.java
+  [create_src] com/simibubi/create/api/data/recipe/ProcessingRecipeGen.java
+  [create_src] com/simibubi/create/content/processing/recipe/StandardProcessingRecipe.java
+  [create_src] com/simibubi/create/content/processing/recipe/ProcessingRecipeBuilder.java
+  [create_src] com/simibubi/create/content/processing/recipe/ProcessingRecipeParams.java
+  [create_src] com/simibubi/create/content/processing/recipe/ProcessingRecipe.java
+  [create_jar] com/simibubi/create/api/data/recipe/StandardProcessingRecipeGen.class
+  [create_jar] com/simibubi/create/api/data/recipe/ProcessingRecipeGen.class
+  [create_jar] com/simibubi/create/content/processing/recipe/ProcessingRecipe$Factory.class
+  [create_jar] com/simibubi/create/content/processing/recipe/ProcessingRecipeBuilder.class
+  [create_jar] com/simibubi/create/content/processing/recipe/StandardProcessingRecipe$Factory.class
+  [create_jar] com/simibubi/create/content/processing/recipe/ProcessingRecipe.class
+  [create_jar] com/simibubi/create/content/processing/recipe/StandardProcessingRecipe$Serializer.class
+  [create_jar] com/simibubi/create/content/processing/recipe/StandardProcessingRecipe.class
+  [create_jar] com/simibubi/create/content/processing/recipe/StandardProcessingRecipe$Builder.class
+  [create_jar] com/simibubi/create/content/processing/recipe/ProcessingRecipeParams.class
+

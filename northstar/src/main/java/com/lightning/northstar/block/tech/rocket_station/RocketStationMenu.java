@@ -1,5 +1,7 @@
 package com.lightning.northstar.block.tech.rocket_station;
 
+import com.lightning.northstar.util.NbtCompat;
+
 import javax.annotation.Nullable;
 
 import com.lightning.northstar.NorthstarMenuTypes;
@@ -36,7 +38,7 @@ public class RocketStationMenu extends AbstractContainerMenu  {
 	   
 		   
 	public RocketStationMenu(int id, Inventory inv, FriendlyByteBuf thingo) {
-		this(NorthstarMenuTypes.ROCKET_STATION.get(), id, inv.player.level.getBlockEntity(thingo.readBlockPos()), inv, ContainerLevelAccess.NULL, new SimpleContainer(1));
+		this(NorthstarMenuTypes.ROCKET_STATION.get(), id, inv.player.level().getBlockEntity(thingo.readBlockPos()), inv, ContainerLevelAccess.NULL, new SimpleContainer(1));
 	}		   
 		   
     public RocketStationMenu(int id, Inventory inv, RocketStationBlockEntity entity) {
@@ -92,8 +94,8 @@ public class RocketStationMenu extends AbstractContainerMenu  {
 	public void slotsChanged(Container pInventory) {
 		ItemStack item = container.getItem(0);
 		if (container.getItem(0).getItem() == NorthstarItems.STAR_MAP.get() || container.getItem(0).getItem() == NorthstarItems.RETURN_TICKET.get()) {
-			if(item.getTagElement("Planet") != null)
-			target = NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(item.getTagElement("Planet").toString()));
+			if(NbtCompat.getTagElement(item, "Planet") != null)
+			target = NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(NbtCompat.getTagElement(item, "Planet").toString()));
 		}
 		fuelCost = fuelCalc();
 //		System.out.println(fuelCost);
@@ -101,8 +103,7 @@ public class RocketStationMenu extends AbstractContainerMenu  {
 	}
 	public void assemble() {
 		if (blockEntity != null)
-		{blockEntity.queueAssembly(this.player);blockEntity.tick(); System.out.println("AYYYYY");}
-		else {System.out.println("UGHHH");}
+		{blockEntity.queueAssembly(this.player);blockEntity.tick();}
 		
 		
 	}	

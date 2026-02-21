@@ -1,0 +1,66 @@
+#Northstar Configuration
+[general]
+
+	#Oxygen Settings
+	[general.oxygen]
+		#Enable the oxygen system on other planets
+		enableOxygenSystem = true
+		#Max radius for oxygen spreading from oxygen sources
+		# Default: 32
+		# Range: 4 ~ 128
+		oxygenSpreadRadius = 32
+
+	#Temperature Settings
+	[general.temperature]
+		#Enable the temperature system on other planets
+		enableTemperatureSystem = true
+
+	#Rocket Settings
+	[general.rockets]
+		#Fuel consumption rate for rockets (ticks between fuel use)
+		# Default: 10
+		# Range: 1 ~ 100
+		rocketFuelConsumption = 10
+		#Maximum speed multiplier for rockets
+		# Default: 1.0
+		# Range: 0.1 ~ 5.0
+		rocketMaxSpeed = 1.0
+
+	#Mob Settings
+	[general.mobs]
+		#Enable spawning of alien mobs on other planets
+		enableAlienMobSpawning = true
+		#Range (in blocks) at which Mars Worms can detect vibrations
+		# Default: 16
+		# Range: 4 ~ 48
+		marsWormDetectionRange = 16
+
+	#Weather Settings
+	[general.weather]
+		#Enable acid rain damage on Venus
+		enableVenusAcidRainDamage = true
+		#Damage per second from Venus acid rain
+		# Default: 1.0
+		# Range: 0.0 ~ 10.0
+		acidRainDamage = 1.0
+		#Enable dust storm push effect on Mars
+		enableMarsDustStormPush = true
+
+	#Gravity Settings
+	[general.gravity]
+		#Gravity multiplier on the Moon (Earth = 1.0)
+		# Default: 0.16
+		# Range: 0.01 ~ 2.0
+		moonGravityMultiplier = 0.16
+		#Gravity multiplier on Mars (Earth = 1.0)
+		# Default: 0.37
+		# Range: 0.01 ~ 2.0
+		marsGravityMultiplier = 0.37
+		#Gravity multiplier on Venus (Earth = 1.0)
+		# Default: 0.89
+		# Range: 0.01 ~ 2.0
+		venusGravityMultiplier = 0.89
+		#Gravity multiplier on Mercury (Earth = 1.0)
+		# Default: 0.38
+		# Range: 0.01 ~ 2.0
+		mercuryGravityMultiplier = 0.38

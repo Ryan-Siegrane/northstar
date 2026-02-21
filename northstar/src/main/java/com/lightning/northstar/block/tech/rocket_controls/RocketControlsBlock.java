@@ -1,5 +1,6 @@
 package com.lightning.northstar.block.tech.rocket_controls;
 
+import com.mojang.serialization.MapCodec;
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
@@ -17,6 +18,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RocketControlsBlock extends HorizontalDirectionalBlock implements IWrenchable, IBE<RocketControlsBlockEntity> {
+	public static final MapCodec<RocketControlsBlock> CODEC = simpleCodec(RocketControlsBlock::new);
+	@Override
+	protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
+
 	protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 20.0D, 16.0D);
 	
 	public RocketControlsBlock(Properties properties) {

@@ -1,0 +1,750 @@
+﻿To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Java: 17.0.12, JVM: 17.0.12+8-LTS-286 (Oracle Corporation), Arch: amd64
+
+> Task :cacheVersionManifest1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableClient1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableServer1.21.1 UP-TO-DATE
+> Task :cacheVersionMappingsClient1.21.1 UP-TO-DATE
+> Task :cacheVersionMappingsServer1.21.1 UP-TO-DATE
+> Task :neoFormListLibraries UP-TO-DATE
+> Task :neoFormStripClient UP-TO-DATE
+> Task :neoFormExtractServer UP-TO-DATE
+> Task :neoFormStripServer UP-TO-DATE
+> Task :neoFormMerge UP-TO-DATE
+> Task :neoFormMergeMappings UP-TO-DATE
+> Task :neoFormRename UP-TO-DATE
+> Task :neoFormDecompile UP-TO-DATE
+> Task :create1.21.1ClientExtraJar UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra UP-TO-DATE
+> Task :neoFormApplyForgesAccessTransformer UP-TO-DATE
+> Task :neoFormInject UP-TO-DATE
+> Task :neoFormPatch UP-TO-DATE
+> Task :neoFormPatchUserDev UP-TO-DATE
+> Task :neoFormApplyOfficialMappings UP-TO-DATE
+> Task :neoFormApplyParchment UP-TO-DATE
+> Task :neoFormUnzipSources UP-TO-DATE
+> Task :neoFormRecompile UP-TO-DATE
+> Task :neoFormPackRecomp UP-TO-DATE
+> Task :supplyRawJarForneoFormJoined1.21.1-20240808.144430 UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.216 UP-TO-DATE
+
+> Task :compileJava
+.\gradlew.bat : C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\ligh
+tning\northstar\block\entity\NorthstarBlockEntityTypes.java:9: error: package 
+com.lightning.northstar.block.tech.circuit_engraver does not exist
+At line:1 char:1
++ .\gradlew.bat compileJava 2>&1 | Out-File -FilePath errors.txt -Encod ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\ryan2\... does not exist 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+import 
+com.lightning.northstar.block.tech.circuit_engraver.CircuitEngraverBlockEntity;
+                                                          ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:10: error: package 
+com.lightning.northstar.block.tech.circuit_engraver does not exist
+import 
+com.lightning.northstar.block.tech.circuit_engraver.CircuitEngraverRenderer;
+                                                          ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:11: error: package 
+com.lightning.northstar.block.tech.circuit_engraver does not exist
+import com.lightning.northstar.block.tech.circuit_engraver.EngraverInstance;
+                                                          ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:12: error: package 
+com.lightning.northstar.block.tech.combustion_engine does not exist
+import com.lightning.northstar.block.tech.combustion_engine.CombustionEngineBlo
+ckEntity;
+                                                           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:13: error: package 
+com.lightning.northstar.block.tech.combustion_engine does not exist
+import 
+com.lightning.northstar.block.tech.combustion_engine.CombustionEngineInstance;
+                                                           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:14: error: package 
+com.lightning.northstar.block.tech.combustion_engine does not exist
+import 
+com.lightning.northstar.block.tech.combustion_engine.CombustionEngineRenderer;
+                                                           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:17: error: package 
+com.lightning.northstar.block.tech.electrolysis_machine does not exist
+import com.lightning.northstar.block.tech.electrolysis_machine.ElectrolysisMach
+ineBlockEntity;
+                                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:18: error: package 
+com.lightning.northstar.block.tech.electrolysis_machine does not exist
+import com.lightning.northstar.block.tech.electrolysis_machine.ElectrolysisMach
+ineInstance;
+                                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:19: error: package 
+com.lightning.northstar.block.tech.electrolysis_machine does not exist
+import com.lightning.northstar.block.tech.electrolysis_machine.ElectrolysisMach
+ineRenderer;
+                                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:25: error: cannot find symbol
+import com.lightning.northstar.block.tech.oxygen_concentrator.OxygenConcentrato
+rInstance;
+                                                             ^
+  symbol:   class OxygenConcentratorInstance
+  location: package com.lightning.northstar.block.tech.oxygen_concentrator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:29: error: cannot find symbol
+import com.lightning.northstar.block.tech.oxygen_filler.OxygenFillerRenderer;
+                                                       ^
+  symbol:   class OxygenFillerRenderer
+  location: package com.lightning.northstar.block.tech.oxygen_filler
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:32: error: cannot find symbol
+import 
+com.lightning.northstar.block.tech.oxygen_generator.OxygenGeneratorRenderer;
+                                                          ^
+  symbol:   class OxygenGeneratorRenderer
+  location: package com.lightning.northstar.block.tech.oxygen_generator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:37: error: cannot find symbol
+import com.lightning.northstar.block.tech.solar_panel.SolarPanelRenderer;
+                                                     ^
+  symbol:   class SolarPanelRenderer
+  location: package com.lightning.northstar.block.tech.solar_panel
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:41: error: cannot find symbol
+import com.lightning.northstar.block.tech.temperature_regulator.TemperatureRegu
+latorRenderer;
+                                                               ^
+  symbol:   class TemperatureRegulatorRenderer
+  location: package com.lightning.northstar.block.tech.temperature_regulator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:45: error: cannot find symbol
+import com.simibubi.create.content.kinetics.base.ShaftInstance;
+                                                ^
+  symbol:   class ShaftInstance
+  location: package com.simibubi.create.content.kinetics.base
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:47: error: cannot find symbol
+import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockE
+ntityInstance;
+                                                        ^
+  symbol:   class BracketedKineticBlockEntityInstance
+  location: package com.simibubi.create.content.kinetics.simpleRelays
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeBlockEntity.java:35: error: cannot access 
+VirtualBlockEntity
+public class TelescopeBlockEntity extends SmartBlockEntity implements 
+MenuProvider {
+                                          ^
+  class file for net.createmod.ponder.api.VirtualBlockEntity not found
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlockEntity.java:11: 
+error: cannot find symbol
+import com.simibubi.create.content.equipment.goggles.IHaveHoveringInformation;
+                                                    ^
+  symbol:   class IHaveHoveringInformation
+  location: package com.simibubi.create.content.equipment.goggles
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlockEntity.java:26: 
+error: cannot find symbol
+public class TemperatureRegulatorBlockEntity extends KineticBlockEntity 
+implements IHaveGoggleInformation, IHaveHoveringInformation{
+                                                                               
+                            ^
+  symbol: class IHaveHoveringInformation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorBlockEntity.java:14: error: cannot 
+find symbol
+import com.simibubi.create.content.equipment.goggles.IHaveHoveringInformation;
+                                                    ^
+  symbol:   class IHaveHoveringInformation
+  location: package com.simibubi.create.content.equipment.goggles
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorBlockEntity.java:36: error: cannot 
+find symbol
+public class OxygenGeneratorBlockEntity extends KineticBlockEntity implements 
+IHaveGoggleInformation, IHaveHoveringInformation{
+                                                                               
+                       ^
+  symbol: class IHaveHoveringInformation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:93: error: cannot find symbol
+   public static final BlockEntityEntry<CombustionEngineBlockEntity> 
+COMBUSTION_ENGINE = REGISTRATE
+                                        ^
+  symbol:   class CombustionEngineBlockEntity
+  location: class NorthstarBlockEntityTypes
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:108: error: cannot find symbol
+   public static final BlockEntityEntry<CircuitEngraverBlockEntity> 
+CIRCUIT_ENGRAVER = REGISTRATE
+                                        ^
+  symbol:   class CircuitEngraverBlockEntity
+  location: class NorthstarBlockEntityTypes
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\entity\NorthstarBlockEntityTypes.java:125: error: cannot find symbol
+   public static final BlockEntityEntry<ElectrolysisMachineBlockEntity> 
+ELECTROLYSIS_MACHINE = REGISTRATE
+                                        ^
+  symbol:   class ElectrolysisMachineBlockEntity
+  location: class NorthstarBlockEntityTypes
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+Northstar.java:197: error: cannot find symbol
+	private void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
+	                                     ^
+  symbol:   class SpawnPlacementRegisterEvent
+  location: class Northstar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\GrateBlock.java:8: error: cannot find symbol
+import net.minecraft.world.level.block.AbstractGlassBlock;
+                                      ^
+  symbol:   class AbstractGlassBlock
+  location: package net.minecraft.world.level.block
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\GrateBlock.java:18: error: cannot find symbol
+public class GrateBlock extends AbstractGlassBlock implements 
+SimpleWaterloggedBlock {
+                                ^
+  symbol: class AbstractGlassBlock
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\GrateBlock.java:21: error: cannot find symbol
+	public GrateBlock(Properties pProperties) {
+	                  ^
+  symbol:   class Properties
+  location: class GrateBlock
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\LaserLenseBlock.java:9: error: cannot find symbol
+import net.minecraft.world.level.block.AbstractGlassBlock;
+                                      ^
+  symbol:   class AbstractGlassBlock
+  location: package net.minecraft.world.level.block
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\LaserLenseBlock.java:12: error: cannot find symbol
+public class LaserLenseBlock extends AbstractGlassBlock{
+                                     ^
+  symbol: class AbstractGlassBlock
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\LaserLenseBlock.java:14: error: cannot find symbol
+	protected LaserLenseBlock(Properties pProperties) {
+	                          ^
+  symbol:   class Properties
+  location: class LaserLenseBlock
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\LogBlock.java:9: error: cannot find symbol
+import net.neoforged.neoforge.common.ToolAction;
+                                    ^
+  symbol:   class ToolAction
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\LogBlock.java:10: error: cannot find symbol
+import net.neoforged.neoforge.common.ToolActions;
+                                    ^
+  symbol:   class ToolActions
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\LogBlock.java:23: error: cannot find symbol
+	public BlockState getToolModifiedState(BlockState state, UseOnContext 
+context, ToolAction toolAction, boolean simulate) {
+	                                                                              
+ ^
+  symbol:   class ToolAction
+  location: class LogBlock
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsFarmlandBlock.java:14: error: cannot find symbol
+import net.minecraft.world.level.block.StemGrownBlock;
+                                      ^
+  symbol:   class StemGrownBlock
+  location: package net.minecraft.world.level.block
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsFarmlandBlock.java:16: error: cannot find symbol
+import net.neoforged.neoforge.common.PlantType;
+                                    ^
+  symbol:   class PlantType
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsFarmlandBlock.java:80: error: cannot find symbol
+	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos 
+pos, Direction facing, net.neoforged.neoforge.common.IPlantable plantable) {
+	                                                                              
+                                                   ^
+  symbol:   class IPlantable
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsSoilBlock.java:10: error: cannot find symbol
+import net.neoforged.neoforge.common.PlantType;
+                                    ^
+  symbol:   class PlantType
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsSoilBlock.java:11: error: cannot find symbol
+import net.neoforged.neoforge.common.ToolAction;
+                                    ^
+  symbol:   class ToolAction
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsSoilBlock.java:12: error: cannot find symbol
+import net.neoforged.neoforge.common.ToolActions;
+                                    ^
+  symbol:   class ToolActions
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsSoilBlock.java:21: error: cannot find symbol
+	public BlockState getToolModifiedState(BlockState state, UseOnContext 
+context, ToolAction toolAction, boolean simulate) {
+	                                                                              
+ ^
+  symbol:   class ToolAction
+  location: class MarsSoilBlock
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MarsSoilBlock.java:28: error: cannot find symbol
+	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos 
+pos, net.minecraft.core.Direction facing, 
+net.neoforged.neoforge.common.IPlantable plantable) {
+	                                                                              
+                                                                      ^
+  symbol:   class IPlantable
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MartianGrassBlock.java:16: error: cannot find symbol
+import net.minecraft.world.level.lighting.LayerLightEngine;
+                                         ^
+  symbol:   class LayerLightEngine
+  location: package net.minecraft.world.level.lighting
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MartianGrassBlock.java:17: error: cannot find symbol
+import net.neoforged.neoforge.common.PlantType;
+                                    ^
+  symbol:   class PlantType
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MartianGrassBlock.java:37: error: cannot find symbol
+	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos 
+pos, net.minecraft.core.Direction facing, 
+net.neoforged.neoforge.common.IPlantable plantable) {
+	                                                                              
+                                                                      ^
+  symbol:   class IPlantable
+  location: package net.neoforged.neoforge.common
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarBlocks.java:30: error: cannot find symbol
+import com.simibubi.create.content.kinetics.BlockStressDefaults;
+                                           ^
+  symbol:   class BlockStressDefaults
+  location: package com.simibubi.create.content.kinetics
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarBlocks.java:45: error: cannot find symbol
+import net.minecraft.world.level.block.GravelBlock;
+                                      ^
+  symbol:   class GravelBlock
+  location: package net.minecraft.world.level.block
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeBlock.java:35: error: cannot find symbol
+import net.neoforged.neoforge.network.NetworkHooks;
+                                     ^
+  symbol:   class NetworkHooks
+  location: package net.neoforged.neoforge.network
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:6: error: cannot find symbol
+import static com.simibubi.create.content.redstone.displayLink.AllDisplayBehavi
+ours.assignDataBehaviour;
+                                                              ^
+  symbol:   class AllDisplayBehaviours
+  location: package com.simibubi.create.content.redstone.displayLink
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:6: error: static import only from classes and 
+interfaces
+import static com.simibubi.create.content.redstone.displayLink.AllDisplayBehavi
+ours.assignDataBehaviour;
+^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:12: error: package 
+com.lightning.northstar.block.tech.circuit_engraver does not exist
+import 
+com.lightning.northstar.block.tech.circuit_engraver.CircuitEngraverBlock;
+                                                          ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:14: error: package 
+com.lightning.northstar.block.tech.combustion_engine does not exist
+import 
+com.lightning.northstar.block.tech.combustion_engine.CombustionEngineBlock;
+                                                           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:16: error: package 
+com.lightning.northstar.block.tech.electrolysis_machine does not exist
+import com.lightning.northstar.block.tech.electrolysis_machine.ElectrolysisMach
+ineBlock;
+                                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:33: error: cannot find symbol
+import com.simibubi.create.content.kinetics.BlockStressDefaults;
+                                           ^
+  symbol:   class BlockStressDefaults
+  location: package com.simibubi.create.content.kinetics
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:90: error: cannot find symbol
+    public static final BlockEntry<CircuitEngraverBlock> CIRCUIT_ENGRAVER = 
+REGISTRATE.block("circuit_engraver", CircuitEngraverBlock::new)
+                                   ^
+  symbol:   class CircuitEngraverBlock
+  location: class NorthstarTechBlocks
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlock.java:7: error: 
+cannot find symbol
+import com.simibubi.create.foundation.gui.ScreenOpener;
+                                         ^
+  symbol:   class ScreenOpener
+  location: package com.simibubi.create.foundation.gui
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:150: error: cannot find symbol
+	public static final BlockEntry<CombustionEngineBlock> COMBUSTION_ENGINE = 
+REGISTRATE.block("combustion_engine", CombustionEngineBlock::new)
+	                               ^
+  symbol:   class CombustionEngineBlock
+  location: class NorthstarTechBlocks
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableBlock.java:27: error: cannot find 
+symbol
+import net.neoforged.neoforge.network.NetworkHooks;
+                                     ^
+  symbol:   class NetworkHooks
+  location: package net.neoforged.neoforge.network
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:194: error: cannot find symbol
+	public static final BlockEntry<ElectrolysisMachineBlock> ELECTROLYSIS_MACHINE 
+= REGISTRATE.block("electrolysis_machine", ElectrolysisMachineBlock::new)
+	                               ^
+  symbol:   class ElectrolysisMachineBlock
+  location: class NorthstarTechBlocks
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlock.java:29: error: cannot find symbol
+import net.neoforged.neoforge.network.NetworkHooks;
+                                     ^
+  symbol:   class NetworkHooks
+  location: package net.neoforged.neoforge.network
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:4: error: cannot find symbol
+import static 
+com.simibubi.create.AllInteractionBehaviours.interactionBehaviour;
+^
+  symbol:   static interactionBehaviour
+  location: class AllInteractionBehaviours
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:5: error: cannot find symbol
+import static com.simibubi.create.AllMovementBehaviours.movementBehaviour;
+^
+  symbol:   static movementBehaviour
+  location: class AllMovementBehaviours
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\computer_rack\TargetingComputerRackRenderer.java:8: error: cannot 
+find symbol
+import com.simibubi.create.foundation.render.CachedBufferer;
+                                            ^
+  symbol:   class CachedBufferer
+  location: package com.simibubi.create.foundation.render
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:10: error: cannot find symbol
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.Pr
+ocessingRecipeParams;
+                                                                            ^
+  symbol:   class ProcessingRecipeParams
+  location: class ProcessingRecipeBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:31: error: wrong number of type 
+arguments; required 2
+public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
+                                                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:158: error: cannot find symbol
+	protected FreezingRecipe(IRecipeTypeInfo type, ProcessingRecipeParams params) 
+{
+	                                               ^
+  symbol:   class ProcessingRecipeParams
+  location: class FreezingRecipe
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:162: error: cannot find symbol
+	public FreezingRecipe(ProcessingRecipeParams params) {
+	                      ^
+  symbol:   class ProcessingRecipeParams
+  location: class FreezingRecipe
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxRenderer.java:3: error: package 
+com.jozufozu.flywheel.util.transform does not exist
+import com.jozufozu.flywheel.util.transform.TransformStack;
+                                           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxRenderer.java:16: error: cannot find symbol
+import net.minecraft.client.renderer.block.model.ItemTransforms.TransformType;
+                                                               ^
+  symbol:   class TransformType
+  location: class ItemTransforms
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineMovementBehaviour.java:10: error: cannot find 
+symbol
+import com.simibubi.create.content.contraptions.behaviour.MovementBehaviour;
+                                                         ^
+  symbol:   class MovementBehaviour
+  location: package com.simibubi.create.content.contraptions.behaviour
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineMovementBehaviour.java:18: error: cannot find 
+symbol
+public class JetEngineMovementBehaviour implements MovementBehaviour {
+                                                   ^
+  symbol: class MovementBehaviour
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:5: error: package 
+com.jozufozu.flywheel.core.virtual does not exist
+import com.jozufozu.flywheel.core.virtual.VirtualRenderWorld;
+                                         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:12: error: cannot find symbol
+import com.simibubi.create.foundation.block.render.SpriteShiftEntry;
+                                                  ^
+  symbol:   class SpriteShiftEntry
+  location: package com.simibubi.create.foundation.block.render
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:14: error: cannot find symbol
+import com.simibubi.create.foundation.render.CachedBufferer;
+                                            ^
+  symbol:   class CachedBufferer
+  location: package com.simibubi.create.foundation.render
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:15: error: cannot find symbol
+import com.simibubi.create.foundation.render.SuperByteBuffer;
+                                            ^
+  symbol:   class SuperByteBuffer
+  location: package com.simibubi.create.foundation.render
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:18: error: package 
+net.createmod.catnip.animation does not exist
+import net.createmod.catnip.animation.LerpedFloat;
+                                     ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:36: error: cannot find symbol
+	public static void renderInContraption(MovementContext context, 
+VirtualRenderWorld renderWorld,
+	                                                                ^
+  symbol:   class VirtualRenderWorld
+  location: class JetEngineRenderer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:37: error: cannot find symbol
+			ContraptionMatrices matrices, MultiBufferSource bufferSource, LerpedFloat 
+headAngle, boolean conductor) {
+			                                                              ^
+  symbol:   class LerpedFloat
+  location: class JetEngineRenderer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:87: error: cannot find symbol
+	private static void draw(SuperByteBuffer buffer, float horizontalAngle, 
+PoseStack ms, VertexConsumer vc) {
+	                         ^
+  symbol:   class SuperByteBuffer
+  location: class JetEngineRenderer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:9: error: package 
+com.jozufozu.flywheel.core does not exist
+import com.jozufozu.flywheel.core.PartialModel;
+                                 ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:22: error: cannot find symbol
+	public static final PartialModel
+	                    ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:50: error: cannot find symbol
+	public static final 
+Map<FluidTransportBehaviour.AttachmentTypes.ComponentPartials, Map<Direction, 
+PartialModel>> PIPE_ATTACHMENTS =
+	                                                                              
+                    ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:53: error: cannot find symbol
+		public static final Map<Direction, PartialModel> METAL_GIRDER_BRACKETS = new 
+EnumMap<>(Direction.class);
+		                                   ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:54: error: cannot find symbol
+		public static final Map<DyeColor, PartialModel> TOOLBOX_LIDS = new 
+EnumMap<>(DyeColor.class);
+		                                  ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:55: error: cannot find symbol
+		public static final Map<ResourceLocation, Couple<PartialModel>> 
+FOLDING_DOORS = new HashMap<>();
+		                                                 ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:56: error: cannot find symbol
+		public static final List<PartialModel> CONTRAPTION_CONTROLS_INDICATOR = new 
+ArrayList<>();
+		                         ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:69: error: cannot find symbol
+		private static PartialModel block(String path) {
+		               ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:73: error: cannot find symbol
+		private static PartialModel armor(String path) {
+		               ^
+  symbol:   class PartialModel
+  location: class NorthstarPartialModels
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_concentrator\OxygenConcentratorRenderer.java:3: error: 
+package com.jozufozu.flywheel.backend does not exist
+import com.jozufozu.flywheel.backend.Backend;
+                                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_concentrator\OxygenConcentratorRenderer.java:7: error: 
+cannot find symbol
+import com.simibubi.create.foundation.render.CachedBufferer;
+                                            ^
+  symbol:   class CachedBufferer
+  location: package com.simibubi.create.foundation.render
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_concentrator\OxygenConcentratorRenderer.java:8: error: 
+cannot find symbol
+import com.simibubi.create.foundation.render.SuperByteBuffer;
+                                            ^
+  symbol:   class SuperByteBuffer
+  location: package com.simibubi.create.foundation.render
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:3: error: package 
+com.jozufozu.flywheel.api does not exist
+import com.jozufozu.flywheel.api.Instancer;
+                                ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:4: error: package 
+com.jozufozu.flywheel.api does not exist
+import com.jozufozu.flywheel.api.MaterialManager;
+                                ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:5: error: package 
+com.jozufozu.flywheel.api.instance does not exist
+import com.jozufozu.flywheel.api.instance.DynamicInstance;
+                                         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:7: error: cannot find 
+symbol
+import com.simibubi.create.content.kinetics.base.SingleRotatingInstance;
+                                                ^
+  symbol:   class SingleRotatingInstance
+  location: package com.simibubi.create.content.kinetics.base
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:8: error: package 
+com.simibubi.create.content.kinetics.base.flwdata does not exist
+import com.simibubi.create.content.kinetics.base.flwdata.RotatingData;
+                                                        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:9: error: cannot find 
+symbol
+import com.simibubi.create.foundation.render.AllMaterialSpecs;
+                                            ^
+  symbol:   class AllMaterialSpecs
+  location: package com.simibubi.create.foundation.render
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:13: error: cannot 
+find symbol
+public class OxygenGeneratorInstance extends 
+SingleRotatingInstance<OxygenGeneratorBlockEntity> implements DynamicInstance{
+                                             ^
+  symbol: class SingleRotatingInstance
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:13: error: cannot 
+find symbol
+public class OxygenGeneratorInstance extends 
+SingleRotatingInstance<OxygenGeneratorBlockEntity> implements DynamicInstance{
+                                                                               
+                            ^
+  symbol: class DynamicInstance
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorInstance.java:15: error: cannot 
+find symbol
+	private final RotatingData propeller;
+	              ^
+  symbol:   class RotatingData
+  location: class OxygenGeneratorInstance
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\BuddingCrystalBlock.java:36: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	   public PushReaction getPistonPushReaction(BlockState pState) {
+	                       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CrystalBlock.java:111: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public BlockState rotate(BlockState pState, Rotation pRotation) {
+	                  ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CrystalBlock.java:121: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public BlockState mirror(BlockState pState, Mirror pMirror) {
+	                  ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CrystalBlock.java:139: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public PushReaction getPistonPushReaction(BlockState pState) {
+	                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CustomIceBlock.java:83: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public PushReaction getPistonPushReaction(BlockState pState) {
+	                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+Northstar.java:235: warning: [removal] bus() in EventBusSubscriber has been 
+deprecated and marked for removal
+    @EventBusSubscriber(modid = MOD_ID, bus = EventBusSubscriber.Bus.MOD, 
+value = Dist.CLIENT)
+                                        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+Northstar.java:235: warning: [removal] Bus in EventBusSubscriber has been 
+deprecated and marked for removal
+    @EventBusSubscriber(modid = MOD_ID, bus = EventBusSubscriber.Bus.MOD, 
+value = Dist.CLIENT)
+                                                                ^
+Note: C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\nort
+hstar\block\tech\jet_engine\JetEngineBlockEntity.java uses unchecked or unsafe 
+operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to 
+get full output
+100 errors
+7 warnings
+only showing the first 100 errors, of 614 total; use -Xmaxerrs if you would 
+like to see more
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> java.lang.NullPointerException: Cannot invoke 
+"javax.lang.model.element.TypeElement.getNestingKind()" because "typeElement" 
+is null
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 12s
+27 actionable tasks: 1 executed, 26 up-to-date

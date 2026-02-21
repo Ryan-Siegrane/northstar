@@ -2,14 +2,23 @@ package com.lightning.northstar.contraptions;
 
 import java.util.UUID;
 
+import com.lightning.northstar.Northstar;
 import com.mojang.datafixers.util.Pair;
-import com.simibubi.create.foundation.networking.SimplePacketBase;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.network.NetworkEvent.Context;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class RocketControlPacket extends SimplePacketBase {
+public class RocketControlPacket implements CustomPacketPayload {
+	public static final CustomPacketPayload.Type<RocketControlPacket> TYPE =
+		new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "rocket_control"));
+
+	public static final StreamCodec<FriendlyByteBuf, RocketControlPacket> STREAM_CODEC =
+		StreamCodec.of(RocketControlPacket::encode, RocketControlPacket::decode);
+
 	int rce;
 	UUID playerID;
 	BlockPos localControlsPos;
@@ -19,23 +28,26 @@ public class RocketControlPacket extends SimplePacketBase {
 		rce = rce2;
 		localControlsPos = controlsPos;
 	}
-	public RocketControlPacket(FriendlyByteBuf buffer) {
-		playerID = buffer.readUUID();
-		localControlsPos = buffer.readBlockPos();
-		rce = buffer.readInt();
+
+	private static RocketControlPacket decode(FriendlyByteBuf buffer) {
+		UUID playerID = buffer.readUUID();
+		BlockPos pos = buffer.readBlockPos();
+		int rce = buffer.readInt();
+		return new RocketControlPacket(playerID, rce, pos);
+	}
+
+	private static void encode(FriendlyByteBuf buffer, RocketControlPacket pkt) {
+		buffer.writeUUID(pkt.playerID);
+		buffer.writeBlockPos(pkt.localControlsPos);
+		buffer.writeInt(pkt.rce);
+	}
+
+	public static void handle(RocketControlPacket packet, IPayloadContext context) {
+		RocketHandler.CONTROL_QUEUE.put(Pair.of(packet.playerID, packet.localControlsPos), packet.rce);
 	}
 
 	@Override
-	public void write(FriendlyByteBuf buffer) {
-		buffer.writeUUID(playerID);
-		buffer.writeBlockPos(localControlsPos);
-		buffer.writeInt(rce);
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
 	}
-
-	@Override
-	public boolean handle(Context context) {
-		RocketHandler.CONTROL_QUEUE.put(Pair.of(playerID, localControlsPos), rce);
-		return true;
-	}
-
 }

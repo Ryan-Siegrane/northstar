@@ -45,7 +45,6 @@ public class LanternBlockMixin {
 	        if (blockstate.canSurvive(pContext.getLevel(), pContext.getClickedPos())) {hanging = true;}
 	    	
 	        FluidState fluidstate = pContext.getLevel().getFluidState(pContext.getClickedPos());    	
-	        System.out.println(OxygenStuff.hasOxygen(pContext.getClickedPos(),pContext.getLevel().dimension()));
 	    	
 	    	if(!OxygenStuff.hasOxygen(pContext.getClickedPos(),pContext.getLevel().dimension())) {
 	    		pContext.getLevel().playSound(null, pContext.getClickedPos(), SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1, 0);
@@ -64,7 +63,6 @@ public class LanternBlockMixin {
 	LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pNeighborPos, CallbackInfoReturnable<BlockState> info) {
     	try {
 	    	if(pState.getBlock() == Blocks.LANTERN) {
-	            System.out.println(OxygenStuff.hasOxygen(pCurrentPos,((Level)pLevel).dimension()));
 	    	if(!OxygenStuff.hasOxygen(pCurrentPos, ((Level)pLevel).dimension())) {
 	    		pLevel.playSound(null, pCurrentPos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1, 0);
 	    		info.setReturnValue(NorthstarTechBlocks.EXTINGUISHED_LANTERN.get().defaultBlockState()

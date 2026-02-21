@@ -9,7 +9,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -86,7 +85,6 @@ public class LaserBlock extends Block implements SimpleWaterloggedBlock {
 		    	blockstate = blockstate.setValue(DIRECTION, dir);
 		    	
 			    blockpos$mutableblockpos.move(dir);
-		    	System.out.println("AMETHYST DETECTED!");
 		    }else {crystal_flag = false;}
 		    if (blockstate != Blocks.AIR.defaultBlockState() && !crystal_flag) {
 		    	blockstate = blockstate.setValue(DIRECTION, dir);
@@ -104,11 +102,11 @@ public class LaserBlock extends Block implements SimpleWaterloggedBlock {
 		if (!pEntity.fireImmune()) {
 			pEntity.setRemainingFireTicks(pEntity.getRemainingFireTicks() + 1);
 			if (pEntity.getRemainingFireTicks() == 0) {
-				pEntity.setSecondsOnFire(8);
+				pEntity.igniteForSeconds(8);
 			}
 		}
 
-		pEntity.hurt(DamageSource.IN_FIRE, 4);
+		pEntity.hurt(pLevel.damageSources().inFire(), 4);
 		super.entityInside(pState, pLevel, pPos, pEntity);
 	}
 	
@@ -142,7 +140,6 @@ public class LaserBlock extends Block implements SimpleWaterloggedBlock {
 		Direction direction = pState.getValue(DIRECTION);
 		BlockPos blockpos = pPos.relative(direction.getOpposite());
 		if(direction != Direction.DOWN) {
-			System.out.println(pLevel.getBlockState(blockpos).is(NorthstarTechBlocks.AMETHYST_CRYSTAL.get()));
 			return true;
 		}
 		return pLevel.getBlockState(blockpos).is(NorthstarTechBlocks.LASER.get()) || 

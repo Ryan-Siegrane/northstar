@@ -14,6 +14,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BushBlock;
@@ -25,6 +26,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class VenusMushroomBlock extends BushBlock implements BonemealableBlock {
+	public static final MapCodec<VenusMushroomBlock> CODEC = simpleCodec(p -> new VenusMushroomBlock(p, () -> null, () -> null));
+
+	@Override
+	protected MapCodec<? extends VenusMushroomBlock> codec() {
+		return CODEC;
+	}
+
 	protected static final BooleanProperty IS_ON_CEILING = BooleanProperty.create("is_on_ceiling");
 	protected static final VoxelShape CEILING_SHAPE = Block.box(5.0D, 10.0D, 5.0D, 11.0D, 16.0D, 11.0D);
 	protected static final VoxelShape SHAPE = Block.box(5.0D, 0.0D, 5.0D, 11.0D, 6.0D, 11.0D);
@@ -57,7 +65,7 @@ public class VenusMushroomBlock extends BushBlock implements BonemealableBlock {
 			if (blockstate.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
 				return true;
 			} else {
-				return blockstate.canSustainPlant(pLevel, blockpos, net.minecraft.core.Direction.DOWN, this);
+				return blockstate.isFaceSturdy(pLevel, blockpos, net.minecraft.core.Direction.DOWN);
 			}
 		}else {
 			BlockPos blockpos = pPos.below();
@@ -65,7 +73,7 @@ public class VenusMushroomBlock extends BushBlock implements BonemealableBlock {
 			if (blockstate.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
 				return true;
 			} else {
-				return blockstate.canSustainPlant(pLevel, blockpos, net.minecraft.core.Direction.UP, this);
+				return blockstate.isFaceSturdy(pLevel, blockpos, net.minecraft.core.Direction.UP);
 			}
 		}
 	}	
@@ -75,7 +83,6 @@ public class VenusMushroomBlock extends BushBlock implements BonemealableBlock {
 	@Nullable
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext pContext) {
-		System.out.println(pContext.getClickedFace());
 		return this.defaultBlockState().setValue(IS_ON_CEILING, pContext.getClickedFace() == Direction.DOWN);  
 	}
 	
@@ -83,21 +90,16 @@ public class VenusMushroomBlock extends BushBlock implements BonemealableBlock {
 		this.growMushroom(pLevel, pPos, pState, pRandom);
 	}
 	public boolean growMushroom(ServerLevel pLevel, BlockPos pPos, BlockState pState, RandomSource pRandom) {
-		net.neoforged.neoforge.event.level.SaplingGrowTreeEvent event;
-		if(pState.getValue(IS_ON_CEILING))
-			{event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, pPos, this.upsideDownSupplier.get());}
-		else
-			{event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, pPos, this.featureSupplier.get());}
-		if (event.getResult().equals(net.neoforged.bus.api.Event.Result.DENY)) return false;
+		var featureHolder = pState.getValue(IS_ON_CEILING) ? this.upsideDownSupplier.get() : this.featureSupplier.get();
 		pLevel.removeBlock(pPos, false);
-		if (event.getFeature().value().place(pLevel, pLevel.getChunkSource().getGenerator(), pRandom, pPos)) {
+		if (featureHolder.value().place(pLevel, pLevel.getChunkSource().getGenerator(), pRandom, pPos)) {
 			return true;
 		} else {
 			pLevel.setBlock(pPos, pState, 3);
 			return false;
 		}
 	}
-	public boolean isValidBonemealTarget(BlockGetter pLevel, BlockPos pPos, BlockState pState, boolean pIsClient) {
+	public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState pState) {
 		return pState.getValue(IS_ON_CEILING) ? ((VenusMushroomBlock)(pState.getBlock())).upsideDownSupplier != null : ((VenusMushroomBlock)(pState.getBlock())).featureSupplier != null;
 	}
 

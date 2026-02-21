@@ -6,7 +6,7 @@
       "item": "northstar:circuit"
     },
     "T": {
-      "tag": "forge:plates/iron"
+      "tag": "c:plates/iron"
     },
     "F": {
       "item": "create:precision_mechanism"

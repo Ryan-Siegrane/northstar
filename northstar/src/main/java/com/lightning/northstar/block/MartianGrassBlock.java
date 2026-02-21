@@ -3,18 +3,14 @@ package com.lightning.northstar.block;
 import com.lightning.northstar.world.TemperatureStuff;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.lighting.LayerLightEngine;
-import net.neoforged.neoforge.common.PlantType;
 
 public class MartianGrassBlock extends Block implements BonemealableBlock  {
 
@@ -28,15 +24,9 @@ public class MartianGrassBlock extends Block implements BonemealableBlock  {
 		if (blockstate.getFluidState().getAmount() == 8) {
 			return false;
 		} else {
-			int i = LayerLightEngine.getLightBlockInto(pLevelReader, pState, pPos, blockstate, blockpos, Direction.UP, blockstate.getLightBlock(pLevelReader, blockpos));
+			int i = blockstate.getLightBlock(pLevelReader, blockpos);
 			return i < pLevelReader.getMaxLightLevel() && TemperatureStuff.getTemp(pPos, (Level) pLevelReader) > 0;
 		}
-	}
-	
-	@Override
-	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, net.minecraft.core.Direction facing, net.neoforged.neoforge.common.IPlantable plantable) {
-		net.neoforged.neoforge.common.PlantType plantType = plantable.getPlantType(world, pos.relative(facing));
-		return plantType != PlantType.CROP && plantType != PlantType.WATER;
 	}
 	
 	private static boolean canPropagate(BlockState pState, LevelReader pLevel, BlockPos pPos) {
@@ -67,7 +57,7 @@ public class MartianGrassBlock extends Block implements BonemealableBlock  {
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(BlockGetter pLevel, BlockPos pPos, BlockState pState, boolean pIsClient) {
+	public boolean isValidBonemealTarget(LevelReader pLevel, BlockPos pPos, BlockState pState) {
 		return pLevel.getBlockState(pPos.above()).isAir();
 	}
 

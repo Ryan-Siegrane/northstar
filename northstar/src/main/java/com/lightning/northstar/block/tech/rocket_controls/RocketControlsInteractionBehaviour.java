@@ -6,7 +6,7 @@ import com.google.common.base.Objects;
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.behaviour.MovingInteractionBehaviour;
+import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -37,7 +37,7 @@ public class RocketControlsInteractionBehaviour extends MovingInteractionBehavio
 			return false;
 
 		rce.setControllingPlayer(player.getUUID());
-		if (player.level.isClientSide) {
+		if (player.level().isClientSide) {
 			if (FMLEnvironment.dist == Dist.CLIENT) {
 				RocketControlsHandler.startControlling(rce, localPos);
 			}

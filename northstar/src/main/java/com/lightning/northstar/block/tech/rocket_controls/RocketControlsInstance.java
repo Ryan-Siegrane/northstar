@@ -1,42 +1,52 @@
 package com.lightning.northstar.block.tech.rocket_controls;
 
-import com.jozufozu.flywheel.api.MaterialManager;
-import com.jozufozu.flywheel.api.instance.DynamicInstance;
-import com.jozufozu.flywheel.backend.instancing.blockentity.BlockEntityInstance;
-import com.jozufozu.flywheel.core.Materials;
-import com.jozufozu.flywheel.core.materials.oriented.OrientedData;
+import java.util.function.Consumer;
+
 import com.lightning.northstar.block.tech.NorthstarPartialModels;
-import com.mojang.math.Quaternion;
-import org.joml.Vector3f;
-import net.createmod.catnip.utility.math.AngleHelper;
 
-public class RocketControlsInstance extends BlockEntityInstance<RocketControlsBlockEntity> implements DynamicInstance {
+import dev.engine_room.flywheel.api.instance.Instance;
+import dev.engine_room.flywheel.api.visual.DynamicVisual;
+import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import dev.engine_room.flywheel.lib.instance.InstanceTypes;
+import dev.engine_room.flywheel.lib.instance.OrientedInstance;
+import dev.engine_room.flywheel.lib.model.Models;
+import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
+import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
+import net.createmod.catnip.math.AngleHelper;
+import org.joml.Quaternionf;
 
-	private final OrientedData lever;
+public class RocketControlsInstance extends AbstractBlockEntityVisual<RocketControlsBlockEntity> implements SimpleDynamicVisual {
+
+	private final OrientedInstance lever;
 	
-	public RocketControlsInstance(MaterialManager materialManager, RocketControlsBlockEntity blockEntity) {
-		super(materialManager, blockEntity);
-		Quaternion q = Vector3f.YP.rotationDegrees(AngleHelper.horizontalAngle(blockState.getValue(RocketControlsBlock.FACING)));
-		lever = materialManager.defaultSolid()
-				.material(Materials.ORIENTED)
-				.getModel(NorthstarPartialModels.CONTROL_LEVER_BLOCK, blockState)
+	public RocketControlsInstance(VisualizationContext context, RocketControlsBlockEntity blockEntity, float partialTick) {
+		super(context, blockEntity, partialTick);
+		Quaternionf q = new Quaternionf().rotationY((float) Math.toRadians(AngleHelper.horizontalAngle(blockState.getValue(RocketControlsBlock.FACING))));
+		lever = instancerProvider().instancer(InstanceTypes.ORIENTED, Models.partial(NorthstarPartialModels.CONTROL_LEVER_BLOCK))
 				.createInstance();
-		lever.setRotation(q);
-	}	
-	@Override
-	public void beginFrame() {
-		lever.setPosition(getInstancePosition());
-	}
-	
-	@Override
-	public void updateLight() {
-		super.updateLight();
-		relight(pos, lever);
+		lever.rotation(q);
+		lever.position(getVisualPosition());
+		lever.setChanged();
 	}
 
 	@Override
-	protected void remove() {
+	public void beginFrame(DynamicVisual.Context ctx) {
+		lever.position(getVisualPosition());
+		lever.setChanged();
+	}
+	
+	@Override
+	public void updateLight(float partialTick) {
+		relight(lever);
+	}
+
+	@Override
+	protected void _delete() {
 		lever.delete();
 	}
-	
+
+	@Override
+	public void collectCrumblingInstances(Consumer<Instance> consumer) {
+		consumer.accept(lever);
+	}
 }

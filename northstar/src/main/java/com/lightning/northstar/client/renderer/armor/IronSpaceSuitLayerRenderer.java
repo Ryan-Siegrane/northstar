@@ -3,8 +3,8 @@ package com.lightning.northstar.client.renderer.armor;
 import com.lightning.northstar.block.tech.NorthstarPartialModels;
 import com.lightning.northstar.item.armor.IronSpaceSuitArmorItem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.render.CachedBufferer;
-import com.simibubi.create.foundation.render.SuperByteBuffer;
+import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
 
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -48,7 +48,7 @@ public class IronSpaceSuitLayerRenderer <T extends LivingEntity, M extends Entit
 		HumanoidModel<?> model = (HumanoidModel<?>) entityModel;
 		BlockState air = Blocks.AIR.defaultBlockState();
 		RenderType renderType = Sheets.translucentCullBlockSheet();
-		SuperByteBuffer helmet = CachedBufferer.partial(NorthstarPartialModels.IRON_SPACE_SUIT_HELMET, air);
+		// TODO: SuperByteBuffer/CachedBuffers removed in Create 6.0 - need new rendering approach
 		
 		ms.pushPose();
 		
@@ -56,9 +56,7 @@ public class IronSpaceSuitLayerRenderer <T extends LivingEntity, M extends Entit
 		ms.translate(0.5, 1.45, -0.5);
 		ms.scale(-1, -1, 1);
 		
-		helmet.forEntityRender()
-		.light(light)
-		.renderInto(ms, buffer.getBuffer(renderType));
+		// TODO: Implement helmet rendering with Create 6.0 API
 
 		ms.popPose();
 	}
@@ -66,8 +64,9 @@ public class IronSpaceSuitLayerRenderer <T extends LivingEntity, M extends Entit
 	public static void registerOnAll(EntityRenderDispatcher renderManager) {
 		for (EntityRenderer<? extends Player> renderer : renderManager.getSkinMap().values())
 			registerOn(renderer);
-		for (EntityRenderer<?> renderer : renderManager.renderers.values())
-			registerOn(renderer);
+		// TODO: renderers map is private in 1.21.1; use EntityRenderersEvent.AddLayers event instead
+		// for (EntityRenderer<?> renderer : renderManager.renderers.values())
+		// 	registerOn(renderer);
 	}
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })

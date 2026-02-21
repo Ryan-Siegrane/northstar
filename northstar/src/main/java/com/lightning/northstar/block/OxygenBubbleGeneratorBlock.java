@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.lightning.northstar.block.entity.OxygenBubbleGeneratorBlockEntity;
-import com.simibubi.create.foundation.utility.worldWrappers.WrappedWorld;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +15,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -31,6 +31,13 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
 public class OxygenBubbleGeneratorBlock extends BaseEntityBlock{
+	public static final MapCodec<OxygenBubbleGeneratorBlock> CODEC = simpleCodec(OxygenBubbleGeneratorBlock::new);
+
+	@Override
+	protected MapCodec<? extends OxygenBubbleGeneratorBlock> codec() {
+		return CODEC;
+	}
+
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -52,7 +59,7 @@ public class OxygenBubbleGeneratorBlock extends BaseEntityBlock{
 	
 
 	public void setPlacedBy(Level pLevel, BlockPos pPos, BlockState pState, @Nullable LivingEntity pPlacer, ItemStack pStack) {
-	      if (pStack.hasCustomHoverName()) {
+	      if (pStack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
 	         BlockEntity blockentity = pLevel.getBlockEntity(pPos);
 	         if (blockentity instanceof BeaconBlockEntity) {
 	            ((BeaconBlockEntity)blockentity).setCustomName(pStack.getHoverName());
@@ -90,12 +97,11 @@ public class OxygenBubbleGeneratorBlock extends BaseEntityBlock{
 	
 	
 	protected void blockUpdate(BlockState state, LevelAccessor worldIn, BlockPos pos) {
-		if (worldIn instanceof WrappedWorld)
-			return;
+		// No-op: WrappedWorld no longer exists in Create 6.
 	}
 	
 	
-	public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
+	public boolean isPathfindable(BlockState pState, PathComputationType pType) {
 	     return false;
 	}
 }

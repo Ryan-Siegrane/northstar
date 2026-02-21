@@ -4,13 +4,12 @@ import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.lightning.northstar.world.dimension.NorthstarPlanets;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.gui.ScreenOpener;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -36,7 +35,7 @@ public class TemperatureRegulatorBlock extends HorizontalKineticBlock implements
 	}
 	
 	@Override
-	public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+	public InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, BlockHitResult pHit) {
 		BlockEntity entity = pLevel.getBlockEntity(pPos);
 		if (entity instanceof TemperatureRegulatorBlockEntity) {
 			if (pLevel.isClientSide) {
@@ -47,7 +46,7 @@ public class TemperatureRegulatorBlock extends HorizontalKineticBlock implements
 			}
 			return InteractionResult.CONSUME;
 		}
-		return InteractionResult.sidedSuccess(pLevel.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
@@ -87,7 +86,7 @@ public class TemperatureRegulatorBlock extends HorizontalKineticBlock implements
 	@OnlyIn(value = Dist.CLIENT)
 	protected void displayScreen(TemperatureRegulatorBlockEntity be, Player player) {
 		if (player instanceof LocalPlayer)
-			ScreenOpener.open(new TemperatureRegulatorScreen(be));
+			Minecraft.getInstance().setScreen(new TemperatureRegulatorScreen(be));
 	}
 	
 	

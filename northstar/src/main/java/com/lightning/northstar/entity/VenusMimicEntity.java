@@ -1,7 +1,6 @@
 package com.lightning.northstar.entity;
 
 import java.util.EnumSet;
-import java.util.UUID;
 import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
@@ -13,6 +12,7 @@ import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -42,22 +42,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimationTickable {
+public class VenusMimicEntity extends Monster implements GeoAnimatable {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-	private static final UUID SPEED_MODIFIER_ATTACKING_UUID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.2D, AttributeModifier.Operation.ADDITION);
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(ResourceLocation.fromNamespaceAndPath("northstar", "attacking_speed_boost"), 0.2D, AttributeModifier.Operation.ADD_VALUE);
 	private int attackTick;
 	private int hideTick;
 	private int ignoreHideTimer = 0;
@@ -78,24 +73,24 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 	private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
 		if(this.attackTick > 0) {
 			this.attackTick--;
-			event.getController().setAnimation(new RawAnimation().addAnimation("mimic_bite", EDefaultLoopTypes.PLAY_ONCE));
+			event.getController().setAnimation(RawAnimation.begin().thenPlay("mimic_bite"));
 		}else if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F) && !attacking) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("mimic_walk", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("mimic_walk"));
 		}else if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F) && attacking) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("mimic_run", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("mimic_run"));
 		}else if (hiding && hideTick > 0) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("mimic_hide", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("mimic_hide"));
 		} else if (hiding) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("mimic_hide_idle", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("mimic_hide_idle"));
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("mimic_idle", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("mimic_idle"));
 		}
 		return PlayState.CONTINUE;
 	}
 	
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<VenusMimicEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<VenusMimicEntity>(this, "controller", 2, this::predicate));
 		
 	}
 	@Override
@@ -134,7 +129,7 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 	public void tick() {
 		super.tick();
 		if(!deepCheck) {
-			if(level.getBlockState(blockPosition().below()).is(NorthstarBlocks.VENUS_DEEP_STONE.get()) || level.getBlockState(blockPosition().below()).is(AllPaletteStoneTypes.SCORCHIA.getBaseBlock().get())) {
+			if(level().getBlockState(blockPosition().below()).is(NorthstarBlocks.VENUS_DEEP_STONE.get()) || level().getBlockState(blockPosition().below()).is(AllPaletteStoneTypes.SCORCHIA.getBaseBlock().get())) {
 				isDeep = true;
 			}
 			deepCheck = true;
@@ -145,7 +140,7 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 				{
 					this.hiding = false;
 					this.ignoreHideTimer = 500;
-		    		this.level.broadcastEntityEvent(this, (byte)9);
+		    		this.level().broadcastEntityEvent(this, (byte)9);
 					this.targetSelector.enableControlFlag(Goal.Flag.MOVE);
 					this.targetSelector.enableControlFlag(Goal.Flag.LOOK);
 					this.targetSelector.enableControlFlag(Goal.Flag.JUMP);
@@ -157,20 +152,20 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 			}
 		}
 		
-		if(this.level.random.nextInt(250) == 0 && this.getTarget() == null && !hiding && !this.level.isClientSide) {
+		if(this.level().random.nextInt(250) == 0 && this.getTarget() == null && !hiding && !this.level().isClientSide) {
 			if(ignoreHideTimer <= 0) {
-	    		this.level.broadcastEntityEvent(this, (byte)8);
+	    		this.level().broadcastEntityEvent(this, (byte)8);
 				hiding = true; 
 				hideTick = 12;
 				this.setXRot(Mth.roundToward((int)this.getXRot(), 90));
 			}
 		}
-		if(hiding && this.level.random.nextInt(2000) == 0 && !this.level.isClientSide){
-    		this.level.broadcastEntityEvent(this, (byte)9);
+		if(hiding && this.level().random.nextInt(2000) == 0 && !this.level().isClientSide){
+    		this.level().broadcastEntityEvent(this, (byte)9);
 			this.ignoreHideTimer = 100;
 			hiding = false;
 		}
-		if (hiding && !this.level.isClientSide && this.getTarget() != null) {
+		if (hiding && !this.level().isClientSide && this.getTarget() != null) {
 			this.targetSelector.disableControlFlag(Goal.Flag.MOVE);
 			this.targetSelector.disableControlFlag(Goal.Flag.LOOK);
 			this.targetSelector.disableControlFlag(Goal.Flag.JUMP);
@@ -188,7 +183,7 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 			this.setYBodyRot(0);
 			this.setYHeadRot(0);
 			hideTick--;
-		}else if (hiding && this.level.isClientSide) {
+		}else if (hiding && this.level().isClientSide) {
 			this.targetSelector.disableControlFlag(Goal.Flag.MOVE);
 			this.targetSelector.disableControlFlag(Goal.Flag.LOOK);
 			this.targetSelector.disableControlFlag(Goal.Flag.JUMP);
@@ -208,16 +203,16 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 	protected void customServerAiStep() {
 	      AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
 	      if (this.getTarget() != null && !this.hiding) {
-	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
 	            attributeinstance.addTransientModifier(SPEED_MODIFIER_ATTACKING);
 	            attacking = true;
-	    		this.level.broadcastEntityEvent(this, (byte)12);
+	    		this.level().broadcastEntityEvent(this, (byte)12);
 	         }
 
-	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
 	    	 attacking = false;
-	    	 this.level.broadcastEntityEvent(this, (byte)13);
-	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING);
+	    	 this.level().broadcastEntityEvent(this, (byte)13);
+	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING.id());
 	      }
 
 	      super.customServerAiStep();
@@ -237,10 +232,10 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 	}
 	@Override
 	public boolean doHurtTarget(Entity pEntity) {
-		this.level.broadcastEntityEvent(this, (byte)4);
+		this.level().broadcastEntityEvent(this, (byte)4);
 		this.hiding = false;
 		this.ignoreHideTimer = 1200;
-		this.level.broadcastEntityEvent(this, (byte)9);
+		this.level().broadcastEntityEvent(this, (byte)9);
 		this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
 		return super.doHurtTarget(pEntity);
 	}
@@ -301,10 +296,10 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 		if (this.isInvulnerableTo(pSource)) {
 			return false;
 		} else {
-			if(!this.level.isClientSide && this.hiding) {
+			if(!this.level().isClientSide && this.hiding) {
 				this.hiding = false;
 				this.ignoreHideTimer = 1200;
-	    		this.level.broadcastEntityEvent(this, (byte)9);
+	    		this.level().broadcastEntityEvent(this, (byte)9);
 			}
 			
 			return super.hurt(pSource, pAmount);
@@ -313,13 +308,13 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 	
 	boolean isLookingAtMe(Player pPlayer) {
@@ -395,7 +390,7 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 		}
 
 		public boolean canUse() {
-			this.pendingTarget = this.mimic.level.getNearestPlayer(this.startAggroTargetConditions, this.mimic);
+			this.pendingTarget = this.mimic.level().getNearestPlayer(this.startAggroTargetConditions, this.mimic);
 			return this.pendingTarget != null;
 		}
 
@@ -415,7 +410,6 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 					return false;
 				} else {
 					stareTimer = Mth.clamp(stareTimer + 1, 0, 120);
-					System.out.println(stareTimer);
 					if(stareTimer >= 32) {
 						this.mimic.lookAt(this.pendingTarget, 10.0F, 10.0F);
 						return true;
@@ -436,13 +430,12 @@ public class VenusMimicEntity extends Monster implements GeoAnimatable, IAnimati
 			if (this.pendingTarget != null) {
 				if (!this.mimic.isLookingAtMe(this.pendingTarget)) {
 					stareTimer = Mth.clamp(stareTimer, 0, stareTimer - 1);
-					System.out.println(stareTimer);
 				}
 				if (--this.aggroTime <= 0) {
 					if(!this.mimic.hiding) {
 					this.mimic.hiding = true;
 					this.mimic.hideTick = 12;
-					this.mimic.level.broadcastEntityEvent(mimic, (byte) 8);}
+					this.mimic.level().broadcastEntityEvent(mimic, (byte) 8);}
 					this.pendingTarget = null;
 					super.start();
 				}

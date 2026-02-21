@@ -1,7 +1,7 @@
 package com.lightning.northstar.particle;
 
 import com.simibubi.create.content.equipment.bell.BasicParticleData;
-import net.createmod.catnip.utility.VecHelper;
+import net.createmod.catnip.math.VecHelper;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -52,7 +52,7 @@ public class DustCloudParticle extends SimpleAnimatedParticle {
 	
 	@Override
 	public int getLightColor(float partialTick) {
-		BlockPos blockpos = new BlockPos(this.x, this.y, this.z);
+		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
 		return this.level.isLoaded(blockpos) ? LevelRenderer.getLightColor(level, blockpos) : 0;
 	}
 	

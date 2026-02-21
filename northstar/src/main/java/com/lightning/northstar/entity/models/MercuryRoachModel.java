@@ -8,11 +8,12 @@ import com.lightning.northstar.entity.MoonLunargradeEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.core.processor.IBone;
-import software.bernie.geckolib.model.AnimatedTickingGeoModel;
-import software.bernie.geckolib.model.provider.data.EntityModelData;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.model.data.EntityModelData;
 
-public class MercuryRoachModel extends AnimatedTickingGeoModel<MercuryRoachEntity> {
+public class MercuryRoachModel extends GeoModel<MercuryRoachEntity> {
 	@Override
 	public ResourceLocation getAnimationResource(MercuryRoachEntity entity) {
 		return NorthstarEntityResources.ROACH_ANIMATIONS;
@@ -28,14 +29,14 @@ public class MercuryRoachModel extends AnimatedTickingGeoModel<MercuryRoachEntit
 		return NorthstarEntityResources.ROACH_TEXTURE;
 	}
 	@Override
-	public void setCustomAnimations(MercuryRoachEntity animatable, int instanceId, AnimationState AnimationState) {
-		super.setCustomAnimations(animatable, instanceId, AnimationState);
-		IBone head = this.getAnimationProcessor().getBone("neck");
+	public void setCustomAnimations(MercuryRoachEntity animatable, long instanceId, AnimationState<MercuryRoachEntity> animationState) {
+		super.setCustomAnimations(animatable, instanceId, animationState);
+		GeoBone head = this.getBone("neck").orElse(null);
 
-		EntityModelData extraData = (EntityModelData) AnimationState.getExtraDataOfType(EntityModelData.class).get(0);
+		EntityModelData extraData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
 		if (head != null) {
-			head.setRotationX(extraData.headPitch * Mth.DEG_TO_RAD);
-			head.setRotationY(extraData.netHeadYaw * Mth.DEG_TO_RAD);
+			head.setRotX(extraData.headPitch() * Mth.DEG_TO_RAD);
+			head.setRotY(extraData.netHeadYaw() * Mth.DEG_TO_RAD);
 		}
 	}
 }

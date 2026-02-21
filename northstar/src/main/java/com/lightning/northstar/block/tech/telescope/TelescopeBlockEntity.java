@@ -12,11 +12,12 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -78,27 +79,30 @@ public class TelescopeBlockEntity extends SmartBlockEntity implements MenuProvid
     		if (item == Items.PAPER) {
     			flag = true;
     			paperslot = p;}}
-    	System.out.println(flag);
+
     	if (flag == false) {return;}
     	ItemStack paper = inv.getItem(paperslot);
     	paper.setCount(paper.getCount() - 1);
-    	inv.player.level.playSound((Player) null, inv.player.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+    	inv.player.level().playSound((Player) null, inv.player.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
         ItemStack itemstack = new ItemStack(NorthstarItems.ASTRONOMICAL_READING.get(), 1);
-        itemstack.setHoverName(Component.translatable("item.northstar.reading_" + name).setStyle(Style.EMPTY.withColor(ChatFormatting.WHITE).withItalic(false)));
-        CompoundTag tag = itemstack.getOrCreateTagElement("Planet");
-        tag.putString("name", name);
+        itemstack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.northstar.reading_" + name).setStyle(Style.EMPTY.withColor(ChatFormatting.WHITE).withItalic(false)));
         int x = (int) NorthstarPlanets.getPlanetX(name);
         int y = (int) NorthstarPlanets.getPlanetY(name);
-        ListTag poob = new ListTag();
-        poob.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "X: " + x).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
-        poob.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal( "Y: " + y).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false))).toString())); 
-        itemstack.getOrCreateTagElement("display").put("Lore", poob);
-        CompoundTag tag1 = itemstack.getOrCreateTagElement("planetX");
-        tag1.putInt("value", (int) x);
-        CompoundTag tag2 = itemstack.getOrCreateTagElement("planetY");
-        tag2.putInt("value", (int) y);
+        CompoundTag customTag = new CompoundTag();
+        CompoundTag planetTag = new CompoundTag();
+        planetTag.putString("name", name);
+        customTag.put("Planet", planetTag);
+        CompoundTag planetXTag = new CompoundTag();
+        planetXTag.putInt("value", x);
+        customTag.put("planetX", planetXTag);
+        CompoundTag planetYTag = new CompoundTag();
+        planetYTag.putInt("value", y);
+        customTag.put("planetY", planetYTag);
+        itemstack.set(DataComponents.CUSTOM_DATA, CustomData.of(customTag));
+        Component loreX = Component.literal("X: " + x).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
+        Component loreY = Component.literal("Y: " + y).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false));
+        itemstack.set(DataComponents.LORE, new ItemLore(List.of(loreX, loreY)));
         level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), itemstack));}
-    	System.out.println(inv);
     }
     
     public static void tick(Level level, BlockPos pos, BlockState state, TelescopeBlockEntity pEntity) {

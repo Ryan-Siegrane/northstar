@@ -6,11 +6,12 @@ import com.lightning.northstar.entity.MarsCobraEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.core.processor.IBone;
-import software.bernie.geckolib.model.AnimatedTickingGeoModel;
-import software.bernie.geckolib.model.provider.data.EntityModelData;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.model.data.EntityModelData;
 
-public class MarsCobraModel extends AnimatedTickingGeoModel<MarsCobraEntity> {
+public class MarsCobraModel extends GeoModel<MarsCobraEntity> {
 	@Override
 	public ResourceLocation getAnimationResource(MarsCobraEntity entity) {
 		return NorthstarEntityResources.COBRA_ANIMATIONS;
@@ -25,17 +26,16 @@ public class MarsCobraModel extends AnimatedTickingGeoModel<MarsCobraEntity> {
 	public ResourceLocation getTextureResource(MarsCobraEntity entity) {
 		return NorthstarEntityResources.COBRA_TEXTURE;
 	}
-	@SuppressWarnings("unchecked")
 	@Override
-	public void setCustomAnimations(MarsCobraEntity animatable, int instanceId, AnimationState AnimationState) {
-		super.setCustomAnimations(animatable, instanceId, AnimationState);
-		IBone head = this.getAnimationProcessor().getBone("head");
+	public void setCustomAnimations(MarsCobraEntity animatable, long instanceId, AnimationState<MarsCobraEntity> animationState) {
+		super.setCustomAnimations(animatable, instanceId, animationState);
+		GeoBone head = this.getBone("head").orElse(null);
 
-		EntityModelData extraData = (EntityModelData) AnimationState.getExtraDataOfType(EntityModelData.class).get(0);
+		EntityModelData extraData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
 		if (head != null) {
-			head.setRotationX((extraData.headPitch * -Mth.DEG_TO_RAD));
-			head.setRotationY(extraData.netHeadYaw * Mth.DEG_TO_RAD);
-//			head.setRotationZ((extraData.netHeadYaw * Mth.DEG_TO_RAD));
+			head.setRotX((extraData.headPitch() * -Mth.DEG_TO_RAD));
+			head.setRotY(extraData.netHeadYaw() * Mth.DEG_TO_RAD);
+//			head.setRotZ((extraData.netHeadYaw() * Mth.DEG_TO_RAD));
 		}
 	}
 }

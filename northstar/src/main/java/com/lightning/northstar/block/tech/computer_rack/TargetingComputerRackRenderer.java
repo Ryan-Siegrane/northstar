@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsBlock;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
-import com.simibubi.create.foundation.render.CachedBufferer;
+import net.createmod.catnip.render.CachedBuffers;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -33,42 +33,42 @@ public class TargetingComputerRackRenderer extends SmartBlockEntityRenderer<Targ
 		
 		if(!be.container.getItem(0).isEmpty()) {
 		ms.pushPose();
-		CachedBufferer.partialFacing(NorthstarPartialModels.CPU1, blockState, facing)
+		CachedBuffers.partialFacing(NorthstarPartialModels.CPU1, blockState, facing)
 			.light(light)
 			.renderInto(ms, vc);
 		ms.popPose();}
 		
 		if(!be.container.getItem(1).isEmpty()) {
 		ms.pushPose();
-		CachedBufferer.partialFacing(NorthstarPartialModels.CPU2, blockState, facing)
+		CachedBuffers.partialFacing(NorthstarPartialModels.CPU2, blockState, facing)
 			.light(light)
 			.renderInto(ms, vc);
 		ms.popPose();}
 		
 		if(!be.container.getItem(2).isEmpty()) {
 		ms.pushPose();
-		CachedBufferer.partialFacing(NorthstarPartialModels.CPU3, blockState, facing)
+		CachedBuffers.partialFacing(NorthstarPartialModels.CPU3, blockState, facing)
 			.light(light)
 			.renderInto(ms, vc);
 		ms.popPose();}
 		
 		if(!be.container.getItem(3).isEmpty()) {
 		ms.pushPose();
-		CachedBufferer.partialFacing(NorthstarPartialModels.CPU4, blockState, facing)
+		CachedBuffers.partialFacing(NorthstarPartialModels.CPU4, blockState, facing)
 			.light(light)
 			.renderInto(ms, vc);
 		ms.popPose();}
 		
 		if(!be.container.getItem(4).isEmpty()) {
 		ms.pushPose();
-		CachedBufferer.partialFacing(NorthstarPartialModels.CPU5, blockState, facing)
+		CachedBuffers.partialFacing(NorthstarPartialModels.CPU5, blockState, facing)
 			.light(light)
 			.renderInto(ms, vc);
 		ms.popPose();}
 		  
 		if(!be.container.getItem(5).isEmpty()) {
 		ms.pushPose();
-		CachedBufferer.partialFacing(NorthstarPartialModels.CPU6, blockState, facing)
+		CachedBuffers.partialFacing(NorthstarPartialModels.CPU6, blockState, facing)
 			.light(light)
 			.renderInto(ms, vc);
 		ms.popPose();}

@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.lightning.northstar.block.NorthstarTechBlocks;
+import com.lightning.northstar.util.NbtCompat;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
@@ -50,11 +51,13 @@ public class CompassMixin {
 			ItemStack itemstack = pContext.getItemInHand();
 			boolean flag = !player.getAbilities().instabuild && itemstack.getCount() == 1;
 			if (flag) {
-				addLodestoneTags(level.dimension(), blockpos, itemstack.getOrCreateTag());
+				CompoundTag flagTag = NbtCompat.getOrCreateTag(itemstack);
+				addLodestoneTags(level.dimension(), blockpos, flagTag);
+				NbtCompat.setTag(itemstack, flagTag);
 			} else {
 				ItemStack itemstack1 = new ItemStack(Items.COMPASS, 1);
-				CompoundTag compoundtag = itemstack.hasTag() ? itemstack.getTag().copy() : new CompoundTag();
-				itemstack1.setTag(compoundtag);
+				CompoundTag compoundtag = NbtCompat.hasTag(itemstack) ? NbtCompat.getTag(itemstack).copy() : new CompoundTag();
+				NbtCompat.setTag(itemstack1, compoundtag);
 				if (!player.getAbilities().instabuild) {
 					itemstack.shrink(1);
 				}
@@ -73,16 +76,19 @@ public class CompassMixin {
     private void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pItemSlot, boolean pIsSelected, CallbackInfo info) {
 		if (!pLevel.isClientSide) {
 			if (isLodestoneCompass2(pStack)) {
-				CompoundTag compoundtag = pStack.getOrCreateTag();
+				CompoundTag compoundtag = NbtCompat.getOrCreateTag(pStack);
 				if (compoundtag.contains("LodestoneTracked") && !compoundtag.getBoolean("LodestoneTracked")) {
 					return;
 				}
 
 				Optional<ResourceKey<Level>> optional = getLodestoneDimension2(compoundtag);
 				if (optional.isPresent() && optional.get() == pLevel.dimension() && compoundtag.contains("LodestonePos")) {
-					BlockPos blockpos = NbtUtils.readBlockPos(compoundtag.getCompound("LodestonePos"));
-					if (pLevel.isInWorldBounds(blockpos) && ((ServerLevel)pLevel).getBlockState(blockpos).is(NorthstarTechBlocks.ROCKET_STATION.get())) {
-						info.cancel();
+					Optional<BlockPos> optPos = NbtUtils.readBlockPos(compoundtag, "LodestonePos");
+					if (optPos.isPresent()) {
+						BlockPos blockpos = optPos.get();
+						if (pLevel.isInWorldBounds(blockpos) && ((ServerLevel)pLevel).getBlockState(blockpos).is(NorthstarTechBlocks.ROCKET_STATION.get())) {
+							info.cancel();
+						}
 					}
 				}
 			}
@@ -95,8 +101,10 @@ public class CompassMixin {
 		if (flag && flag1) {
 			Optional<ResourceKey<Level>> optional = getLodestoneDimension2(p_220022_);
 	         if (optional.isPresent()) {
-	        	 BlockPos blockpos = NbtUtils.readBlockPos(p_220022_.getCompound("LodestonePos"));
-	        	 return GlobalPos.of(optional.get(), blockpos);
+	        	 Optional<BlockPos> optPos = NbtUtils.readBlockPos(p_220022_, "LodestonePos");
+	        	 if (optPos.isPresent()) {
+	        		 return GlobalPos.of(optional.get(), optPos.get());
+	        	 }
 	         }
 		}
 		return null;
@@ -106,7 +114,7 @@ public class CompassMixin {
 	}
 	
 	private static boolean isLodestoneCompass2(ItemStack pStack) {
-		CompoundTag compoundtag = pStack.getTag();
+		CompoundTag compoundtag = NbtCompat.getTag(pStack);
 		return compoundtag != null && (compoundtag.contains("LodestoneDimension") || compoundtag.contains("LodestonePos"));
 	}
 

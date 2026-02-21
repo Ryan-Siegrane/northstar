@@ -1,10 +1,7 @@
 package com.lightning.northstar.particle;
 
-import java.util.Locale;
-
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
 
@@ -12,36 +9,27 @@ import net.minecraft.client.particle.ParticleEngine.SpriteParticleRegistration;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 public class DustCloudParticleData implements ParticleOptions, ICustomParticleDataWithSprite<DustCloudParticleData>  {
 	
-	public static final Codec<DustCloudParticleData> CODEC = RecordCodecBuilder.create(i -> 
+	public static final MapCodec<DustCloudParticleData> CODEC = RecordCodecBuilder.mapCodec(i -> 
 	i.group(
 		Codec.INT.fieldOf("x").forGetter(p -> p.posX),
 		Codec.INT.fieldOf("y").forGetter(p -> p.posY),
 		Codec.INT.fieldOf("z").forGetter(p -> p.posZ))
 	.apply(i, DustCloudParticleData::new));
-	
-	@SuppressWarnings("deprecation")
-	public static final ParticleOptions.Deserializer<DustCloudParticleData> DESERIALIZER = new ParticleOptions.Deserializer<DustCloudParticleData>() {
-		public DustCloudParticleData fromCommand(ParticleType<DustCloudParticleData> particleTypeIn, StringReader reader)
-				throws CommandSyntaxException {
-			reader.expect(' ');
-			int x = reader.readInt();
-			reader.expect(' ');
-			int y = reader.readInt();
-			reader.expect(' ');
-			int z = reader.readInt();
-			return new DustCloudParticleData(x, y, z);
-		}
 
-		public DustCloudParticleData fromNetwork(ParticleType<DustCloudParticleData> particleTypeIn, FriendlyByteBuf buffer) {
-			return new DustCloudParticleData(buffer.readInt(), buffer.readInt(), buffer.readInt());
-		}
-	};
+	public static final StreamCodec<RegistryFriendlyByteBuf, DustCloudParticleData> STREAM_CODEC = StreamCodec.composite(
+		ByteBufCodecs.INT, p -> p.posX,
+		ByteBufCodecs.INT, p -> p.posY,
+		ByteBufCodecs.INT, p -> p.posZ,
+		DustCloudParticleData::new
+	);
 	
 	
 	final int posX;
@@ -69,26 +57,13 @@ public class DustCloudParticleData implements ParticleOptions, ICustomParticleDa
 	}
 	
 	@Override
-	public void writeToNetwork(FriendlyByteBuf buffer) {
-		buffer.writeInt(posX);
-		buffer.writeInt(posY);
-		buffer.writeInt(posZ);
-	}
-	
-	@Override
-	public String writeToString() {
-		return String.format(Locale.ROOT, "%s %d %d %d", NorthstarParticles.DUST_CLOUD.parameter(), posX, posY, posZ);
+	public MapCodec<DustCloudParticleData> getCodec(ParticleType<DustCloudParticleData> type) {
+		return CODEC;
 	}
 
-	@SuppressWarnings("deprecation")
 	@Override
-	public Deserializer<DustCloudParticleData> getDeserializer() {
-		return DESERIALIZER;
-	}
-	
-	@Override
-	public Codec<DustCloudParticleData> getCodec(ParticleType<DustCloudParticleData> type) {
-		return CODEC;
+	public StreamCodec<? super RegistryFriendlyByteBuf, DustCloudParticleData> getStreamCodec() {
+		return STREAM_CODEC;
 	}
 	@Override
 	@OnlyIn(Dist.CLIENT)

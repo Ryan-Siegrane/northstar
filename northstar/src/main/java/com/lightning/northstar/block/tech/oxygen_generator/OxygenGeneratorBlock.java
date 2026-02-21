@@ -29,7 +29,6 @@ public class OxygenGeneratorBlock extends HorizontalKineticBlock implements IBE<
 	}	
 	@Override
 	public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-		System.out.println("BIG STEVE IS REAL");
 		if (!pState.is(pNewState.getBlock())) {
 			BlockEntity blockentity = pLevel.getBlockEntity(pPos);
 			if (blockentity instanceof OxygenGeneratorBlockEntity) {
@@ -47,7 +46,7 @@ public class OxygenGeneratorBlock extends HorizontalKineticBlock implements IBE<
 	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
 		return face == Direction.DOWN;
 	}
-	public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
+	public boolean isPathfindable(BlockState pState, PathComputationType pType) {
 	     return false;
 	}
 	public RenderShape getRenderShape(BlockState pState) {

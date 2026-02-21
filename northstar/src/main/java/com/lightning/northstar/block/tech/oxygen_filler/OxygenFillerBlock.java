@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -30,10 +29,9 @@ public class OxygenFillerBlock extends HorizontalKineticBlock implements IBE<Oxy
 	
 	@SuppressWarnings("deprecation")
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand,
+	public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player,
 		BlockHitResult hit) {
-		ItemStack heldItem = player.getItemInHand(hand);
-		System.out.println(heldItem);
+		ItemStack heldItem = player.getMainHandItem();
 
 		return onBlockEntityUse(world, pos, be -> {
 			ItemStack mainItemStack = be.container.getItem(0);

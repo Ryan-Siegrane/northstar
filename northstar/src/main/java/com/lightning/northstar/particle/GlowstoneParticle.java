@@ -1,7 +1,7 @@
 package com.lightning.northstar.particle;
 
 import com.simibubi.create.content.equipment.bell.BasicParticleData;
-import net.createmod.catnip.utility.VecHelper;
+import net.createmod.catnip.math.VecHelper;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;

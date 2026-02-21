@@ -6,11 +6,12 @@ import com.lightning.northstar.entity.VenusVultureEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.core.processor.IBone;
-import software.bernie.geckolib.model.AnimatedTickingGeoModel;
-import software.bernie.geckolib.model.provider.data.EntityModelData;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.model.data.EntityModelData;
 
-public class VenusVultureModel extends AnimatedTickingGeoModel<VenusVultureEntity> {
+public class VenusVultureModel extends GeoModel<VenusVultureEntity> {
 	@Override
 	public ResourceLocation getAnimationResource(VenusVultureEntity entity) {
 		return NorthstarEntityResources.VULTURE_ANIMATIONS;
@@ -26,20 +27,20 @@ public class VenusVultureModel extends AnimatedTickingGeoModel<VenusVultureEntit
 		return NorthstarEntityResources.VULTURE_TEXTURE;
 	}
 	@Override
-	public void setCustomAnimations(VenusVultureEntity animatable, int instanceId, AnimationState AnimationState) {
-		super.setCustomAnimations(animatable, instanceId, AnimationState);
-		IBone neck = this.getAnimationProcessor().getBone("neck");
-		IBone head = this.getAnimationProcessor().getBone("head");
+	public void setCustomAnimations(VenusVultureEntity animatable, long instanceId, AnimationState<VenusVultureEntity> animationState) {
+		super.setCustomAnimations(animatable, instanceId, animationState);
+		GeoBone neck = this.getBone("neck").orElse(null);
+		GeoBone head = this.getBone("head").orElse(null);
 
-		EntityModelData extraData = (EntityModelData) AnimationState.getExtraDataOfType(EntityModelData.class).get(0);
+		EntityModelData extraData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
 		if(animatable.isFlying()) {
 			if (neck != null) {
-				neck.setRotationX(extraData.headPitch * -Mth.DEG_TO_RAD);
-				neck.setRotationY(extraData.netHeadYaw * Mth.DEG_TO_RAD);
+				neck.setRotX(extraData.headPitch() * -Mth.DEG_TO_RAD);
+				neck.setRotY(extraData.netHeadYaw() * Mth.DEG_TO_RAD);
 			}
 		}else {
-			head.setRotationX(((extraData.headPitch + 90) * -Mth.DEG_TO_RAD));
-			head.setRotationZ(-((extraData.netHeadYaw) * Mth.DEG_TO_RAD));
+			head.setRotX(((extraData.headPitch() + 90) * -Mth.DEG_TO_RAD));
+			head.setRotZ(-((extraData.netHeadYaw()) * Mth.DEG_TO_RAD));
 		}
 	}
 }

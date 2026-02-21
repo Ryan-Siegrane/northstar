@@ -21,7 +21,6 @@ public class StructureFeature extends Feature<StructureFeatureConfig>  {
 		super(pCodec);
 	}
 	public boolean place(FeaturePlaceContext<StructureFeatureConfig> pContext) {
-		System.out.println(pContext.origin());
 		RandomSource randomsource = pContext.random();
 		WorldGenLevel worldgenlevel = pContext.level();
 		BlockPos blockpos = pContext.origin();
@@ -41,7 +40,6 @@ public class StructureFeature extends Feature<StructureFeatureConfig>  {
 		BlockPos blockpos2 = structuretemplate.getZeroPositionWithTransform(blockpos1.atY(blockpos1.getY() - config.verticalOffset), Mirror.NONE, rotation);
 		
 		structuretemplate.placeInWorld(worldgenlevel, blockpos2, blockpos2, structureplacesettings, randomsource, 4);
-		System.out.println(structuretemplate.placeInWorld(worldgenlevel, blockpos2, blockpos2, structureplacesettings, randomsource, 4));
 		return true;
 	      
 	}

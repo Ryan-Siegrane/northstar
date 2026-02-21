@@ -20,24 +20,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MoonEelEntity extends Monster implements GeoAnimatable, IAnimationTickable{
+public class MoonEelEntity extends Monster implements GeoAnimatable {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
 	protected MoonEelEntity(EntityType<? extends Monster> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
-		this.maxUpStep = 1;
+		this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1);
 	}
 
 	protected void registerGoals() {
@@ -62,8 +58,8 @@ public class MoonEelEntity extends Monster implements GeoAnimatable, IAnimationT
 	}
 	
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 	
 	public static boolean eelSpawnRules(EntityType<MoonEelEntity> eel, LevelAccessor level, MobSpawnType spawntype, BlockPos pos, RandomSource rando) {
@@ -84,21 +80,21 @@ public class MoonEelEntity extends Monster implements GeoAnimatable, IAnimationT
 	
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<MoonEelEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<MoonEelEntity>(this, "controller", 2, this::predicate));
 	}
 	
 	private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
 		if (!(event.getLimbSwingAmount() > -0.05F && event.getLimbSwingAmount() < 0.05F)) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
 		}
 
 		return PlayState.CONTINUE;
 	}
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 }

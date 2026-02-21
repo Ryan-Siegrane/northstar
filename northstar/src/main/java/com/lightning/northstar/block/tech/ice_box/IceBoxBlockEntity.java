@@ -25,17 +25,17 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.item.SmartInventory;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
-import net.createmod.catnip.utility.lang.Components;
-import net.createmod.catnip.utility.Couple;
-import net.createmod.catnip.utility.IntAttached;
-import net.createmod.catnip.utility.lang.Lang;
-import net.createmod.catnip.utility.lang.LangBuilder;
-import net.createmod.catnip.utility.NBTHelper;
-import net.createmod.catnip.utility.VecHelper;
+import net.createmod.catnip.data.Couple;
+import net.createmod.catnip.data.IntAttached;
+import com.lightning.northstar.util.Lang;
+import net.createmod.catnip.lang.LangBuilder;
+import net.createmod.catnip.nbt.NBTHelper;
+import net.createmod.catnip.math.VecHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -43,6 +43,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -104,34 +106,38 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 	}
 	
 	@Override
-	protected void read(CompoundTag compound, boolean clientPacket) {
-		super.read(compound, clientPacket);
-		inputInventory.deserializeNBT(compound.getCompound("InputItems"));
-		outputInventory.deserializeNBT(compound.getCompound("OutputItems"));
+	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.read(compound, registries, clientPacket);
+		inputInventory.deserializeNBT(registries, compound.getCompound("InputItems"));
+		outputInventory.deserializeNBT(registries, compound.getCompound("OutputItems"));
 
 		if (!clientPacket)
 			return;
 
 		NBTHelper.iterateCompoundList(compound.getList("VisualizedItems", Tag.TAG_COMPOUND),
-			c -> visualizedOutputItems.add(IntAttached.with(OUTPUT_ANIMATION_TIME, ItemStack.of(c))));
+			c -> visualizedOutputItems.add(IntAttached.with(OUTPUT_ANIMATION_TIME, ItemStack.parseOptional(registries, c))));
 		NBTHelper.iterateCompoundList(compound.getList("VisualizedFluids", Tag.TAG_COMPOUND),
 			c -> visualizedOutputFluids
-				.add(IntAttached.with(OUTPUT_ANIMATION_TIME, FluidStack.loadFluidStackFromNBT(c))));
+				.add(IntAttached.with(OUTPUT_ANIMATION_TIME, FluidStack.parseOptional(registries, c))));
 	}
 
 	@Override
-	public void write(CompoundTag compound, boolean clientPacket) {
-		super.write(compound, clientPacket);
-		compound.put("InputItems", inputInventory.serializeNBT());
-		compound.put("OutputItems", outputInventory.serializeNBT());
+	public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(compound, registries, clientPacket);
+		compound.put("InputItems", inputInventory.serializeNBT(registries));
+		compound.put("OutputItems", outputInventory.serializeNBT(registries));
 		
 		if (!clientPacket)
 			return;
 
-		compound.put("VisualizedItems", NBTHelper.writeCompoundList(visualizedOutputItems, ia -> ia.getValue()
-			.serializeNBT()));
-		compound.put("VisualizedFluids", NBTHelper.writeCompoundList(visualizedOutputFluids, ia -> ia.getValue()
-			.writeToNBT(new CompoundTag())));
+		compound.put("VisualizedItems", NBTHelper.writeCompoundList(visualizedOutputItems, ia -> {
+			ItemStack stack = ia.getValue();
+			return stack.isEmpty() ? new CompoundTag() : (CompoundTag) stack.save(registries);
+		}));
+		compound.put("VisualizedFluids", NBTHelper.writeCompoundList(visualizedOutputFluids, ia -> {
+			FluidStack fluid = ia.getValue();
+			return fluid.isEmpty() ? new CompoundTag() : (CompoundTag) fluid.save(registries);
+		}));
 		visualizedOutputItems.clear();
 		visualizedOutputFluids.clear();
 	}
@@ -159,11 +165,11 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 			InvManipulationBehaviour inserter =
 				be == null ? null : BlockEntityBehaviour.get(level, be.getBlockPos(), InvManipulationBehaviour.TYPE);
 			IItemHandler targetInv = be == null ? null
-				: be.getCapability(Capabilities.ItemHandler.BLOCK, direction.getOpposite());
+				: level.getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), direction.getOpposite());
 			if (targetInv == null && inserter != null)
 				targetInv = inserter.getInventory();
 			IFluidHandler targetTank = be == null ? null
-				: be.getCapability(Capabilities.FluidHandler.BLOCK, direction.getOpposite());
+				: level.getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), direction.getOpposite());
 			boolean externalTankNotPresent = targetTank == null;
 
 			if (!outputItems.isEmpty() && targetInv == null)
@@ -343,7 +349,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 			inputInventory.clearSlot(0);
 			for (int roll = 0; roll < rolls; roll++) {
 				List<ItemStack> rolledResults = ((FreezingRecipe)currentRecipe)
-					.rollResults();
+					.rollResults(((FreezingRecipe)currentRecipe).getRollableResults(), level.random);
 				for (int i = 0; i < rolledResults.size(); i++) {
 					ItemStack stack = rolledResults.get(i);
 					ItemHelper.addToList(stack, list);
@@ -415,8 +421,8 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 		Lang.translate("gui.goggles.ice_box_contents")
 			.forGoggles(tooltip);
 
-		IItemHandlerModifiable items = itemCapability.orElse(new ItemStackHandler());
-		IFluidHandler fluids = fluidCapability.orElse(null);
+		IItemHandlerModifiable items = itemCapability;
+		IFluidHandler fluids = new CombinedTankWrapper(outputTank.getCapability(), inputTank.getCapability());
 		boolean isEmpty = true;
 
 		for (int i = 0; i < items.getSlots(); i++) {
@@ -424,7 +430,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 			if (stackInSlot.isEmpty())
 				continue;
 			Lang.text("")
-				.add(Components.translatable(stackInSlot.getDescriptionId())
+				.add(Component.translatable(stackInSlot.getDescriptionId())
 					.withStyle(ChatFormatting.GRAY))
 				.add(Lang.text(" x" + stackInSlot.getCount())
 					.style(ChatFormatting.GREEN))
@@ -471,7 +477,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 			int requiredFluid = 0;
 			for(Ingredient ingred : ((FreezingRecipe)recipe).getIngredients()) {
 				for(ItemStack item : ingred.getItems()) {
-					for(int i = 0; i > inputInventory.getContainerSize(); i++) {
+					for(int i = 0; i < inputInventory.getContainerSize(); i++) {
 						if(inputInventory.getItem(i) != null && inputInventory.getItem(i).getCount() >= item.getCount()) {
 							ingredAmount++;
 						}
@@ -481,7 +487,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 			}
 			for(SizedFluidIngredient ingred : ((FreezingRecipe)recipe).getFluidIngredients()) {
 				for(FluidStack item : ingred.getFluids()) {
-					for(int i = 0; i > inputTank.getTanks().length; i++) {
+					for(int i = 0; i < inputTank.getTanks().length; i++) {
 						if(inputTank.getPrimaryHandler().getFluid() != null && inputTank.getPrimaryHandler().getFluid().getFluid() == item.getFluid() 
 								&& inputTank.getPrimaryHandler().getFluidAmount() > item.getAmount()) {
 							fluidamount += item.getAmount();
@@ -514,7 +520,7 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 		if (isEmpty())
 			return matchingRecipes;
 		
-		IItemHandler availableItems = this.getCapability(Capabilities.ItemHandler.BLOCK, null);
+		IItemHandler availableItems = this.itemCapability;
 		if (availableItems == null)
 			return matchingRecipes;
 
@@ -526,8 +532,9 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 			.orElse(true))
 			return new ArrayList<>();
 		
-		List<Recipe<?>> list = RecipeFinder.get(getRecipeCacheKey(), level, this::matchStaticFilters);
+		List<RecipeHolder<? extends Recipe<?>>> list = RecipeFinder.get(getRecipeCacheKey(), level, this::matchStaticFilters);
 		return list.stream()
+			.map(holder -> (Recipe<?>) holder.value())
 			.filter(this::matchFreezingRecipe)
 			.sorted((r1, r2) -> r2.getIngredients()
 				.size()
@@ -538,15 +545,16 @@ public class IceBoxBlockEntity extends SmartBlockEntity implements IHaveGoggleIn
 	
 	
 	
-	protected <C extends Container> boolean matchStaticFilters(Recipe<C> recipe) {
-		return recipe.getType() == NorthstarRecipeTypes.FREEZING.getType();
+	protected boolean matchStaticFilters(RecipeHolder<? extends Recipe<?>> recipe) {
+		RecipeType<?> freezingType = NorthstarRecipeTypes.FREEZING.getType();
+		return recipe.value().getType() == freezingType;
 	}
 	
 	protected Object getRecipeCacheKey() {
 		return freezingRecipesKey;
 	}
 	
-	protected <C extends Container> boolean matchFreezingRecipe(Recipe<C> recipe) {
+	protected boolean matchFreezingRecipe(Recipe<?> recipe) {
 		if (recipe == null)
 			return false;
 		return FreezingRecipe.match(this, recipe);

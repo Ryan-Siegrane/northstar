@@ -26,25 +26,21 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MoonSnailEntity extends Monster implements GeoAnimatable, IAnimationTickable{
+public class MoonSnailEntity extends Monster implements GeoAnimatable {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 	int slimeTimer = this.random.nextInt(6000) + 6000;
 
 	protected MoonSnailEntity(EntityType<? extends Monster> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
-		this.maxUpStep = 1;
+		this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1);
 	}
 
 	protected void registerGoals() {
@@ -55,12 +51,12 @@ public class MoonSnailEntity extends Monster implements GeoAnimatable, IAnimatio
 	@Override
 	public void tick() {
 		super.tick();
-		if(this.isOnGround() && this.tickCount % 4 == 0) {
-			this.level.addParticle(new SnailSlimeParticleData(), this.getX(), this.getY() + 0.1, this.getZ(), 0.0D, 0.0D, 0.0D);
+		if(this.onGround() && this.tickCount % 4 == 0) {
+			this.level().addParticle(new SnailSlimeParticleData(), this.getX(), this.getY() + 0.1, this.getZ(), 0.0D, 0.0D, 0.0D);
 		}		
 		if(slimeTimer > 0) {
 			slimeTimer = Mth.clamp(slimeTimer, 0, slimeTimer - 1);
-		}else if (!this.level.isClientSide && !this.isDeadOrDying() && slimeTimer <= 0) {
+		}else if (!this.level().isClientSide && !this.isDeadOrDying() && slimeTimer <= 0) {
 			playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
 			spawnAtLocation(Items.SLIME_BALL);
 			gameEvent(GameEvent.ENTITY_PLACE);
@@ -84,8 +80,8 @@ public class MoonSnailEntity extends Monster implements GeoAnimatable, IAnimatio
 	}
 	
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 	
 	public static boolean snailSpawnRules(EntityType<MoonSnailEntity> snail, LevelAccessor level, MobSpawnType spawntype, BlockPos pos, RandomSource rando) {
@@ -106,14 +102,14 @@ public class MoonSnailEntity extends Monster implements GeoAnimatable, IAnimatio
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<MoonSnailEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<MoonSnailEntity>(this, "controller", 2, this::predicate));
 	}
 	
 	private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
 		if (!(event.getLimbSwingAmount() > -0.05F && event.getLimbSwingAmount() < 0.05F)) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
 		}
 
 		return PlayState.CONTINUE;
@@ -132,7 +128,7 @@ public class MoonSnailEntity extends Monster implements GeoAnimatable, IAnimatio
 	}
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 }

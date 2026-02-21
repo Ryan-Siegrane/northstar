@@ -3,6 +3,7 @@ package com.lightning.northstar.block.tech.astronomy_table;
 import com.lightning.northstar.Northstar;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphics;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -39,21 +40,21 @@ public class AstronomyTableScreen extends AbstractContainerScreen<AstronomyTable
 	      this.menu.removeSlotListener(this);
 	   }
 
-	   public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
-	      this.renderBackground(pPoseStack);
-	      super.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
+	   public void render(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+	      this.renderBackground(guiGraphics, pMouseX, pMouseY, pPartialTick);
+	      super.render(guiGraphics, pMouseX, pMouseY, pPartialTick);
 	      RenderSystem.disableBlend();
-	      this.renderFg(pPoseStack, pMouseX, pMouseY, pPartialTick);
-	      this.renderTooltip(pPoseStack, pMouseX, pMouseY);
+	      this.renderFg(guiGraphics, pMouseX, pMouseY, pPartialTick);
+	      this.renderTooltip(guiGraphics, pMouseX, pMouseY);
 	   }
 
-	   protected void renderFg(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
+	   protected void renderFg(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
 
 	   }
 	   
-	   protected void renderLabels(PoseStack pPoseStack, int pX, int pY) {
+	   protected void renderLabels(GuiGraphics guiGraphics, int pX, int pY) {
 		      RenderSystem.disableBlend();
-		      super.renderLabels(pPoseStack, pX, pY);
+		      super.renderLabels(guiGraphics, pX, pY);
 		         int j = 8453920;
 		         Component component = null;
 
@@ -62,23 +63,21 @@ public class AstronomyTableScreen extends AbstractContainerScreen<AstronomyTable
 		         if (this.menu.differentPlanets) {component = DIFFERENT_PLANETS_TEXT;}
 		         if (component != null) {
 		            int k = this.imageWidth - 8 - this.font.width(component) - 2;
-		            fill(pPoseStack, k - 2, 67, this.imageWidth - 8, 79, 1325400064);
-		            this.font.drawShadow(pPoseStack, component, (float)k, 69.0F, j);
+		            guiGraphics.fill(k - 2, 67, this.imageWidth - 8, 79, 1325400064);
+		            guiGraphics.drawString(this.font, component, k, 69, j);
 		         }
 		      
 	   }
 
 	   @SuppressWarnings("static-access")
-	protected void renderBg(PoseStack pPoseStack, float pPartialTick, int pX, int pY) {
-	      RenderSystem.setShader(GameRenderer::getPositionTexShader);
+	protected void renderBg(GuiGraphics guiGraphics, float pPartialTick, int pX, int pY) {
 	      RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-	      RenderSystem.setShaderTexture(0, this.TABLE_LOCATION);
 	      int i = (this.width - this.imageWidth) / 2;
 	      int j = (this.height - this.imageHeight) / 2;
-	      this.blit(pPoseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-	      this.blit(pPoseStack, i + 59, j + 20, 0, this.imageHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+	      guiGraphics.blit(TABLE_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
+	      guiGraphics.blit(TABLE_LOCATION, i + 59, j + 20, 0, this.imageHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
 	      if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem() || this.menu.getSlot(2).hasItem()) && !this.menu.getSlot(3).hasItem()) {
-	         this.blit(pPoseStack, i + 99, j + 45, this.imageWidth, 0, 28, 21);
+	         guiGraphics.blit(TABLE_LOCATION, i + 99, j + 45, this.imageWidth, 0, 28, 21);
 	      }
 
 	   }

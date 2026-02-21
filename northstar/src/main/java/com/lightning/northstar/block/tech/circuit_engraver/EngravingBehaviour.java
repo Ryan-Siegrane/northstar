@@ -10,9 +10,10 @@ import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackH
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createmod.catnip.utility.NBTHelper;
+import net.createmod.catnip.nbt.NBTHelper;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundSource;
@@ -57,7 +58,7 @@ public class EngravingBehaviour extends BeltProcessingBehaviour {
 	}
 
 
-	public <T extends SmartBlockEntity & EngravingBehaviourSpecifics> EngravingBehaviour(T be) {
+	public EngravingBehaviour(SmartBlockEntity be) {
 		super(be);
 		this.specifics = (EngravingBehaviourSpecifics) be;
 		mode = Mode.WORLD;
@@ -67,29 +68,29 @@ public class EngravingBehaviour extends BeltProcessingBehaviour {
 	}
 	
 	@Override
-	public void read(CompoundTag compound, boolean clientPacket) {
+	public void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		running = compound.getBoolean("Running");
 		mode = Mode.values()[compound.getInt("Mode")];
 		finished = compound.getBoolean("Finished");
 		prevRunningTicks = runningTicks = compound.getInt("Ticks");
-		super.read(compound, clientPacket);
+		super.read(compound, registries, clientPacket);
 
 		if (clientPacket) {
 			NBTHelper.iterateCompoundList(compound.getList("ParticleItems", Tag.TAG_COMPOUND),
-				c -> particleItems.add(ItemStack.of(c)));
+				c -> particleItems.add(ItemStack.parseOptional(registries, c)));
 		}
 	}
 
 	@Override
-	public void write(CompoundTag compound, boolean clientPacket) {
+	public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
 		compound.putBoolean("Running", running);
 		compound.putInt("Mode", mode.ordinal());
 		compound.putBoolean("Finished", finished);
 		compound.putInt("Ticks", runningTicks);
-		super.write(compound, clientPacket);
+		super.write(compound, registries, clientPacket);
 
 		if (clientPacket) {
-			compound.put("ParticleItems", NBTHelper.writeCompoundList(particleItems, ItemStack::serializeNBT));
+			compound.put("ParticleItems", NBTHelper.writeCompoundList(particleItems, item -> item.isEmpty() ? new CompoundTag() : (CompoundTag) item.save(registries)));
 			particleItems.clear();
 		}
 	}
@@ -132,7 +133,7 @@ public class EngravingBehaviour extends BeltProcessingBehaviour {
 
 					for (ItemEntity itemEntity : level.getEntitiesOfClass(ItemEntity.class,
 						new AABB(worldPosition.below()).deflate(.125f))) {
-						if (!itemEntity.isAlive() || !itemEntity.isOnGround())
+						if (!itemEntity.isAlive() || !itemEntity.onGround())
 							continue;
 						if (!specifics.tryProcessInWorld(itemEntity, true))
 							continue;
@@ -199,7 +200,7 @@ public class EngravingBehaviour extends BeltProcessingBehaviour {
 		for (Entity entity : level.getEntities(null, bb)) {
 			if (!(entity instanceof ItemEntity itemEntity))
 				continue;
-			if (!entity.isAlive() || !entity.isOnGround())
+			if (!entity.isAlive() || !entity.onGround())
 				continue;
 
 			entityScanCooldown = 0;

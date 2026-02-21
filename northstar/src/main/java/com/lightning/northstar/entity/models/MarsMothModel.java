@@ -6,11 +6,12 @@ import com.lightning.northstar.entity.MarsMothEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.core.processor.IBone;
-import software.bernie.geckolib.model.AnimatedTickingGeoModel;
-import software.bernie.geckolib.model.provider.data.EntityModelData;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.constant.DataTickets;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.model.data.EntityModelData;
 
-public class MarsMothModel extends AnimatedTickingGeoModel<MarsMothEntity> {
+public class MarsMothModel extends GeoModel<MarsMothEntity> {
 	@Override
 	public ResourceLocation getAnimationResource(MarsMothEntity entity) {
 		return NorthstarEntityResources.MOTH_ANIMATIONS;
@@ -26,14 +27,14 @@ public class MarsMothModel extends AnimatedTickingGeoModel<MarsMothEntity> {
 		return NorthstarEntityResources.MOTH_TEXTURE;
 	}
 	@Override
-	public void setCustomAnimations(MarsMothEntity animatable, int instanceId, AnimationState AnimationState) {
-		super.setCustomAnimations(animatable, instanceId, AnimationState);
-		IBone head = this.getAnimationProcessor().getBone("head");
+	public void setCustomAnimations(MarsMothEntity animatable, long instanceId, AnimationState<MarsMothEntity> animationState) {
+		super.setCustomAnimations(animatable, instanceId, animationState);
+		GeoBone head = this.getBone("head").orElse(null);
 
-		EntityModelData extraData = (EntityModelData) AnimationState.getExtraDataOfType(EntityModelData.class).get(0);
+		EntityModelData extraData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
 		if (head != null) {
-			head.setRotationX(extraData.headPitch * -Mth.DEG_TO_RAD);
-			head.setRotationY(extraData.netHeadYaw * Mth.DEG_TO_RAD);
+			head.setRotX(extraData.headPitch() * -Mth.DEG_TO_RAD);
+			head.setRotY(extraData.netHeadYaw() * Mth.DEG_TO_RAD);
 		}
 	}
 }

@@ -29,22 +29,22 @@ public class ItemEntityGravityMixin {
     public void northstar$tick(CallbackInfo ci) {
             Entity entity = (Entity) (Object) this;
             Vec3 velocity = entity.getDeltaMovement();
-            if (entity.getLevel().dimension() == NorthstarDimensions.MARS_DIM_KEY)
+            if (entity.level().dimension() == NorthstarDimensions.MARS_DIM_KEY)
             {PLANET_GRAV = MARS_GRAV;}else 
-            if (entity.getLevel().dimension() == NorthstarDimensions.MOON_DIM_KEY)
+            if (entity.level().dimension() == NorthstarDimensions.MOON_DIM_KEY)
             {PLANET_GRAV = MOON_GRAV;}else 
-            if (entity.getLevel().dimension() == NorthstarDimensions.VENUS_DIM_KEY)
+            if (entity.level().dimension() == NorthstarDimensions.VENUS_DIM_KEY)
             {PLANET_GRAV = VENUS_GRAV;}else 
-            if (entity.getLevel().dimension() == NorthstarDimensions.MERCURY_DIM_KEY)
+            if (entity.level().dimension() == NorthstarDimensions.MERCURY_DIM_KEY)
             {PLANET_GRAV = MERCURY_GRAV;}else 
-            if (entity.getLevel().dimension() == NorthstarDimensions.EARTH_ORBIT_DIM_KEY)
+            if (entity.level().dimension() == NorthstarDimensions.EARTH_ORBIT_DIM_KEY)
             {PLANET_GRAV = ORBIT_GRAV;}else 
             {PLANET_GRAV = EARTH_GRAV;}
             if (!entity.isNoGravity()) {
                 double newGrav = CONSTANT * PLANET_GRAV;
                 entity.setDeltaMovement(velocity.x(), velocity.y() + CONSTANT - newGrav, velocity.z());
             }
-            if (PLANET_GRAV == MARS_GRAV && entity.getLevel().getRainLevel(0) > 0 && entity.getLevel().getRawBrightness(entity.blockPosition(), 0) == 15 && !entity.isSpectator())
+            if (PLANET_GRAV == MARS_GRAV && entity.level().getRainLevel(0) > 0 && entity.level().getRawBrightness(entity.blockPosition(), 0) == 15 && !entity.isSpectator())
             {entity.setDeltaMovement(velocity.x() + 0.01, velocity.y(), velocity.z() - 0.01);}
     }
 

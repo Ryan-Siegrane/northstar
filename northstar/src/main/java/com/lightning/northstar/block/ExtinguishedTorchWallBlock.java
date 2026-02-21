@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
@@ -83,14 +82,14 @@ public class ExtinguishedTorchWallBlock extends Block{
 		BlockState blockstate = pLevel.getBlockState(blockpos);
 		return blockstate.isFaceSturdy(pLevel, blockpos, direction);
 	}
-	public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+	public InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
 		boolean fireflag = false;
-		if ((pPlayer.getItemInHand(pHand).getItem() == Items.FLINT_AND_STEEL || pPlayer.getItemInHand(pHand).getItem() == Items.FIRE_CHARGE) && OxygenStuff.hasOxygen(pPos,pLevel.dimension())) {
+		if ((pPlayer.getMainHandItem().getItem() == Items.FLINT_AND_STEEL || pPlayer.getMainHandItem().getItem() == Items.FIRE_CHARGE) && OxygenStuff.hasOxygen(pPos,pLevel.dimension())) {
 			fireflag = true;}
 		if (pPlayer.getAbilities().mayBuild && fireflag) {
 			pLevel.setBlock(pPos, Blocks.WALL_TORCH.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, pState.getValue(FACING)), 64);
 			pLevel.playSound(pPlayer, pPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, pLevel.getRandom().nextFloat() * 0.4F + 0.8F);
-			return InteractionResult.sidedSuccess(pLevel.isClientSide);
+			return InteractionResult.SUCCESS;
 		} else {
 			return InteractionResult.PASS;
 		}

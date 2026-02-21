@@ -8,7 +8,7 @@ import com.lightning.northstar.entity.variants.FrozenZombieEntity;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer;
 import com.simibubi.create.foundation.data.CreateEntityBuilder;
-import net.createmod.catnip.utility.lang.Lang;
+import com.lightning.northstar.util.Lang;
 import com.tterrag.registrate.util.entry.EntityEntry;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
@@ -106,7 +106,7 @@ public class NorthstarEntityTypes {
 				() -> EntityType.Builder.of(entity, category).fireImmune().sized(width, height).clientTrackingRange(clientRange).build(name));}
 		else {
 			return ENTITIES.register(name,
-					() -> EntityType.Builder.of(entity, category).sized(width, height).build(name));
+					() -> EntityType.Builder.of(entity, category).sized(width, height).clientTrackingRange(clientRange).build(name));
 		}
 	}
 	

@@ -6,7 +6,7 @@ import com.simibubi.create.content.trains.CameraDistanceModifier;
 
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.event.TickEvent.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,7 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 public class ClientEvents {
 
 	@SubscribeEvent
-	public static void onTick(ClientTickEvent event) {
+	public static void onTick(ClientTickEvent.Pre event) {
 		if (!isGameActive())
 			return;		
 		SpaceSuitFirstPersonRenderer.clientTick();

@@ -1,13 +1,22 @@
 package com.lightning.northstar.contraptions;
 
-import com.simibubi.create.foundation.networking.SimplePacketBase;
+import com.lightning.northstar.Northstar;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.network.NetworkEvent.Context;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public class RocketContraptionQuickSyncPacket extends SimplePacketBase {
+public class RocketContraptionQuickSyncPacket implements CustomPacketPayload {
+	public static final CustomPacketPayload.Type<RocketContraptionQuickSyncPacket> TYPE =
+		new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "rocket_contraption_quick_sync"));
+
+	public static final StreamCodec<FriendlyByteBuf, RocketContraptionQuickSyncPacket> STREAM_CODEC =
+		StreamCodec.of(RocketContraptionQuickSyncPacket::encode, RocketContraptionQuickSyncPacket::decode);
+
 	public int contraptionEntityId;
 	boolean slowing;
 
@@ -15,25 +24,28 @@ public class RocketContraptionQuickSyncPacket extends SimplePacketBase {
 		slowing = vActiveLaunch;
 		contraptionEntityId = id;
 	}
-	public RocketContraptionQuickSyncPacket(FriendlyByteBuf buffer) {
-		slowing = buffer.readBoolean();
-		contraptionEntityId = buffer.readInt();
+
+	private static RocketContraptionQuickSyncPacket decode(FriendlyByteBuf buffer) {
+		boolean slowing = buffer.readBoolean();
+		int id = buffer.readInt();
+		return new RocketContraptionQuickSyncPacket(slowing, id);
 	}
 
-	@Override
-	public void write(FriendlyByteBuf buffer) {
-		buffer.writeBoolean(slowing);
-		buffer.writeInt(contraptionEntityId);
+	private static void encode(FriendlyByteBuf buffer, RocketContraptionQuickSyncPacket pkt) {
+		buffer.writeBoolean(pkt.slowing);
+		buffer.writeInt(pkt.contraptionEntityId);
 	}
 
-	@Override
-	public boolean handle(Context context) {
+	public static void handle(RocketContraptionQuickSyncPacket packet, IPayloadContext context) {
 		context.enqueueWork(() -> {
 			if (FMLEnvironment.dist == Dist.CLIENT) {
-				RocketContraptionEntity.handleQuickSyncPacket(this);
+				RocketContraptionEntity.handleQuickSyncPacket(packet);
 			}
 		});
-		return true;
 	}
 
+	@Override
+	public Type<? extends CustomPacketPayload> type() {
+		return TYPE;
+	}
 }

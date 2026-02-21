@@ -24,7 +24,12 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.mojang.serialization.MapCodec;
+
 public class VenusVinesBlock extends Block implements BonemealableBlock {
+	public static final MapCodec<VenusVinesBlock> CODEC = simpleCodec(VenusVinesBlock::new);
+	@Override
+	protected MapCodec<? extends VenusVinesBlock> codec() { return CODEC; }
 	protected static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 16.0D, 12.0D);
 	protected static final VoxelShape TIP_SHAPE = Block.box(4.0D, 4.0D, 4.0D, 12.0D, 16.0D, 12.0D);
 	public static final BooleanProperty IS_TIP = BooleanProperty.create("is_tip");
@@ -43,11 +48,11 @@ public class VenusVinesBlock extends Block implements BonemealableBlock {
 	}
 	
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource rando) {
-		if (state.getValue(AGE) < 25 && net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPre(level, pos.relative(Direction.DOWN), level.getBlockState(pos.relative(Direction.DOWN)),rando.nextDouble() < 0.5f)) {
+		if (state.getValue(AGE) < 25 && net.neoforged.neoforge.common.CommonHooks.canCropGrow(level, pos.relative(Direction.DOWN), level.getBlockState(pos.relative(Direction.DOWN)),rando.nextDouble() < 0.5f)) {
 			BlockPos blockpos = pos.relative(Direction.DOWN);
 			if (level.getBlockState(blockpos).isAir()) {
 				level.setBlockAndUpdate(blockpos, this.getGrowIntoState(state, level.random));
-				net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPost(level, blockpos, level.getBlockState(blockpos));
+				net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(level, blockpos, level.getBlockState(blockpos));
 			}
 		}
 	}
@@ -68,7 +73,7 @@ public class VenusVinesBlock extends Block implements BonemealableBlock {
 	
 	
 	@Override
-	public boolean isValidBonemealTarget(BlockGetter pLevel, BlockPos pPos, BlockState pState, boolean pIsClient) {
+	public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader pLevel, BlockPos pPos, BlockState pState) {
 		return pState.getValue(IS_TIP);
 	}
 

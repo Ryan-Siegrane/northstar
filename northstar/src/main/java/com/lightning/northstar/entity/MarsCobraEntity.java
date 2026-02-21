@@ -1,7 +1,6 @@
 package com.lightning.northstar.entity;
 
 import java.util.EnumSet;
-import java.util.UUID;
 import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
@@ -10,6 +9,7 @@ import com.lightning.northstar.NorthstarTags.NorthstarBlockTags;
 import com.lightning.northstar.sound.NorthstarSounds;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -41,28 +41,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimationTickable {
+public class MarsCobraEntity extends Monster implements GeoAnimatable {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-	private static final UUID SPEED_MODIFIER_ATTACKING_UUID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.1D, AttributeModifier.Operation.ADDITION);
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(ResourceLocation.fromNamespaceAndPath("northstar", "attacking_speed_boost"), 0.1D, AttributeModifier.Operation.ADD_VALUE);
 	private int attackTick;
 	private int lookedAt;
 	
 	public MarsCobraEntity(EntityType<? extends MarsCobraEntity> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
-		this.maxUpStep = 1f;
+		this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1);
 	}
 	
 	public static AttributeSupplier.Builder createAttributes() {
@@ -73,13 +68,13 @@ public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimatio
 		
 		if(this.attackTick > 0) {
 			this.attackTick--;
-			event.getController().setAnimation(new RawAnimation().addAnimation("bite", EDefaultLoopTypes.PLAY_ONCE));
+			event.getController().setAnimation(RawAnimation.begin().thenPlay("bite"));
 		}else if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F) ) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = event.getLimbSwingAmount();
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
+			event.getController().setAnimationSpeed(event.getLimbSwingAmount());
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
+			event.getController().setAnimationSpeed(1);
 		}
 
 		return PlayState.CONTINUE;
@@ -87,7 +82,7 @@ public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimatio
 	
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<MarsCobraEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<MarsCobraEntity>(this, "controller", 2, this::predicate));
 		
 	}	
 	@Override
@@ -134,12 +129,12 @@ public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimatio
 	protected void customServerAiStep() {
 	      AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
 	      if (this.getTarget() != null) {
-	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
 	            attributeinstance.addTransientModifier(SPEED_MODIFIER_ATTACKING);
 	         }
 
-	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
-	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING);
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
+	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING.id());
 	      }
 
 	      super.customServerAiStep();
@@ -158,20 +153,20 @@ public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimatio
 	}
 	@Override
 	public boolean doHurtTarget(Entity pEntity) {
-		this.level.broadcastEntityEvent(this, (byte)4);
+		this.level().broadcastEntityEvent(this, (byte)4);
 		this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
 		return super.doHurtTarget(pEntity);
 	}
 
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 	
 	boolean isLookingAtMe(Player pPlayer) {
@@ -247,7 +242,7 @@ public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimatio
 		}
 
 		public boolean canUse() {
-			this.pendingTarget = this.cobra.level.getNearestPlayer(this.startAggroTargetConditions, this.cobra);
+			this.pendingTarget = this.cobra.level().getNearestPlayer(this.startAggroTargetConditions, this.cobra);
 			return this.pendingTarget != null;
 		}
 
@@ -268,7 +263,6 @@ public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimatio
 					return false;
 				} else {
 					stareTimer = Mth.clamp(stareTimer + 1, 0, 120);
-					System.out.println(stareTimer);
 					if(stareTimer >= 32) {
 						this.cobra.lookAt(this.pendingTarget, 10.0F, 10.0F);
 						return true;
@@ -289,7 +283,6 @@ public class MarsCobraEntity extends Monster implements GeoAnimatable, IAnimatio
 			if (this.pendingTarget != null) {
 				if (!this.cobra.isLookingAtMe(this.pendingTarget)) {
 					stareTimer = Mth.clamp(stareTimer, 0, stareTimer - 1);
-					System.out.println(stareTimer);
 				}
 				if (--this.aggroTime <= 0) {
 					this.target = this.pendingTarget;

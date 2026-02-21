@@ -6,7 +6,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import com.lightning.northstar.block.tech.circuit_engraver.EngravingRecipe;
 import com.lightning.northstar.compat.jei.animations.AnimatedEngraver;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
@@ -15,6 +14,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.gui.GuiGraphics;
 
 @ParametersAreNonnullByDefault
 public class EngravingCategory extends CreateRecipeCategory<EngravingRecipe>  {
@@ -38,17 +38,17 @@ public class EngravingCategory extends CreateRecipeCategory<EngravingRecipe>  {
 			builder.addSlot(RecipeIngredientRole.OUTPUT, 131 + 19 * i, 50)
 					.setBackground(getRenderedSlot(output), -1, -1)
 					.addItemStack(output.getStack())
-					.addTooltipCallback(addStochasticTooltip(output));
+					.addRichTooltipCallback(addStochasticTooltip(output));
 			i++;
 		}
 	}
 
 	@Override
-	public void draw(EngravingRecipe recipe, IRecipeSlotsView iRecipeSlotsView, PoseStack matrixStack,  double mouseX, double mouseY) {
-		AllGuiTextures.JEI_SHADOW.render(matrixStack, 61, 41);
-		AllGuiTextures.JEI_LONG_ARROW.render(matrixStack, 52, 54);
+	public void draw(EngravingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+		AllGuiTextures.JEI_SHADOW.render(guiGraphics, 61, 41);
+		AllGuiTextures.JEI_LONG_ARROW.render(guiGraphics, 52, 54);
 
-		engraver.draw(matrixStack, getBackground().getWidth() / 2 - 17, 22);
+		engraver.draw(guiGraphics, getBackground().getWidth() / 2 - 17, 22);
 	}
 
 }

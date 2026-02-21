@@ -4,9 +4,9 @@ import com.lightning.northstar.client.NorthstarEntityResources;
 import com.lightning.northstar.item.armor.MartianSteelSpaceSuitArmorItem;
 
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.AnimatedGeoModel;
+import software.bernie.geckolib.model.GeoModel;
 
-public class MartianSteelSpaceSuitArmorModel extends AnimatedGeoModel<MartianSteelSpaceSuitArmorItem>{
+public class MartianSteelSpaceSuitArmorModel extends GeoModel<MartianSteelSpaceSuitArmorItem>{
 	@Override
 	public ResourceLocation getAnimationResource(MartianSteelSpaceSuitArmorItem animatable) {
 		return NorthstarEntityResources.MARTIANSTEELSPACESUITARMOR_ANIMATIONS;

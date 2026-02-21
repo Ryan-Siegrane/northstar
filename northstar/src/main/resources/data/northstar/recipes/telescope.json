@@ -10,7 +10,7 @@
       "item": "minecraft:amethyst_shard"
     },
     "X": {
-      "tag": "forge:ingots/brass"
+      "tag": "c:ingots/brass"
     },
     "S": {
       "item": "minecraft:stick"

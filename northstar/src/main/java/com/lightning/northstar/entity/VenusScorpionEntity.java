@@ -1,13 +1,13 @@
 package com.lightning.northstar.entity;
 
 import java.util.EnumSet;
-import java.util.UUID;
 
 import com.lightning.northstar.NorthstarTags.NorthstarBlockTags;
 import com.lightning.northstar.entity.projectiles.VenusScorpionSpit;
 import com.lightning.northstar.sound.NorthstarSounds;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -36,22 +36,17 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class VenusScorpionEntity extends Monster implements GeoAnimatable, IAnimationTickable, RangedAttackMob {
+public class VenusScorpionEntity extends Monster implements GeoAnimatable, RangedAttackMob {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-	private static final UUID SPEED_MODIFIER_ATTACKING_UUID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.05D, AttributeModifier.Operation.ADDITION);
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(ResourceLocation.fromNamespaceAndPath("northstar", "attacking_speed_boost"), 0.05D, AttributeModifier.Operation.ADD_VALUE);
 	private int spitAnim = 0;
 	
 	public VenusScorpionEntity(EntityType<? extends VenusScorpionEntity> pEntityType, Level pLevel) {
@@ -64,18 +59,18 @@ public class VenusScorpionEntity extends Monster implements GeoAnimatable, IAnim
 	
 	private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
 		if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F) ) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
 		} else if (spitAnim > 0) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("spit", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("spit"));
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
 		}
 		return PlayState.CONTINUE;
 	}
 	
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<VenusScorpionEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<VenusScorpionEntity>(this, "controller", 2, this::predicate));
 		
 	}
 	
@@ -104,12 +99,12 @@ public class VenusScorpionEntity extends Monster implements GeoAnimatable, IAnim
 	protected void customServerAiStep() {
 	      AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
 	      if (this.getTarget() != null) {
-	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
 	            attributeinstance.addTransientModifier(SPEED_MODIFIER_ATTACKING);
 	         }
 
-	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
-	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING);
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
+	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING.id());
 	      }
 
 	      super.customServerAiStep();
@@ -143,20 +138,20 @@ public class VenusScorpionEntity extends Monster implements GeoAnimatable, IAnim
 	}
 	@Override
 	public boolean doHurtTarget(Entity pEntity) {
-		this.level.broadcastEntityEvent(this, (byte)4);
+		this.level().broadcastEntityEvent(this, (byte)4);
 		this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
 		return super.doHurtTarget(pEntity);
 	}
 
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 
 	@Override
@@ -232,7 +227,7 @@ public class VenusScorpionEntity extends Monster implements GeoAnimatable, IAnim
 			LivingEntity livingentity = this.shooter.getTarget();
 			if (livingentity != null && !shooter.getNavigation().isInProgress()) {
 				if (livingentity.distanceToSqr(this.shooter) < 4096.0D && this.shooter.hasLineOfSight(livingentity)) {
-					Level level = this.shooter.level;
+					Level level = this.shooter.level();
 					++this.chargeTime;
 					if (this.chargeTime == 20) {
 						Vec3 vec3 = this.shooter.getViewVector(1.0F);

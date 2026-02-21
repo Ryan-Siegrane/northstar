@@ -3,8 +3,7 @@
   "ingredients": [
     {
       "amount": 1000,
-      "fluid": "northstar:methane",
-      "nbt": {}
+      "fluid": "northstar:methane"
     }
   ],
   "processingTime": 182,

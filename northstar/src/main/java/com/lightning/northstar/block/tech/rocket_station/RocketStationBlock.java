@@ -1,14 +1,14 @@
 package com.lightning.northstar.block.tech.rocket_station;
 
+import com.mojang.serialization.MapCodec;
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.utility.Couple;
+import net.createmod.catnip.data.Couple;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
@@ -26,9 +26,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.NetworkHooks;
 
 public class RocketStationBlock extends HorizontalDirectionalBlock implements IBE<RocketStationBlockEntity>, IWrenchable {
+	public static final MapCodec<RocketStationBlock> CODEC = simpleCodec(RocketStationBlock::new);
+	@Override
+	protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
+
 	public static final VoxelShape SHAPE = Shapes.or(Block.box(0.0D, 0.0D, 0.0D, 16.0D, 4.0D, 16.0D), Block.box(1.0D, 4.0D, 1.0D, 15.0D, 16.0D, 15.0D));
 	public static final BooleanProperty ASSEMBLING = BooleanProperty.create("assembling");
 
@@ -51,22 +54,22 @@ public class RocketStationBlock extends HorizontalDirectionalBlock implements IB
 	}
 	
 	@Override
-	public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand,
+	public InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer,
 		BlockHitResult pHit) { 	       	
-		if(pPlayer.getItemInHand(pHand).is(Items.COMPASS)) {
+		if(pPlayer.getMainHandItem().is(Items.COMPASS)) {
 			return InteractionResult.PASS;
 		}
 		if (!pLevel.isClientSide()) {
 			BlockEntity entity = pLevel.getBlockEntity(pPos);
 			if(entity instanceof RocketStationBlockEntity) {
-               NetworkHooks.openScreen(((ServerPlayer)pPlayer), (RocketStationBlockEntity)entity, pPos);
+               ((ServerPlayer)pPlayer).openMenu((RocketStationBlockEntity)entity, pPos);
                 
             } else {
                 throw new IllegalStateException("Our Container provider is missing!");
             }
         }
 
-        return InteractionResult.sidedSuccess(pLevel.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 	
 	@Override

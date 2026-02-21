@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class PushRedstoneComponentsGoal extends MoveToBlockGoal {
@@ -46,7 +46,7 @@ public class PushRedstoneComponentsGoal extends MoveToBlockGoal {
 	    */
 	   @Override
 	   public boolean canUse() {
-	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.disruptor.level, this.disruptor)) {
+	      if (!net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.disruptor.level(), this.disruptor)) {
 	         return false;
 	      } else if (disruptor.disruptTimer > 0 && disruptor.timeSpentAttacking < 300) {
 	    	  return false;
@@ -63,7 +63,7 @@ public class PushRedstoneComponentsGoal extends MoveToBlockGoal {
 	   }
 
 	   private boolean tryFindBlock() {
-	      return this.blockPos != null && this.isValidTarget(this.mob.level, this.blockPos) ? true : this.findNearestBlock();
+	      return this.blockPos != null && this.isValidTarget(this.mob.level(), this.blockPos) ? true : this.findNearestBlock();
 	   }
 
 	   /**
@@ -96,7 +96,7 @@ public class PushRedstoneComponentsGoal extends MoveToBlockGoal {
 	   @Override
 	   public void tick() {
 	      super.tick();
-	      Level level = this.disruptor.level;
+	      Level level = this.disruptor.level();
 	      BlockState state = level.getBlockState(pos);
 	      if(this.disruptor.disruptTimer != 0) {
 	    	  this.stop();
@@ -120,17 +120,13 @@ public class PushRedstoneComponentsGoal extends MoveToBlockGoal {
 	    	  if(newstate.getBlock() instanceof ButtonBlock button) 
 	    	  {
 	    	      disruptor.timeSpentAttacking = 0;
-		    	  button.press(newstate, level, pos);
+		    	  button.press(newstate, level, pos, null);
 	    		  return;
 	    	  }
 	    	  if(newstate.getBlock() instanceof LeverBlock lever) 
 	    	  {
 	    	      disruptor.timeSpentAttacking = 0;
-		    	  BlockState pulledState = lever.pull(state, level, pos);
-	    		  level.setBlockAndUpdate(pos, pulledState);
-	    		  float f = pulledState.getValue(LeverBlock.POWERED) ? 0.6F : 0.5F;
-	    		  level.playSound((Player)null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, f);
-	    		  level.gameEvent((Player)null, pulledState.getValue(LeverBlock.POWERED) ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
+		    	  lever.pull(newstate, level, pos, null);
 	    		  return;
 	    	  }
 	      }

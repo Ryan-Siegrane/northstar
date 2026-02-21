@@ -3,23 +3,23 @@ package com.lightning.northstar.block.tech.electrolysis_machine;
 import com.lightning.northstar.Northstar;
 import com.lightning.northstar.item.NorthstarRecipeTypes;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
+import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 
-public class ElectrolysisRecipe extends ProcessingRecipe<RecipeWrapper>  {
+public class ElectrolysisRecipe extends StandardProcessingRecipe<RecipeInput>  {
 
 	static int counter = 0;
 	
 	public static ElectrolysisRecipe create(SizedFluidIngredient from, FluidStack toL, FluidStack toR, String name) {
 		ResourceLocation recipeId = Northstar.asResource(name);
-		return new ProcessingRecipeBuilder<>(ElectrolysisRecipe::new, recipeId)
+		return new StandardProcessingRecipe.Builder<>(ElectrolysisRecipe::new, recipeId)
 			.withFluidIngredients(from)
 			.withFluidOutputs(toL, toR)
 			.build();
@@ -54,7 +54,7 @@ public class ElectrolysisRecipe extends ProcessingRecipe<RecipeWrapper>  {
 	}
 	
 	@Override
-	public boolean matches(RecipeWrapper pContainer, Level pLevel) {
+	public boolean matches(RecipeInput pContainer, Level pLevel) {
 		return true;
 	}
 

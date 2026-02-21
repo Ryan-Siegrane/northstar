@@ -57,7 +57,7 @@ public class FluidStateMixin {
     //EXPLOSION!!!!!! YEAH!!!!!!! I LOVE DEATH AND DESTRUCTION!!!!!!!!!!!!!!!!!!!
     public void combust(Level level, BlockPos pos, FluidState fluid) {
     	level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-    	level.explode(null, pos.getX(), pos.getY(), pos.getZ(), 2.5F, true, Explosion.BlockInteraction.DESTROY);
+    	level.explode(null, pos.getX(), pos.getY(), pos.getZ(), 2.5F, true, Level.ExplosionInteraction.BLOCK);
     	
     }
 }

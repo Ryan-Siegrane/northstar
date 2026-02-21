@@ -1,24 +1,25 @@
 package com.lightning.northstar.item.armor;
 
 import com.lightning.northstar.world.OxygenStuff;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.gui.element.GuiGameElement;
-import com.simibubi.create.foundation.utility.Color;
-import net.createmod.catnip.utility.lang.Components;
 
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
-import net.neoforged.neoforge.client.gui.overlay.ForgeGui;
-import net.neoforged.neoforge.client.gui.overlay.IGuiOverlay;
 
-public class RemainingOxygenOverlay implements IGuiOverlay {
+public class RemainingOxygenOverlay implements LayeredDraw.Layer {
 	public static final RemainingOxygenOverlay INSTANCE = new RemainingOxygenOverlay();
 	
 	@Override
-	public void render(ForgeGui gui, PoseStack poseStack, float partialTick, int width, int height) {
+	public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.options.hideGui || mc.gameMode.getPlayerMode() == GameType.SPECTATOR)
 			return;
@@ -32,29 +33,42 @@ public class RemainingOxygenOverlay implements IGuiOverlay {
 
 		
 		ItemStack oxytank = OxygenStuff.getOxy(player);
-		
-		if(oxytank.isEmpty()) {
+		if (oxytank.isEmpty()) {
 			return;
 		}
 
-		poseStack.pushPose();
-		
-		int timeLeft = oxytank.getOrCreateTag().getInt("Oxygen");
-		
-		poseStack.translate(width / 2 + 90, height - 53 + (oxytank.getItem()
-			.isFireResistant() ? 9 : 0), 0);
-		
-		Component text = Components.literal(net.minecraft.util.StringUtil.formatTickDuration(Math.max(0, timeLeft - 1) * 20));
-		GuiGameElement.of(oxytank)
-			.at(0, 0)
-			.render(poseStack);
+		CustomData data = oxytank.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+		int timeLeft = data.isEmpty() ? 0 : data.getUnsafe().getInt("Oxygen");
+
+		int width = guiGraphics.guiWidth();
+		int height = guiGraphics.guiHeight();
+		int baseX = width / 2 + 90;
+		int baseY = height - 53 + (oxytank.has(DataComponents.FIRE_RESISTANT) ? 9 : 0);
+
+		Component text = Component.literal(StringUtil.formatTickDuration(Math.max(0, timeLeft - 1) * 20, 20.0F));
+		guiGraphics.renderItem(oxytank, baseX, baseY);
 		int color = 0xFF_FFFFFF;
 		if (timeLeft < 60 && timeLeft % 2 == 0) {
-			color = Color.mixColors(0xFF_FF0000, color, Math.max(timeLeft / 60f, .25f));
+			float mix = Mth.clamp(timeLeft / 60.0F, 0.25F, 1.0F);
+			color = mixColors(0xFF_FF0000, color, mix);
 		}
-		mc.font.drawShadow(poseStack, text, 16, 5, color);
-	
-		poseStack.popPose();
+		guiGraphics.drawString(mc.font, text, baseX + 16, baseY + 5, color, true);
+	}
+
+	private static int mixColors(int from, int to, float blend) {
+		int a1 = (from >>> 24) & 0xFF;
+		int r1 = (from >>> 16) & 0xFF;
+		int g1 = (from >>> 8) & 0xFF;
+		int b1 = from & 0xFF;
+		int a2 = (to >>> 24) & 0xFF;
+		int r2 = (to >>> 16) & 0xFF;
+		int g2 = (to >>> 8) & 0xFF;
+		int b2 = to & 0xFF;
+		int a = Mth.lerpInt(blend, a1, a2);
+		int r = Mth.lerpInt(blend, r1, r2);
+		int g = Mth.lerpInt(blend, g1, g2);
+		int b = Mth.lerpInt(blend, b1, b2);
+		return (a << 24) | (r << 16) | (g << 8) | b;
 	}
 }
 

@@ -1,0 +1,3671 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Java: 17.0.12, JVM: 17.0.12+8-LTS-286 (Oracle Corporation), Arch: amd64
+
+> Task :cacheVersionManifest1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableClient1.21.1 UP-TO-DATE
+> Task :cacheVersionExecutableServer1.21.1 UP-TO-DATE
+> Task :cacheVersionMappingsClient1.21.1 UP-TO-DATE
+> Task :cacheVersionMappingsServer1.21.1 UP-TO-DATE
+> Task :neoFormListLibraries UP-TO-DATE
+> Task :neoFormStripClient UP-TO-DATE
+> Task :neoFormExtractServer UP-TO-DATE
+> Task :neoFormStripServer UP-TO-DATE
+> Task :neoFormMerge UP-TO-DATE
+> Task :neoFormMergeMappings UP-TO-DATE
+> Task :neoFormRename UP-TO-DATE
+> Task :neoFormDecompile UP-TO-DATE
+> Task :create1.21.1ClientExtraJar UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.minecraft_client_1.21.1_client-extra UP-TO-DATE
+> Task :neoFormApplyForgesAccessTransformer UP-TO-DATE
+> Task :neoFormInject UP-TO-DATE
+> Task :neoFormPatch UP-TO-DATE
+> Task :neoFormPatchUserDev UP-TO-DATE
+> Task :neoFormApplyOfficialMappings UP-TO-DATE
+> Task :neoFormApplyParchment UP-TO-DATE
+> Task :neoFormUnzipSources UP-TO-DATE
+> Task :neoFormRecompile UP-TO-DATE
+> Task :neoFormPackRecomp UP-TO-DATE
+> Task :supplyRawJarForneoFormJoined1.21.1-20240808.144430 UP-TO-DATE
+> Task :selectRawArtifactNg_dummy_ng.net.neoforged_neoforge_21.1.216 UP-TO-DATE
+
+> Task :compileJava
+.\gradlew : C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightnin
+g\northstar\block\BuddingCrystalBlock.java:36: warning: [dep-ann] deprecated 
+item is not annotated with @Deprecated
+At line:1 char:1
++ .\gradlew compileJava 2>&1 | Out-String | Set-Content c:\Users\ryan2\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\ryan2\...ith @Deprecated 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+	   public PushReaction getPistonPushReaction(BlockState pState) {
+	                       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CrystalBlock.java:111: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public BlockState rotate(BlockState pState, Rotation pRotation) {
+	                  ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CrystalBlock.java:121: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public BlockState mirror(BlockState pState, Mirror pMirror) {
+	                  ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CrystalBlock.java:139: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public PushReaction getPistonPushReaction(BlockState pState) {
+	                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\CustomIceBlock.java:85: warning: [dep-ann] deprecated item is not 
+annotated with @Deprecated
+	public PushReaction getPistonPushReaction(BlockState pState) {
+	                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+Northstar.java:124: error: cannot access IEventBus
+        REGISTRATE.registerEventListeners(modEventBus);
+                  ^
+  class file for net.minecraftforge.eventbus.api.IEventBus not found
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+Northstar.java:231: warning: [removal] bus() in EventBusSubscriber has been 
+deprecated and marked for removal
+    @EventBusSubscriber(modid = MOD_ID, bus = EventBusSubscriber.Bus.MOD, 
+value = Dist.CLIENT)
+                                        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+Northstar.java:231: warning: [removal] Bus in EventBusSubscriber has been 
+deprecated and marked for removal
+    @EventBusSubscriber(modid = MOD_ID, bus = EventBusSubscriber.Bus.MOD, 
+value = Dist.CLIENT)
+                                                                ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlockEntity.java:50: 
+error: cannot find symbol
+		if(this.level().getGameTime() % 40 == 0) {
+		       ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlockEntity.java:53: 
+error: cannot find symbol
+			{addParticles(this.temp > 
+NorthstarPlanets.getPlanetTemp(this.level().dimension()) && 
+level.isClientSide, this.speed / 64);}
+			                                                             ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlockEntity.java:69: 
+error: cannot find symbol
+				{TemperatureStuff.temperatureSources.put(this.TEMP_ZONES,this.level().dimen
+sion());}
+				                                                             ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlockEntity.java:74: 
+error: cannot find symbol
+				 TemperatureStuff.spreadTemp(this.level(), newList, maxSize, this.temp);
+				                                 ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlockEntity.java:88: 
+error: cannot find symbol
+				else {if(this.prevEnvFill) {removeTemp(this);this.prevEnvFill = 
+false;}TemperatureStuff.markTemp(this.getBlockPos(), this.level(), 
+this.TEMP_ZONES, this.temp, this.sizeX, this.sizeY, this.sizeZ, this.offsetX, 
+this.offsetY, this.offsetZ);}
+				                                                                           
+                                              ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_detector\OxygenDetectorBlockEntity.java:27: error: cannot 
+find symbol
+		BlockState currentState = this.level().getBlockState(worldPosition);
+		                              ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_detector\OxygenDetectorBlockEntity.java:33: error: cannot 
+find symbol
+			this.level().setBlock(worldPosition, 
+currentState.setValue(OxygenDetectorBlock.POWERED, true), 3);
+			    ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_detector\OxygenDetectorBlockEntity.java:35: error: cannot 
+find symbol
+			this.level().setBlock(worldPosition, 
+currentState.setValue(OxygenDetectorBlock.POWERED, false), 3);
+			    ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:218: error: cannot 
+find symbol
+			if(!this.level().getBlockState(worldPosition.above()).isAir())
+			        ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:231: error: cannot 
+find symbol
+			OxygenStuff.spreadOxy(this.level(), oxyCheck, OxygenStuff.maximumOxy);
+			                          ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:249: error: cannot 
+find symbol
+		if (engines >= requiredJets && hasStation && hasFuel && fuelAmount > 
+(fuelCost + contraption.weightCost) && heatShielding >= heatCost && 
+oxygenSealed && !interplanetaryFlag && contraption.hasControls && 
+contraption.dest != null && contraption.dest != this.level().dimension()) {
+		                                                                             
+                                                                               
+                                                                               
+                    ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:258: error: cannot 
+find symbol
+		movedContraption.home = this.level().dimension();
+		                            ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:302: error: cannot 
+find symbol
+			}else if(contraption.dest == null || contraption.dest == 
+this.level().dimension()) {
+			                                                             ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:326: error: cannot 
+find symbol
+		String home = NorthstarPlanets.getPlanetName(this.level().dimension());
+		                                                 ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:337: error: cannot 
+find symbol
+		int cost = dif + 
+NorthstarPlanets.getPlanetAtmosphereCost(this.level().dimension()) + 1000;
+		                                                              ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockEntity.java:346: error: cannot 
+find symbol
+		String home = NorthstarPlanets.getPlanetName(this.level().dimension());
+		                                                 ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\ExtinguishedLanternBlock.java:99: warning: [dep-ann] deprecated item is 
+not annotated with @Deprecated
+	public PushReaction getPistonPushReaction(BlockState pState) {
+	                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\MethaneIceBlock.java:39: error: cannot access ForgeFlowingFluid
+			if(TemperatureStuff.getBoilingPoint(NorthstarFluids.METHANE.getSource().defa
+ultFluidState()) < TemperatureStuff.getTemp(pPos, pLevel)){
+			                                                           ^
+  class file for net.minecraftforge.fluids.ForgeFlowingFluid not found
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeBlock.java:37: error: TelescopeBlock is not 
+abstract and does not override abstract method codec() in BaseEntityBlock
+public class TelescopeBlock extends BaseEntityBlock implements 
+IBE<TelescopeBlockEntity>{
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeBlock.java:66: error: method does not override 
+or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeBlock.java:94: error: incompatible types: 
+possible lossy conversion from float to int
+			if(level.canSeeSky(pos.offset(new Vec3i(vec.x(), vec.y(), vec.z())))) {
+			                                             ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\NorthstarTechBlocks.java:211: error: cannot access NonNullFunction
+    		.lang("Rocket Station")
+    		^
+  class file for net.minecraftforge.common.util.NonNullFunction not found
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\circuit_engraver\CircuitEngraverBlock.java:67: error: method does 
+not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_filler\OxygenFillerBlock.java:32: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorBlock.java:38: error: 
+method does not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableBlock.java:72: error: method does not 
+override or implement a method from a supertype
+	 @Override
+	 ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxBlock.java:71: error: method does not override or 
+implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxBlock.java:88: error: cannot find symbol
+					IFluidHandler fluidHandler = 
+be.getCapability(Capabilities.FluidHandler.BLOCK, null);
+					                               ^
+  symbol:   method 
+getCapability(BlockCapability<IFluidHandler,Direction>,<null>)
+  location: variable be of type IceBoxBlockEntity
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxBlock.java:187: error: method does not override or 
+implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlock.java:30: error: 
+RocketStationBlock is not abstract and does not override abstract method 
+codec() in HorizontalDirectionalBlock
+public class RocketStationBlock extends HorizontalDirectionalBlock implements 
+IBE<RocketStationBlockEntity>, IWrenchable {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlock.java:52: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsBlock.java:19: error: 
+RocketControlsBlock is not abstract and does not override abstract method 
+codec() in HorizontalDirectionalBlock
+public class RocketControlsBlock extends HorizontalDirectionalBlock implements 
+IWrenchable, IBE<RocketControlsBlockEntity> {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\computer_rack\TargetingComputerRackBlock.java:62: error: method 
+does not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_detector\OxygenDetectorBlock.java:24: error: 
+OxygenDetectorBlock is not abstract and does not override abstract method 
+codec() in DirectionalBlock
+public class OxygenDetectorBlock extends DirectionalBlock implements 
+IBE<OxygenDetectorBlockEntity> {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\SpaceDoorBlock.java:13: error: constructor SlidingDoorBlock in class 
+SlidingDoorBlock cannot be applied to given types;
+		super(pProperties, folds);
+		^
+  required: Properties,BlockSetType,boolean
+  found:    Properties,boolean
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\OxygenBubbleGeneratorBlock.java:32: error: OxygenBubbleGeneratorBlock is 
+not abstract and does not override abstract method codec() in BaseEntityBlock
+public class OxygenBubbleGeneratorBlock extends BaseEntityBlock{
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\OxygenBubbleGeneratorBlock.java:54: error: cannot find symbol
+	      if (pStack.hasCustomHoverName()) {
+	                ^
+  symbol:   method hasCustomHoverName()
+  location: variable pStack of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:129: error: cannot find 
+symbol
+		CompoundTag item1_name =  item1.getTagElement("Planet");
+		                               ^
+  symbol:   method getTagElement(String)
+  location: variable item1 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:130: error: cannot find 
+symbol
+		CompoundTag item2_name =  item2.getTagElement("Planet");
+		                               ^
+  symbol:   method getTagElement(String)
+  location: variable item2 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:131: error: cannot find 
+symbol
+		CompoundTag item3_name =  item3.getTagElement("Planet");
+		                               ^
+  symbol:   method getTagElement(String)
+  location: variable item3 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:156: error: cannot find 
+symbol
+			result.setHoverName(Component.translatable("item.northstar.star_map" + "_" 
++ item1_final_name).setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withIta
+lic(false)));
+			      ^
+  symbol:   method setHoverName(MutableComponent)
+  location: variable result of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:157: error: cannot find 
+symbol
+	        CompoundTag tag = result.getOrCreateTagElement("Planet");
+	                                ^
+  symbol:   method getOrCreateTagElement(String)
+  location: variable result of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:192: error: cannot find 
+symbol
+		{CompoundTag item1_x =  item1.getTagElement("planetX");
+		                             ^
+  symbol:   method getTagElement(String)
+  location: variable item1 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:193: error: cannot find 
+symbol
+		CompoundTag item2_x =  item2.getTagElement("planetX");
+		                            ^
+  symbol:   method getTagElement(String)
+  location: variable item2 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:194: error: cannot find 
+symbol
+		CompoundTag item3_x =  item3.getTagElement("planetX");
+		                            ^
+  symbol:   method getTagElement(String)
+  location: variable item3 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:195: error: cannot find 
+symbol
+		CompoundTag item1_y =  item1.getTagElement("planetY");
+		                            ^
+  symbol:   method getTagElement(String)
+  location: variable item1 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:196: error: cannot find 
+symbol
+		CompoundTag item2_y =  item2.getTagElement("planetY");
+		                            ^
+  symbol:   method getTagElement(String)
+  location: variable item2 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableMenu.java:197: error: cannot find 
+symbol
+		CompoundTag item3_y =  item3.getTagElement("planetY");
+		                            ^
+  symbol:   method getTagElement(String)
+  location: variable item3 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:19: error: 
+AstronomyTableScreen is not abstract and does not override abstract method 
+renderBg(GuiGraphics,float,int,int) in AbstractContainerScreen
+public class AstronomyTableScreen extends 
+AbstractContainerScreen<AstronomyTableMenu> implements ContainerListener {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:43: error: method 
+renderBackground in class AbstractContainerScreen<T> cannot be applied to 
+given types;
+	      this.renderBackground(pPoseStack);
+	          ^
+  required: GuiGraphics,int,int,float
+  found:    PoseStack
+  reason: actual and formal argument lists differ in length
+  where T is a type-variable:
+    T extends AbstractContainerMenu declared in class AbstractContainerScreen
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:44: error: incompatible 
+types: PoseStack cannot be converted to GuiGraphics
+	      super.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
+	                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:47: error: incompatible 
+types: PoseStack cannot be converted to GuiGraphics
+	      this.renderTooltip(pPoseStack, pMouseX, pMouseY);
+	                         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:56: error: incompatible 
+types: PoseStack cannot be converted to GuiGraphics
+		      super.renderLabels(pPoseStack, pX, pY);
+		                         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:65: error: cannot find 
+symbol
+		            fill(pPoseStack, k - 2, 67, this.imageWidth - 8, 79, 1325400064);
+		            ^
+  symbol:   method fill(PoseStack,int,int,int,int,int)
+  location: class AstronomyTableScreen
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:66: error: cannot find 
+symbol
+		            this.font.drawShadow(pPoseStack, component, (float)k, 69.0F, j);
+		                     ^
+  symbol:   method drawShadow(PoseStack,Component,float,float,int)
+  location: variable font of type Font
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:78: error: cannot find 
+symbol
+	      this.blit(pPoseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+	          ^
+  symbol: method blit(PoseStack,int,int,int,int,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:79: error: cannot find 
+symbol
+	      this.blit(pPoseStack, i + 59, j + 20, 0, this.imageHeight + 
+(this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+	          ^
+  symbol: method blit(PoseStack,int,int,int,int,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\astronomy_table\AstronomyTableScreen.java:81: error: cannot find 
+symbol
+	         this.blit(pPoseStack, i + 99, j + 45, this.imageWidth, 0, 28, 21);
+	             ^
+  symbol: method blit(PoseStack,int,int,int,int,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\circuit_engraver\CircuitEngraverRenderer.java:33: error: method 
+getRenderTime in class AnimationTickHolder cannot be applied to given types;
+		float time = AnimationTickHolder.getRenderTime(be.getLevel());
+		                                ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\combustion_engine\CombustionEngineRenderer.java:33: error: method 
+getRenderTime in class AnimationTickHolder cannot be applied to given types;
+		float time = AnimationTickHolder.getRenderTime(be.getLevel());
+		                                ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\electrolysis_machine\ElectrolysisMachineRenderer.java:60: error: 
+cannot find symbol
+					FluidRenderer.renderFluidBox(renderedFluid, xMin, yMin, zMin, xMax, yMax, 
+zMax, buffer, ms, light,
+					             ^
+  symbol:   method renderFluidBox(FluidStack,float,float,float,float,float,floa
+t,MultiBufferSource,PoseStack,int,boolean)
+  location: class FluidRenderer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\electrolysis_machine\ElectrolysisRecipe.java:23: error: 
+ProcessingRecipeBuilder is abstract; cannot be instantiated
+		return new ProcessingRecipeBuilder<>(ElectrolysisRecipe::new, recipeId)
+		       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\electrolysis_machine\ElectrolysisRecipe.java:23: error: 
+incompatible types: cannot infer type arguments for ProcessingRecipeBuilder<>
+		return new ProcessingRecipeBuilder<>(ElectrolysisRecipe::new, recipeId)
+		                                  ^
+    reason: cannot infer type-variable(s) P,R,S
+      (argument mismatch; cannot infer functional interface descriptor for 
+Factory<ProcessingRecipeParams,R>)
+  where P,R,S are type-variables:
+    P extends ProcessingRecipeParams declared in class ProcessingRecipeBuilder
+    R extends ProcessingRecipe<?,P> declared in class ProcessingRecipeBuilder
+    S extends ProcessingRecipeBuilder<P,R,S> declared in class 
+ProcessingRecipeBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:32: error: type argument SmartInventory 
+is not within bounds of type-variable T
+public class FreezingRecipe extends StandardProcessingRecipe<SmartInventory>  {
+                                                             ^
+  where T is a type-variable:
+    T extends RecipeInput declared in class StandardProcessingRecipe
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:40: error: method getResultItem in 
+interface Recipe<T> cannot be applied to given types;
+		boolean filterTest = filter.test(recipe.getResultItem());
+		                                       ^
+  required: Provider
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+  where T is a type-variable:
+    T extends RecipeInput declared in interface Recipe
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:63: error: cannot find symbol
+		IItemHandler availableItems = 
+icebox.getCapability(Capabilities.ItemHandler.BLOCK, null);
+		                                    ^
+  symbol:   method 
+getCapability(BlockCapability<IItemHandler,Direction>,<null>)
+  location: variable icebox of type IceBoxBlockEntity
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:64: error: cannot find symbol
+		IFluidHandler availableFluids = 
+icebox.getCapability(Capabilities.FluidHandler.BLOCK, null);
+		                                      ^
+  symbol:   method 
+getCapability(BlockCapability<IFluidHandler,Direction>,<null>)
+  location: variable icebox of type IceBoxBlockEntity
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:140: error: no suitable method found 
+for rollResults(no arguments)
+					recipeOutputItems.addAll(FreezingRecipe.rollResults());
+					                                       ^
+    method ProcessingRecipe.rollResults(RandomSource) is not applicable
+      (actual and formal argument lists differ in length)
+    method ProcessingRecipe.rollResults(List<ProcessingOutput>,RandomSource) 
+is not applicable
+      (actual and formal argument lists differ in length)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:144: error: method getResultItem in 
+interface Recipe<T> cannot be applied to given types;
+					recipeOutputItems.add(recipe.getResultItem());
+					                            ^
+  required: Provider
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+  where T is a type-variable:
+    T extends RecipeInput declared in interface Recipe
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\FreezingRecipe.java:147: error: incompatible types: 
+DummyCraftingContainer cannot be converted to CraftingInput
+						recipeOutputItems.addAll(craftingRecipe.getRemainingItems(new 
+DummyCraftingContainer(availableItems, extractedItemsFromSlot)));
+						                                                          ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxRenderer.java:51: error: cannot find symbol
+		IItemHandlerModifiable inv = iceBox.itemCapability.orElse(new 
+ItemStackHandler());
+		                                                  ^
+  symbol:   method orElse(ItemStackHandler)
+  location: variable itemCapability of type IItemHandlerModifiable
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxRenderer.java:72: error: method getRenderTime in 
+class AnimationTickHolder cannot be applied to given types;
+						AnimationTickHolder.getRenderTime(iceBox.getLevel()) / 12f + 
+anglePartition * itemCount) + 1.5f)
+						                   ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\ice_box\IceBoxRenderer.java:165: error: cannot find symbol
+					FluidRenderer.renderFluidBox(renderedFluid, xMin, yMin, zMin, xMax, yMax, 
+zMax, buffer, ms, light,
+					             ^
+  symbol:   method renderFluidBox(FluidStack,float,float,float,float,float,floa
+t,MultiBufferSource,PoseStack,int,boolean)
+  location: class FluidRenderer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineItem.java:41: error: cannot find symbol
+		CompoundTag nbt = p_195943_4_.getTagElement("BlockEntityTag");
+		                             ^
+  symbol:   method getTagElement(String)
+  location: variable p_195943_4_ of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineMovementBehaviour.java:20: error: method does 
+not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:44: error: method getPartialTicks 
+in class AnimationTickHolder cannot be applied to given types;
+			float horizontalAngle = AngleHelper.rad(headAngle.getValue(AnimationTickHold
+er.getPartialTicks(level)));
+			                                                                            
+  ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\jet_engine\JetEngineRenderer.java:53: error: method getRenderTime 
+in class AnimationTickHolder cannot be applied to given types;
+		float time = AnimationTickHolder.getRenderTime(level);
+		                                ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:70: error: 
+PartialModel(ResourceLocation) has private access in PartialModel
+			return new PartialModel(Northstar.asResource("block/" + path));
+			       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\NorthstarPartialModels.java:74: error: 
+PartialModel(ResourceLocation) has private access in PartialModel
+			return new PartialModel(Northstar.asResource("entities/armor/" + path));
+			       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_concentrator\OxygenConcentratorRenderer.java:33: error: 
+method getRenderTime in class AnimationTickHolder cannot be applied to given 
+types;
+		float time = AnimationTickHolder.getRenderTime(be.getLevel());
+		                                ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\oxygen_generator\OxygenGeneratorRenderer.java:33: error: method 
+getRenderTime in class AnimationTickHolder cannot be applied to given types;
+		float time = AnimationTickHolder.getRenderTime(be.getLevel());
+		                                ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsHandler.java:63: error: cannot find 
+symbol
+			NorthstarPackets.getChannel().sendToServer(new 
+RocketControlsInputPacket(currentlyPressed, false,
+			                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsHandler.java:91: error: no suitable 
+method found for 
+playSound(LocalPlayer,BlockPos,Reference<SoundEvent>,SoundSource,int,int)
+			player.level().playSound(player, player.blockPosition(), 
+SoundEvents.NOTE_BLOCK_PLING, SoundSource.BLOCKS, 10, launchtime / 20 == 0 ? 
+10 : 1);
+			              ^
+    method Level.playSound(Entity,BlockPos,SoundEvent,SoundSource,float,float) 
+is not applicable
+      (argument mismatch; Reference<SoundEvent> cannot be converted to 
+SoundEvent)
+    method Level.playSound(Player,BlockPos,SoundEvent,SoundSource,float,float) 
+is not applicable
+      (argument mismatch; Reference<SoundEvent> cannot be converted to 
+SoundEvent)
+    method Level.playSound(Player,double,double,double,SoundEvent,SoundSource) 
+is not applicable
+      (argument mismatch; BlockPos cannot be converted to double)
+    method Level.playSound(Player,Entity,SoundEvent,SoundSource,float,float) 
+is not applicable
+      (argument mismatch; BlockPos cannot be converted to Entity)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsHandler.java:117: error: cannot find 
+symbol
+			NorthstarPackets.getChannel()
+			                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsHandler.java:122: error: incompatible 
+types: List<KeyMapping> cannot be converted to Vector<KeyMapping>
+		Vector<KeyMapping> controls = ControlsUtil.getControls();
+		                                                      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsHandler.java:141: error: cannot find 
+symbol
+			NorthstarPackets.getChannel()
+			                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsHandler.java:148: error: cannot find 
+symbol
+			NorthstarPackets.getChannel().sendToServer(new 
+RocketControlsInputPacket(newKeys, true, entity.getId(), controlsPos, false));
+			                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsHandler.java:156: error: cannot find 
+symbol
+			NorthstarPackets.getChannel()
+			                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:117: error: method does not override 
+or implement a method from a supertype
+		@Override
+		^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:119: error: cannot find symbol
+		CompoundTag nbt = additionalData.readAnySizeNbt();
+		                                ^
+  symbol:   method readAnySizeNbt()
+  location: variable additionalData of type FriendlyByteBuf
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:160: error: cannot find symbol
+			
+{NorthstarPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() 
+-> this),
+			                 ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:160: error: cannot find symbol
+			
+{NorthstarPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() 
+-> this),
+			                                                     ^
+  symbol:   variable TRACKING_ENTITY
+  location: class PacketDistributor
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:163: error: cannot find symbol
+			
+{NorthstarPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() 
+-> this),
+			                 ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:163: error: cannot find symbol
+			
+{NorthstarPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() 
+-> this),
+			                                                     ^
+  symbol:   variable TRACKING_ENTITY
+  location: class PacketDistributor
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:277: error: level has private access 
+in Entity
+				        level().addFreshEntity(new ItemEntity(level, player.getX(), 
+player.getY(), player.getZ(), returnTicket));}
+				                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:281: error: level has private access 
+in Entity
+						RocketHandler.deleteTicket(level, this.blockPosition());
+						                           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:285: error: no suitable method found 
+for explode(RocketContraptionEntity,double,double,double,int,boolean,BlockInter
+action)
+					level().explode(this, getX(), getY() - 1, getZ(), 30, 
+NorthstarPlanets.getPlanetOxy(destination), BlockInteraction.DESTROY);
+					       ^
+    method 
+Level.explode(Entity,double,double,double,float,boolean,ExplosionInteraction) 
+is not applicable
+      (argument mismatch; BlockInteraction cannot be converted to 
+ExplosionInteraction)
+    method Level.explode(Entity,DamageSource,ExplosionDamageCalculator,Vec3,flo
+at,boolean,ExplosionInteraction) is not applicable
+      (argument mismatch; double cannot be converted to DamageSource)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:300: error: level has private access 
+in Entity
+			contraption.stop(level);
+			                 ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:327: error: cannot find symbol
+		Entity entity = 
+Minecraft.getInstance().level().getEntity(packet.contraptionEntityId);
+		                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:345: error: cannot find symbol
+		Entity entity = 
+Minecraft.getInstance().level().getEntity(packet.contraptionEntityId);
+		                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:353: error: cannot find symbol
+		result.setHoverName(Component.translatable("item.northstar.return_ticket" + 
+"_" +  NorthstarPlanets.getPlanetName(entity.home)).setStyle(Style.EMPTY.withCo
+lor(ChatFormatting.AQUA).withItalic(false)));
+		      ^
+  symbol:   method setHoverName(MutableComponent)
+  location: variable result of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:354: error: cannot find symbol
+        CompoundTag tag = result.getOrCreateTagElement("Planet");
+                                ^
+  symbol:   method getOrCreateTagElement(String)
+  location: variable result of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:397: error: incompatible types: Vec3 
+cannot be converted to Vec3i
+		BlockPos gridPos = new BlockPos(position);
+		                                ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:470: error: state has private access 
+in StructureBlockInfo
+				MovementBehaviour movementBehaviour = 
+AllMovementBehaviours.getBehaviour(blockInfo.state);
+				                                                                           
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:470: error: cannot find symbol
+				MovementBehaviour movementBehaviour = 
+AllMovementBehaviours.getBehaviour(blockInfo.state);
+				                                                           ^
+  symbol:   method getBehaviour(BlockState)
+  location: class AllMovementBehaviours
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:551: error: method serializeNBT in 
+interface IEntityExtension cannot be applied to given types;
+				serialisedPassengers.put(seat, passenger.serializeNBT());
+				                                        ^
+  required: Provider
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:565: error: method serializeNBT in 
+interface IEntityExtension cannot be applied to given types;
+		serialisedEntity = entity.serializeNBT();
+		                         ^
+  required: Provider
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:578: error: state has private access 
+in StructureBlockInfo
+				new ContraptionBlockChangedPacket(this.getId(), localPos, newInfo.state));
+				                                                                 ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:577: error: cannot find symbol
+			AllPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() -> 
+this),
+			          ^
+  symbol:   method getChannel()
+  location: class AllPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:577: error: cannot find symbol
+			AllPackets.getChannel().send(PacketDistributor.TRACKING_ENTITY.with(() -> 
+this),
+			                                              ^
+  symbol:   variable TRACKING_ENTITY
+  location: class PacketDistributor
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:588: error: method does not override 
+or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:590: error: method writeAdditional 
+in class AbstractContraptionEntity cannot be applied to given types;
+		super.writeAdditional(compound, spawnPacket);
+		     ^
+  required: CompoundTag,Provider,boolean
+  found:    CompoundTag,boolean
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:676: error: incompatible types: Vec3 
+cannot be converted to Vec3i
+		return new StructureTransform(new BlockPos(getAnchorVec().add(.5, .5, .5)), 
+0, 0, 0);
+		                                                             ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:687: error: method does not override 
+or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraptionEntity.java:702: error: method does not override 
+or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraption.java:133: error: cannot find symbol
+					if(rsbe.container.getItem(0).getTagElement("Planet") != null) {
+					                            ^
+  symbol:   method getTagElement(String)
+  location: class ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraption.java:134: error: cannot find symbol
+						if(NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(rsbe
+.container.getItem(0).getTagElement("Planet").toString())) == dest)
+						                                                                         
+                     ^
+  symbol:   method getTagElement(String)
+  location: class ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraption.java:238: error: incompatible types: 
+ServerLevel cannot be converted to DimensionTransition
+			e.changeDimension(target);
+			                  ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketContraption.java:240: error: incompatible types: 
+ServerLevel cannot be converted to DimensionTransition
+		entity.changeDimension(target);
+		                       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_controls\RocketControlsMovementBehaviour.java:60: error: 
+method getPartialTicks in class AnimationTickHolder cannot be applied to given 
+types;
+		float pt = AnimationTickHolder.getPartialTicks(context.world);
+		                              ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationBlockMovingInteraction.java:26: error: 
+incompatible types: Vec3 cannot be converted to Vec3i
+			new BlockPos(contraptionEntity.toGlobalVector(Vec3.atCenterOf(localPos), 
+1)), 1, 1.2f);
+			                                             ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationEditPacket.java:11: error: 
+RocketStationEditPacket is not abstract and does not override abstract method 
+getTypeProvider() in BasePacketPayload
+public class RocketStationEditPacket extends 
+BlockEntityConfigurationPacket<RocketStationBlockEntity> {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationEditPacket.java:39: error: incompatible 
+types: FriendlyByteBuf cannot be converted to BlockPos
+		super(buffer);
+		      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationEditPacket.java:46: error: method does 
+not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationEditPacket.java:55: error: method does 
+not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationEditPacket.java:78: error: method does 
+not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationMenu.java:95: error: cannot find symbol
+			if(item.getTagElement("Planet") != null)
+			       ^
+  symbol:   method getTagElement(String)
+  location: variable item of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationMenu.java:96: error: cannot find symbol
+			target = NorthstarPlanets.getPlanetDimension(NorthstarPlanets.targetGetter(i
+tem.getTagElement("Planet").toString()));
+			                                                                            
+   ^
+  symbol:   method getTagElement(String)
+  location: variable item of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:27: error: 
+RocketStationScreen is not abstract and does not override abstract method 
+renderBg(GuiGraphics,float,int,int) in AbstractContainerScreen
+public class RocketStationScreen extends 
+AbstractContainerScreen<RocketStationMenu> implements ContainerListener {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:50: error: method 
+renderBackground in class AbstractContainerScreen<T> cannot be applied to 
+given types;
+	      this.renderBackground(pPoseStack);
+	          ^
+  required: GuiGraphics,int,int,float
+  found:    PoseStack
+  reason: actual and formal argument lists differ in length
+  where T is a type-variable:
+    T extends AbstractContainerMenu declared in class AbstractContainerScreen
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:51: error: incompatible 
+types: PoseStack cannot be converted to GuiGraphics
+	      super.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
+	                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:56: error: incompatible 
+types: PoseStack cannot be converted to GuiGraphics
+	      this.renderTooltip(pPoseStack, pMouseX, pMouseY);
+	                         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:67: error: cannot find 
+symbol
+		   this.font.draw(pPoseStack, Component.literal("Estimated Fuel Cost: " + 
+this.menu.fuelCost + " gJ"), x + imageWidth - 110, y + imageWidth - 100, 
+0x313a54);
+		            ^
+  symbol:   method draw(PoseStack,MutableComponent,int,int,int)
+  location: variable font of type Font
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:69: error: cannot find 
+symbol
+		this.font.draw(pPoseStack, Component.literal("Invalid Target"), x + 
+imageWidth - 40, y + imageWidth - 100, 0x313a54);
+		         ^
+  symbol:   method draw(PoseStack,MutableComponent,int,int,int)
+  location: variable font of type Font
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:79: error: cannot find 
+symbol
+				NorthstarPackets.getChannel()
+				                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:83: error: incompatible 
+types: PoseStack cannot be converted to GuiGraphics
+		   assemble.render(pPoseStack, mouseX, mouseY, delta);
+		                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:84: error: cannot find 
+symbol
+		   assemble.renderButton(pPoseStack, mouseX, mouseY, delta);
+		           ^
+  symbol:   method renderButton(PoseStack,int,int,float)
+  location: variable assemble of type IconButton
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:92: error: cannot find 
+symbol
+	            this.renderComponentTooltip(pPoseStack, list, mouseX, mouseY);
+	                ^
+  symbol: method renderComponentTooltip(PoseStack,List<Component>,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:109: error: incompatible 
+types: PoseStack cannot be converted to GuiGraphics
+		      super.renderLabels(pPoseStack, pX, pY);
+		                         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:118: error: cannot find 
+symbol
+	      this.blit(pPoseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+	          ^
+  symbol: method blit(PoseStack,int,int,int,int,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:119: error: cannot find 
+symbol
+	      this.blit(pPoseStack, i + 59, j + 20, 0, this.imageHeight + 
+(this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+	          ^
+  symbol: method blit(PoseStack,int,int,int,int,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\rocket_station\RocketStationScreen.java:121: error: cannot find 
+symbol
+	         this.blit(pPoseStack, i + 99, j + 45, this.imageWidth, 0, 28, 21);
+	             ^
+  symbol: method blit(PoseStack,int,int,int,int,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\solar_panel\SolarPanelRenderer.java:33: error: method getRenderTime 
+in class AnimationTickHolder cannot be applied to given types;
+		float time = AnimationTickHolder.getRenderTime(be.getLevel());
+		                                ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeMenu.java:33: error: cannot find symbol
+	     this.level() = inv.player.level();
+	         ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeMenu.java:37: error: cannot find symbol
+	     IItemHandler handler = 
+this.blockEntity.getCapability(Capabilities.ItemHandler.BLOCK, null);
+	                                            ^
+  symbol:   method 
+getCapability(BlockCapability<IItemHandler,Direction>,<null>)
+  location: variable blockEntity of type TelescopeBlockEntity
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopePrintPacket.java:12: error: TelescopePrintPacket 
+is not abstract and does not override abstract method getTypeProvider() in 
+BasePacketPayload
+public class TelescopePrintPacket extends 
+BlockEntityConfigurationPacket<TelescopeBlockEntity> {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopePrintPacket.java:18: error: incompatible types: 
+FriendlyByteBuf cannot be converted to BlockPos
+		super(buffer);
+		      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopePrintPacket.java:31: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopePrintPacket.java:33: error: cannot find symbol
+		buffer.writeComponent(Component.literal(planetname));
+		      ^
+  symbol:   method writeComponent(MutableComponent)
+  location: variable buffer of type FriendlyByteBuf
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopePrintPacket.java:36: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopePrintPacket.java:38: error: cannot find symbol
+		planetname = buffer.readComponent().getString();
+		                   ^
+  symbol:   method readComponent()
+  location: variable buffer of type FriendlyByteBuf
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopePrintPacket.java:53: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:50: error: method 
+fromNamespaceAndPath in class ResourceLocation cannot be applied to given 
+types;
+    private static final ResourceLocation MOON_GLOW = 
+ResourceLocation.fromNamespaceAndPath("textures/environment/moon_phases.png");
+                                                                      ^
+  required: String,String
+  found:    String
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:229: error: cannot find symbol
+        int moon_phase = Minecraft.getInstance().level().getMoonPhase();
+                                                ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:319: error: cannot find symbol
+			NorthstarPackets.getChannel()
+			                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:327: error: cannot find symbol
+		printButton.renderToolTip(guiGraphics, mouseX, mouseY);
+		           ^
+  symbol:   method renderToolTip(GuiGraphics,int,int)
+  location: variable printButton of type IconButton
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:331: error: cannot find symbol
+		if(printButton.isMouseOver(mouseX, mouseY)) 
+{printButton.renderToolTip(guiGraphics, mouseX, mouseY);}
+		                                                        ^
+  symbol:   method renderToolTip(GuiGraphics,int,int)
+  location: variable printButton of type IconButton
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:565: error: cannot find symbol
+            if (Math.abs(NorthstarPlanets.mercury_x + scrollX + 7 - mouseX) < 
+8 && Math.abs(NorthstarPlanets.mercury_y + scrollY + 7 - mouseY) < 8 && 
+Minecraft.getInstance().level().dimension() != 
+NorthstarDimensions.MERCURY_DIM_KEY) {
+                                                                               
+                                                                               
+               ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:567: error: cannot find symbol
+            if (Math.abs((NorthstarPlanets.venus_x) + scrollX + 8 - mouseX) < 
+8 && Math.abs((NorthstarPlanets.venus_y) + scrollY + 8 - mouseY)< 8 && 
+Minecraft.getInstance().level().dimension() != 
+NorthstarDimensions.VENUS_DIM_KEY) {
+                                                                               
+                                                                               
+              ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:569: error: cannot find symbol
+            if (Math.abs(NorthstarPlanets.earth_x + scrollX + 8 - mouseX) < 8 
+&& Math.abs(NorthstarPlanets.earth_y + scrollY + 8 - mouseY) < 8 && 
+Minecraft.getInstance().level().dimension() != Level.OVERWORLD) {
+                                                                               
+                                                                               
+           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:571: error: cannot find symbol
+            if ((Math.abs(NorthstarPlanets.earth_moon_x + scrollX - mouseX) < 
+18 && Math.abs(NorthstarPlanets.earth_moon_y + scrollY - mouseY) < 18) && 
+Minecraft.getInstance().level().dimension() == Level.OVERWORLD  && 
+Minecraft.getInstance().level().dimension() != 
+NorthstarDimensions.MOON_DIM_KEY ) {
+                                                                               
+                                                                               
+                 ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:571: error: cannot find symbol
+            if ((Math.abs(NorthstarPlanets.earth_moon_x + scrollX - mouseX) < 
+18 && Math.abs(NorthstarPlanets.earth_moon_y + scrollY - mouseY) < 18) && 
+Minecraft.getInstance().level().dimension() == Level.OVERWORLD  && 
+Minecraft.getInstance().level().dimension() != 
+NorthstarDimensions.MOON_DIM_KEY ) {
+                                                                               
+                                                                               
+                                                                               
+     ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:573: error: cannot find symbol
+            if (Math.abs(NorthstarPlanets.moon_x + scrollX + 8 - mouseX) < 8 
+&& Math.abs(NorthstarPlanets.moon_y + scrollY + 8 - mouseY) < 8 && 
+Minecraft.getInstance().level().dimension() != Level.OVERWORLD && 
+Minecraft.getInstance().level().dimension() != 
+NorthstarDimensions.MOON_DIM_KEY  ) {
+                                                                               
+                                                                               
+         ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:573: error: cannot find symbol
+            if (Math.abs(NorthstarPlanets.moon_x + scrollX + 8 - mouseX) < 8 
+&& Math.abs(NorthstarPlanets.moon_y + scrollY + 8 - mouseY) < 8 && 
+Minecraft.getInstance().level().dimension() != Level.OVERWORLD && 
+Minecraft.getInstance().level().dimension() != 
+NorthstarDimensions.MOON_DIM_KEY  ) {
+                                                                               
+                                                                               
+                                                                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\telescope\TelescopeScreen.java:575: error: cannot find symbol
+            if (Math.abs(NorthstarPlanets.mars_x + scrollX + 8 - mouseX) < 8 
+&& Math.abs(NorthstarPlanets.mars_y + scrollY + 8 - mouseY) < 8 && 
+Minecraft.getInstance().level().dimension() != 
+NorthstarDimensions.MARS_DIM_KEY) {
+                                                                               
+                                                                               
+         ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorEditPacket.java:8: error: 
+TemperatureRegulatorEditPacket is not abstract and does not override abstract 
+method applySettings(ServerPlayer,TemperatureRegulatorBlockEntity) in 
+BlockEntityConfigurationPacket
+public class TemperatureRegulatorEditPacket extends 
+BlockEntityConfigurationPacket<TemperatureRegulatorBlockEntity> {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorEditPacket.java:34: 
+error: incompatible types: FriendlyByteBuf cannot be converted to BlockPos
+		super(buffer);
+		      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorEditPacket.java:49: 
+error: method does not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorEditPacket.java:61: 
+error: method does not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorEditPacket.java:72: 
+error: method does not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorRenderer.java:33: error: 
+method getRenderTime in class AnimationTickHolder cannot be applied to given 
+types;
+		float time = AnimationTickHolder.getRenderTime(be.getLevel());
+		                                ^
+  required: no arguments
+  found:    Level
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:26: error: 
+TemperatureRegulatorScreen is not abstract and does not override abstract 
+method renderWindow(GuiGraphics,int,int,float) in AbstractSimiScreen
+public class TemperatureRegulatorScreen extends AbstractSimiScreen {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:53: error: 
+incompatible types: PoseStack cannot be converted to GuiGraphics
+    	super.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
+    	             ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:85: error: 
+cannot find symbol
+    	this.font.draw(pPoseStack, 
+Component.literal("C¦").withStyle(ChatFormatting.WHITE), x + 213, y + 110, 
+6944);
+    	         ^
+  symbol:   method draw(PoseStack,MutableComponent,int,int,int)
+  location: variable font of type Font
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:115: error: x 
+has private access in AbstractWidget
+					labelX.x = x + 65 + 20 - font.width(labelX.text) / 2;});
+					      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:132: error: x 
+has private access in AbstractWidget
+					labelY.x = x + 65 + 43 - font.width(labelY.text) / 2;});
+					      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:149: error: x 
+has private access in AbstractWidget
+					labelZ.x = x + 65 + 67 - font.width(labelZ.text) / 2;});
+					      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:172: error: x 
+has private access in AbstractWidget
+				offsetlabelX.x = x + 65 + 20 - font.width(offsetlabelX.text) / 2;});
+				            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:189: error: x 
+has private access in AbstractWidget
+				offsetlabelY.x = x + 65 + 44 - font.width(offsetlabelY.text) / 2;});
+				            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:206: error: x 
+has private access in AbstractWidget
+				offsetlabelZ.x = x + 65 + 68 - font.width(offsetlabelZ.text) / 2;});
+				            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:220: error: x 
+has private access in AbstractWidget
+				templabel.x = x + 200  - font.width(templabel.text) / 2;});
+				         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:234: error: x 
+has private access in AbstractWidget
+				envLabel.x = x + 200  - font.width(envLabel.text) / 2;});
+				        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:252: error: 
+cannot find symbol
+		NorthstarPackets.getChannel().sendToServer(packet);
+		                ^
+  symbol:   method getChannel()
+  location: class NorthstarPackets
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:259: error: 
+method does not override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\tech\temperature_regulator\TemperatureRegulatorScreen.java:266: error: 
+cannot find symbol
+    	this.blit(ms, i, j, 0, 0, this.imageWidth, this.imageHeight);
+    	    ^
+  symbol: method blit(PoseStack,int,int,int,int,int,int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusExhaustBlock.java:18: error: VenusExhaustBlock is not abstract and 
+does not override abstract method codec() in BaseEntityBlock
+public class VenusExhaustBlock extends BaseEntityBlock {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusMushroomBlock.java:27: error: VenusMushroomBlock is not abstract 
+and does not override abstract method codec() in BushBlock
+public class VenusMushroomBlock extends BushBlock implements BonemealableBlock 
+{
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusMushroomBlock.java:86: error: cannot find symbol
+		net.neoforged.neoforge.event.level.SaplingGrowTreeEvent event;
+		                                  ^
+  symbol:   class SaplingGrowTreeEvent
+  location: package net.neoforged.neoforge.event.level
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusMushroomBlock.java:88: error: cannot find symbol
+			{event = 
+net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, 
+pRandom, pPos, this.upsideDownSupplier.get());}
+			                                     ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusMushroomBlock.java:90: error: cannot find symbol
+			{event = 
+net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, 
+pRandom, pPos, this.featureSupplier.get());}
+			                                     ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusMushroomBlock.java:91: error: cannot find symbol
+		if (event.getResult().equals(net.neoforged.bus.api.Event.Result.DENY)) 
+return false;
+		                                                        ^
+  symbol:   variable Result
+  location: class Event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusSporeSpreaderBlock.java:18: error: VenusSporeSpreaderBlock is not 
+abstract and does not override abstract method codec() in BaseEntityBlock
+public class VenusSporeSpreaderBlock extends BaseEntityBlock {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VenusTallMyceliumBlock.java:19: error: VenusTallMyceliumBlock is not 
+abstract and does not override abstract method codec() in BushBlock
+public class VenusTallMyceliumBlock extends BushBlock {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VerticalSlabBlock.java:29: error: VerticalSlabBlock is not abstract and 
+does not override abstract method codec() in DirectionalBlock
+public class VerticalSlabBlock extends DirectionalBlock implements 
+SimpleWaterloggedBlock{
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+block\VerticalSlabBlock.java:129: error: method canPlaceLiquid in interface 
+SimpleWaterloggedBlock cannot be applied to given types;
+		      return pState.getValue(TYPE) != VerticalSlabTypes.DOUBLE ? 
+SimpleWaterloggedBlock.super.canPlaceLiquid(pLevel, pPos, pState, pFluid) : 
+false;
+		                                                                             
+                ^
+  required: Player,BlockGetter,BlockPos,BlockState,Fluid
+  found:    BlockGetter,BlockPos,BlockState,Fluid
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+client\ClientEvents.java:44: error: cannot find symbol
+		return !(Minecraft.getInstance().level() == null || 
+Minecraft.getInstance().player == null);
+		                                ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\armor\BrokenIronSpaceSuitArmorItem.java:61: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\armor\IronSpaceSuitArmorItem.java:82: error: method does not override or 
+implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\armor\MartianSteelSpaceSuitArmorItem.java:82: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+client\renderer\armor\BrokenIronSpaceSuitLayerRenderer.java:59: error: cannot 
+find symbol
+		helmet.forEntityRender()
+		      ^
+  symbol:   method forEntityRender()
+  location: variable helmet of type SuperByteBuffer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+client\renderer\armor\BrokenIronSpaceSuitLayerRenderer.java:69: error: 
+renderers has private access in EntityRenderDispatcher
+		for (EntityRenderer<?> renderer : renderManager.renderers.values())
+		                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+client\renderer\armor\IronSpaceSuitLayerRenderer.java:59: error: cannot find 
+symbol
+		helmet.forEntityRender()
+		      ^
+  symbol:   method forEntityRender()
+  location: variable helmet of type SuperByteBuffer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+client\renderer\armor\IronSpaceSuitLayerRenderer.java:69: error: renderers has 
+private access in EntityRenderDispatcher
+		for (EntityRenderer<?> renderer : renderManager.renderers.values())
+		                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+client\renderer\armor\MartianSteelSpaceSuitLayerRenderer.java:59: error: 
+cannot find symbol
+		helmet.forEntityRender()
+		      ^
+  symbol:   method forEntityRender()
+  location: variable helmet of type SuperByteBuffer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+client\renderer\armor\MartianSteelSpaceSuitLayerRenderer.java:69: error: 
+renderers has private access in EntityRenderDispatcher
+		for (EntityRenderer<?> renderer : renderManager.renderers.values())
+		                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+commands\MarsWeather.java:30: error: incompatible types: MutableComponent 
+cannot be converted to Supplier<Component>
+	    pSource.sendSuccess(Component.translatable("commands.weather.set.clear"), 
+true);
+	                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+commands\MarsWeather.java:36: error: incompatible types: MutableComponent 
+cannot be converted to Supplier<Component>
+	    pSource.sendSuccess(Component.translatable("commands.weather.set.rain"), 
+true);
+	                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+commands\VenusWeather.java:34: error: incompatible types: MutableComponent 
+cannot be converted to Supplier<Component>
+	    pSource.sendSuccess(Component.translatable("commands.weather.set.clear"), 
+true);
+	                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+commands\VenusWeather.java:40: error: incompatible types: MutableComponent 
+cannot be converted to Supplier<Component>
+	    pSource.sendSuccess(Component.translatable("commands.weather.set.rain"), 
+true);
+	                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+commands\VenusWeather.java:46: error: incompatible types: MutableComponent 
+cannot be converted to Supplier<Component>
+	    
+pSource.sendSuccess(Component.translatable("commands.weather.set.thunder"), 
+true);
+	                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+compat\jei\category\ElectrolysisCategory.java:53: error: incompatible types: 
+List<net.createmod.catnip.data.Pair<Ingredient,MutableInt>> cannot be 
+converted to List<net.createmod.catnip.utility.Pair<Ingredient,MutableInt>>
+		List<Pair<Ingredient, MutableInt>> condensedIngredients = 
+ItemHelper.condenseIngredients(recipe.getIngredients());
+		                                                                             
+           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+compat\jei\category\FreezingCategory.java:41: error: incompatible types: 
+List<net.createmod.catnip.data.Pair<Ingredient,MutableInt>> cannot be 
+converted to List<net.createmod.catnip.utility.Pair<Ingredient,MutableInt>>
+		List<Pair<Ingredient, MutableInt>> condensedIngredients = 
+ItemHelper.condenseIngredients(recipe.getIngredients());
+		                                                                             
+           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+compat\jei\NorthstarJei.java:72: error: method builder in class NorthstarJei 
+cannot be applied to given types;
+		freezing = builder(FreezingRecipe.class)
+		           ^
+  required: Class<? extends T>
+  found:    Class<FreezingRecipe>
+  reason: inference variable T has incompatible bounds
+    upper bounds: Recipe<? extends RecipeInput>
+    lower bounds: FreezingRecipe
+  where T is a type-variable:
+    T extends Recipe<? extends RecipeInput> declared in method 
+<T>builder(Class<? extends T>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+compat\jei\subcategory\AssemblyEngraving.java:8: error: AssemblyEngraving is 
+not abstract and does not override abstract method 
+draw(SequencedRecipe<?>,GuiGraphics,double,double,int) in 
+SequencedAssemblySubCategory
+public class AssemblyEngraving extends SequencedAssemblySubCategory {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+compat\jei\subcategory\AssemblyEngraving.java:17: error: method does not 
+override or implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+compat\jei\subcategory\AssemblyEngraving.java:22: error: incompatible types: 
+PoseStack cannot be converted to GuiGraphics
+		engraver.draw(ms, getWidth() / 2, 30);
+		              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+config\NorthstarConfigs.java:5: warning: [removal] bus() in EventBusSubscriber 
+has been deprecated and marked for removal
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
+                    ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+config\NorthstarConfigs.java:5: warning: [removal] Bus in EventBusSubscriber 
+has been deprecated and marked for removal
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
+                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\NorthstarContraptionTypes.java:7: error: cannot find symbol
+		ROCKET = ContraptionType.register("northstar:rocket", 
+RocketContraption::new);
+		                        ^
+  symbol:   method register(String,RocketCont[...]::new)
+  location: class ContraptionType
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketHandler.java:169: error: cannot find symbol
+	    	  Entity transportedEntity = teleporter.placeEntity(entity, 
+(ServerLevel) entity.level(), pDestination, entity.getYRot(), spawnPortal -> {
+	    	                                       ^
+  symbol:   method 
+placeEntity(Entity,ServerLevel,ServerLevel,float,(spawnPort[...]ty; })
+  location: variable teleporter of type PortalForcer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketHandler.java:234: error: isChangingDimension has private 
+access in ServerPlayer
+	      ((ServerPlayer) entity).isChangingDimension = true;
+	                             ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketHandler.java:261: error: cannot find symbol
+	             Entity e = teleporter.placeEntity(entity, serverlevel, 
+pDestination, entity.getYRot(), spawnPortal -> {//Forge: Start vanilla logic
+	                                  ^
+  symbol:   method 
+placeEntity(ServerPlayer,ServerLevel,ServerLevel,float,(spawnPort[...]ty; })
+  location: variable teleporter of type PortalForcer
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketHandler.java:265: error: setLevel(Level) has protected 
+access in Entity
+	             entity.setLevel(pDestination);
+	                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketHandler.java:266: error: cannot find symbol
+	             pDestination.addDuringPortalTeleport(entity);
+	                         ^
+  symbol:   method addDuringPortalTeleport(ServerPlayer)
+  location: variable pDestination of type ServerLevel
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+contraptions\RocketHandler.java:280: error: no suitable constructor found for 
+ClientboundUpdateMobEffectPacket(int,MobEffectInstance)
+	                entity.connection.send(new 
+ClientboundUpdateMobEffectPacket(entity.getId(), mobeffectinstance));
+	                                       ^
+    constructor ClientboundUpdateMobEffectPacket.ClientboundUpdateMobEffectPack
+et(int,MobEffectInstance,boolean) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor ClientboundUpdateMobEffectPacket.ClientboundUpdateMobEffectPack
+et(RegistryFriendlyByteBuf) is not applicable
+      (actual and formal argument lists differ in length)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\ChargeAtTargetGoal.java:137: error: cannot find symbol
+		    		  lc.hurt(DamageSource.CRAMMING, 5);		
+		    		                      ^
+  symbol:   variable CRAMMING
+  location: class DamageSource
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusStoneBullEntity.java:57: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.2D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusStoneBullEntity.java:69: error: cannot find symbol
+		this.maxUpStep = 1;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusStoneBullEntity.java:91: error: cannot find symbol
+		data.addAnimationController(new 
+AnimationController<VenusStoneBullEntity>(this, "controller", 2, 
+this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<VenusStoneBullEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusStoneBullEntity.java:96: error: non-static method level() cannot 
+be referenced from a static context
+		BlockState state = level().getBlockState(pos.below());
+		                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusStoneBullEntity.java:151: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusStoneBullEntity.java:155: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:27: error: cannot find symbol
+	      this.level() = pMob.level();
+	          ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:36: error: cannot find symbol
+	         if (IS_EDIBLE.test(this.level().getBlockState(blockpos))) {
+	                                ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:48: error: cannot find symbol
+	      this.level().broadcastEntityEvent(this.mob, (byte)10);
+	          ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:68: error: cannot find symbol
+			   for(BlockState state : 
+this.level().getBlockStates(this.mob.getBoundingBox().inflate(15)).toList()) {
+			                              ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:82: error: cannot find symbol
+	         if (IS_EDIBLE.test(this.level().getBlockState(blockpos))) {
+	                                ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:83: error: cannot find symbol
+	            if (net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingE
+vent(this.level(), this.mob)) {
+	                                            ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:83: error: cannot find symbol
+	            if (net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingE
+vent(this.level(), this.mob)) {
+	                                                                              
+         ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\EatRootsGoal.java:84: error: cannot find symbol
+	               this.level().destroyBlock(blockpos, false);
+	                   ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\LayEggInNestGoal.java:43: error: cannot find symbol
+	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(
+this.removerMob.level(), this.removerMob)) {
+	                                       ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:78: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.2D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:107: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:111: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount();
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:114: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:121: error: cannot find symbol
+		data.addAnimationController(new AnimationController<MarsWormEntity>(this, 
+"controller", 2, this::predicate));
+		    ^
+  symbol:   method addAnimationController(AnimationController<MarsWormEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:151: error: method defineSynchedData in class Mob 
+cannot be applied to given types;
+		super.defineSynchedData();
+		     ^
+  required: Builder
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:152: error: cannot find symbol
+		this.entityData.define(CLIENT_ANGER_LEVEL, 0);
+		               ^
+  symbol:   method define(EntityDataAccessor<Integer>,int)
+  location: variable entityData of type SynchedEntityData
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:288: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsWormEntity.java:292: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\PushRedstoneComponentsGoal.java:49: error: cannot find symbol
+	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(
+this.disruptor.level(), this.disruptor)) {
+	                                       ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\PushRedstoneComponentsGoal.java:123: error: method press in class 
+ButtonBlock cannot be applied to given types;
+		    	  button.press(newstate, level, pos);
+		    	        ^
+  required: BlockState,Level,BlockPos,Player
+  found:    BlockState,Level,BlockPos
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\PushRedstoneComponentsGoal.java:129: error: method pull in class 
+LeverBlock cannot be applied to given types;
+		    	  BlockState pulledState = lever.pull(state, level, pos);
+		    	                                ^
+  required: BlockState,Level,BlockPos,Player
+  found:    BlockState,Level,BlockPos
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:50: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.1D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:58: error: cannot find symbol
+		this.maxUpStep = 1f;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:66: error: non-static method level() cannot be 
+referenced from a static context
+		int surfaceY = level().getHeight(Heightmap.Types.MOTION_BLOCKING,(int) 
+pos.getX(),(int) pos.getZ());
+		               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:67: error: non-static method level() cannot be 
+referenced from a static context
+		BlockState state = level().getBlockState(pos.below());
+		                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:82: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount() * 2;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:85: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:93: error: cannot find symbol
+		data.addAnimationController(new 
+AnimationController<MercuryRaptorEntity>(this, "controller", 2, 
+this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<MercuryRaptorEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:111: error: cannot find symbol
+			this.setSecondsOnFire(8);
+			    ^
+  symbol: method setSecondsOnFire(int)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:128: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRaptorEntity.java:132: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\goals\ScourChestGoal.java:44: error: cannot find symbol
+	      if (!net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(
+this.disruptor.level(), this.disruptor)) {
+	                                       ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:45: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.2D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:52: error: cannot find symbol
+		this.maxUpStep = 1f;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:72: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount();
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:76: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:79: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:87: error: cannot find symbol
+		data.addAnimationController(new 
+AnimationController<MercuryRoachEntity>(this, "controller", 2, 
+this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<MercuryRoachEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:110: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryRoachEntity.java:114: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsCobraEntity.java:55: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.1D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsCobraEntity.java:61: error: cannot find symbol
+		this.maxUpStep = 1f;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsCobraEntity.java:75: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount();
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsCobraEntity.java:78: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsCobraEntity.java:86: error: cannot find symbol
+		data.addAnimationController(new AnimationController<MarsCobraEntity>(this, 
+"controller", 2, this::predicate));
+		    ^
+  symbol:   method addAnimationController(AnimationController<MarsCobraEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsCobraEntity.java:133: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsCobraEntity.java:137: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:81: error: cannot find symbol
+			event.getController().animationSpeed = 2;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:84: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount();
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:87: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:90: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:97: error: method does not override or implement a 
+method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:99: error: method defineSynchedData in class Mob 
+cannot be applied to given types;
+		super.defineSynchedData();
+		     ^
+  required: Builder
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:100: error: cannot find symbol
+		this.entityData.define(RESTING, (byte)0);
+		               ^
+  symbol:   method define(EntityDataAccessor<Byte>,byte)
+  location: variable entityData of type SynchedEntityData
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:101: error: cannot find symbol
+		this.entityData.define(FLYING, (byte)1);
+		               ^
+  symbol:   method define(EntityDataAccessor<Byte>,byte)
+  location: variable entityData of type SynchedEntityData
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:124: error: cannot find symbol
+		data.addAnimationController(new AnimationController<MarsMothEntity>(this, 
+"controller", 2, this::predicate));
+		    ^
+  symbol:   method addAnimationController(AnimationController<MarsMothEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:135: error: non-static method level() cannot be 
+referenced from a static context
+		int surfaceY = level().getHeight(Heightmap.Types.MOTION_BLOCKING,(int) 
+pos.getX(),(int) pos.getZ());
+		               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:136: error: non-static method level() cannot be 
+referenced from a static context
+		BlockState state = level().getBlockState(pos.below());
+		                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:140: error: non-static method level() cannot be 
+referenced from a static context
+			int light = level().getMaxLocalRawBrightness(pos);
+			            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:166: error: incompatible types: possible lossy 
+conversion from double to int
+			this.targetPosition = new BlockPos(this.getX(),this.level().getHeight(Height
+map.Types.MOTION_BLOCKING,(int) this.getX(),(int) this.getZ()),this.getZ());
+			                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:221: error: incompatible types: possible lossy 
+conversion from double to int
+				this.targetPosition = new BlockPos(this.getX() + 
+(double)this.random.nextInt(16) - (double)this.random.nextInt(16), this.getY() 
++ (double)this.random.nextInt(16) - (double)this.random.nextInt(16), 
+this.getZ() + (double)this.random.nextInt(16) - 
+(double)this.random.nextInt(16));
+				                                                                           
+      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:234: error: level has private access in Entity
+					ItemEntity spawnedItem = new ItemEntity(level, this.getX(), this.getY(), 
+this.getZ(), new ItemStack(item, 1));
+					                                        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:239: error: level has private access in Entity
+					ItemEntity spawnedItem = new ItemEntity(level, this.getX(), this.getY(), 
+this.getZ(), new ItemStack(item, 1));
+					                                        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsMothEntity.java:257: error: level has private access in Entity
+				} else if(this.random.nextInt(300) == 0 && 
+this.level().getBlockState(blockpos.below()).isRedstoneConductor(level, 
+blockpos.below()) && !this.pollinating) {
+				                                                                           
+                                 ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:54: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.2D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:68: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount();
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:72: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:75: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:83: error: cannot find symbol
+		data.addAnimationController(new AnimationController<MarsToadEntity>(this, 
+"controller", 2, this::predicate));
+		    ^
+  symbol:   method addAnimationController(AnimationController<MarsToadEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:117: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:121: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MarsToadEntity.java:250: error: no suitable constructor found for 
+LargeFireball(Level,MarsToadEntity,double,double,double,int)
+						LargeFireball largefireball = new LargeFireball(level, this.shooter, d2, 
+d3, d4, 2);
+						                              ^
+    constructor LargeFireball.LargeFireball(EntityType<? extends 
+LargeFireball>,Level) is not applicable
+      (actual and formal argument lists differ in length)
+    constructor LargeFireball.LargeFireball(Level,LivingEntity,Vec3,int) is 
+not applicable
+      (actual and formal argument lists differ in length)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:41: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.2D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:47: error: cannot find symbol
+		this.maxUpStep = 1f;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:67: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount() * 3;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:71: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:74: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:82: error: cannot find symbol
+		data.addAnimationController(new 
+AnimationController<MercuryTortoiseEntity>(this, "controller", 2, 
+this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<MercuryTortoiseEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:103: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MercuryTortoiseEntity.java:107: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonEelEntity.java:36: error: cannot find symbol
+		this.maxUpStep = 1;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonEelEntity.java:83: error: cannot find symbol
+		data.addAnimationController(new AnimationController<MoonEelEntity>(this, 
+"controller", 2, this::predicate));
+		    ^
+  symbol:   method addAnimationController(AnimationController<MoonEelEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonLunargradeEntity.java:46: error: cannot find symbol
+		this.maxUpStep = 1;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonLunargradeEntity.java:149: error: cannot find symbol
+		data.addAnimationController(new 
+AnimationController<MoonLunargradeEntity>(this, "controller", 2, 
+this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<MoonLunargradeEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonLunargradeEntity.java:163: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount();
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonLunargradeEntity.java:166: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonLunargradeEntity.java:169: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonSnailEntity.java:43: error: cannot find symbol
+		this.maxUpStep = 1;
+		    ^
+  symbol: variable maxUpStep
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonSnailEntity.java:54: error: cannot find symbol
+		if(this.isOnGround() && this.tickCount % 4 == 0) {
+		       ^
+  symbol: method isOnGround()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\MoonSnailEntity.java:105: error: cannot find symbol
+		data.addAnimationController(new AnimationController<MoonSnailEntity>(this, 
+"controller", 2, this::predicate));
+		    ^
+  symbol:   method addAnimationController(AnimationController<MoonSnailEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusMimicEntity.java:56: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.2D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                    ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusMimicEntity.java:94: error: cannot find symbol
+		data.addAnimationController(new AnimationController<VenusMimicEntity>(this, 
+"controller", 2, this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<VenusMimicEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusMimicEntity.java:103: error: non-static method level() cannot be 
+referenced from a static context
+		BlockState state = level().getBlockState(pos.below());
+		                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusMimicEntity.java:104: error: non-static method level() cannot be 
+referenced from a static context
+		return state.is(NorthstarBlockTags.NATURAL_VENUS_BLOCKS.tag) && 
+!level().canSeeSky(pos);
+		                                                                 ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusMimicEntity.java:207: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusMimicEntity.java:213: error: incompatible types: AttributeModifier 
+cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusScorpionEntity.java:50: error: cannot find symbol
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new 
+AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 
+0.05D, AttributeModifier.Operation.ADDITION);
+	                                                                              
+                                                                               
+                     ^
+  symbol:   variable ADDITION
+  location: class Operation
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusScorpionEntity.java:74: error: cannot find symbol
+		data.addAnimationController(new 
+AnimationController<VenusScorpionEntity>(this, "controller", 2, 
+this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<VenusScorpionEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusScorpionEntity.java:103: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusScorpionEntity.java:107: error: incompatible types: 
+AttributeModifier cannot be converted to ResourceLocation
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	                                               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:90: error: non-static method level() cannot be 
+referenced from a static context
+		BlockState state = level().getBlockState(pos.below());
+		                   ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:91: error: non-static method level() cannot be 
+referenced from a static context
+		return state.is(NorthstarBlockTags.NATURAL_VENUS_BLOCKS.tag) && 
+level().canSeeSky(pos);
+		                                                                ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:97: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:100: error: cannot find symbol
+			event.getController().animationSpeed = 2;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:103: error: cannot find symbol
+			event.getController().animationSpeed = event.getLimbSwingAmount();
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:106: error: cannot find symbol
+			event.getController().animationSpeed = 1;
+			                     ^
+  symbol:   variable animationSpeed
+  location: class AnimationController<P>
+  where P is a type-variable:
+    P extends GeoAnimatable declared in method <P>predicate(AnimationState<P>)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:113: error: method does not override or 
+implement a method from a supertype
+	@Override
+	^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:115: error: method defineSynchedData in class 
+Mob cannot be applied to given types;
+		super.defineSynchedData();
+		     ^
+  required: Builder
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:116: error: cannot find symbol
+		this.entityData.define(FLYING, (byte)1);
+		               ^
+  symbol:   method define(EntityDataAccessor<Byte>,byte)
+  location: variable entityData of type SynchedEntityData
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:117: error: cannot find symbol
+		this.entityData.define(IS_LANDING, (byte)0);
+		               ^
+  symbol:   method define(EntityDataAccessor<Byte>,byte)
+  location: variable entityData of type SynchedEntityData
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:118: error: cannot find symbol
+		this.entityData.define(IS_TAKING_OFF, (byte)0);
+		               ^
+  symbol:   method define(EntityDataAccessor<Byte>,byte)
+  location: variable entityData of type SynchedEntityData
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:137: error: cannot find symbol
+		data.addAnimationController(new 
+AnimationController<VenusVultureEntity>(this, "controller", 2, 
+this::predicate));
+		    ^
+  symbol:   method 
+addAnimationController(AnimationController<VenusVultureEntity>)
+  location: variable data of type ControllerRegistrar
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:225: error: incompatible types: possible lossy 
+conversion from double to int
+			this.targetPosition = new BlockPos(this.getX(),this.level().getHeight(Height
+map.Types.MOTION_BLOCKING,(int) this.getX(),(int) this.getZ()),this.getZ());
+			                                            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:252: error: incompatible types: possible lossy 
+conversion from double to int
+				this.targetPosition = new BlockPos(this.getX() + 
+(double)this.random.nextInt(16) - (double)this.random.nextInt(16), this.getY() 
++ (double)this.random.nextInt(16) - (double)this.random.nextInt(16), 
+this.getZ() + (double)this.random.nextInt(16) - 
+(double)this.random.nextInt(16));
+				                                                                           
+      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:260: error: level has private access in Entity
+					ItemEntity spawnedItem = new ItemEntity(level, this.getX(), this.getY(), 
+this.getZ(), new ItemStack(item, 1));
+					                                        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:265: error: level has private access in Entity
+					ItemEntity spawnedItem = new ItemEntity(level, this.getX(), this.getY(), 
+this.getZ(), new ItemStack(item, 1));
+					                                        ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\VenusVultureEntity.java:281: error: level has private access in Entity
+				if(this.random.nextInt(300) == 0 && 
+this.level().getBlockState(blockpos.below()).isRedstoneConductor(level, 
+blockpos.below()) && !this.pollinating) {
+				                                                                           
+                          ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\NorthstarCommonListener.java:12: warning: [removal] bus() in 
+EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = Northstar.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\NorthstarCommonListener.java:12: warning: [removal] Bus in 
+EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = Northstar.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+                                                                      ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\LunargradeSpit.java:22: error: LunargradeSpit is not 
+abstract and does not override abstract method defineSynchedData(Builder) in 
+Entity
+public class LunargradeSpit extends Projectile {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\LunargradeSpit.java:41: error: method getHitResult in class 
+ProjectileUtil cannot be applied to given types;
+		HitResult hitresult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+		                                    ^
+  required: Vec3,Entity,Predicate<Entity>,Vec3,Level,float,Block
+  found:    LunargradeSpit,this::canHitEntity
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\LunargradeSpit.java:41: error: incompatible types: 
+LunargradeSpit cannot be converted to Vec3
+		HitResult hitresult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+		                                                  ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\LunargradeSpit.java:42: error: cannot find symbol
+		if (hitresult.getType() != HitResult.Type.MISS && 
+!net.neoforged.neoforge.event.ForgeEventFactory.onProjectileImpact(this, 
+hitresult))
+		                                                                             
+  ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\LunargradeSpit.java:69: error: cannot find symbol
+			pResult.getEntity().hurt(DamageSource.indirectMobAttack(this, 
+(LivingEntity)entity).setProjectile(), 1.0F);
+			                                     ^
+  symbol:   method indirectMobAttack(LunargradeSpit,LivingEntity)
+  location: class DamageSource
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\VenusScorpionSpit.java:23: error: VenusScorpionSpit is not 
+abstract and does not override abstract method defineSynchedData(Builder) in 
+Entity
+public class VenusScorpionSpit extends Projectile {
+       ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\VenusScorpionSpit.java:42: error: method getHitResult in 
+class ProjectileUtil cannot be applied to given types;
+		HitResult hitresult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+		                                    ^
+  required: Vec3,Entity,Predicate<Entity>,Vec3,Level,float,Block
+  found:    VenusScorpionSpit,this::canHitEntity
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\VenusScorpionSpit.java:42: error: incompatible types: 
+VenusScorpionSpit cannot be converted to Vec3
+		HitResult hitresult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+		                                                  ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\VenusScorpionSpit.java:43: error: cannot find symbol
+		if (hitresult.getType() != HitResult.Type.MISS && 
+!net.neoforged.neoforge.event.ForgeEventFactory.onProjectileImpact(this, 
+hitresult))
+		                                                                             
+  ^
+  symbol:   class ForgeEventFactory
+  location: package net.neoforged.neoforge.event
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\VenusScorpionSpit.java:70: error: cannot find symbol
+			pResult.getEntity().hurt(DamageSource.indirectMobAttack(this, 
+(LivingEntity)entity).setProjectile(), 12.0F);
+			                                     ^
+  symbol:   method indirectMobAttack(VenusScorpionSpit,LivingEntity)
+  location: class DamageSource
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\renderers\LunargradeSpitRenderer.java:21: error: method 
+fromNamespaceAndPath in class ResourceLocation cannot be applied to given 
+types;
+	   private static final ResourceLocation LLAMA_SPIT_LOCATION = 
+ResourceLocation.fromNamespaceAndPath("textures/entity/llama/spit.png");
+	                                                                              
+ ^
+  required: String,String
+  found:    String
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\renderers\LunargradeSpitRenderer.java:32: error: cannot 
+find symbol
+	      
+pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(pPartialTicks, 
+pEntity.yRotO, pEntity.getYRot()) - 90.0F));
+	                                   ^
+  symbol:   variable YP
+  location: class Vector3f
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\renderers\LunargradeSpitRenderer.java:33: error: cannot 
+find symbol
+	      
+pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(pPartialTicks, 
+pEntity.xRotO, pEntity.getXRot())));
+	                                   ^
+  symbol:   variable ZP
+  location: class Vector3f
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\renderers\LunargradeSpitRenderer.java:36: error: no 
+suitable method found for 
+renderToBuffer(PoseStack,VertexConsumer,int,int,float,float,float,float)
+	      this.model.renderToBuffer(pMatrixStack, vertexconsumer, pPackedLight, 
+OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+	                ^
+    method Model.renderToBuffer(PoseStack,VertexConsumer,int,int) is not 
+applicable
+      (actual and formal argument lists differ in length)
+    method 
+HierarchicalModel.renderToBuffer(PoseStack,VertexConsumer,int,int,int) is not 
+applicable
+      (actual and formal argument lists differ in length)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\renderers\VenusScorpionSpitRenderer.java:33: error: cannot 
+find symbol
+	      
+pMatrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(pPartialTicks, 
+pEntity.yRotO, pEntity.getYRot()) - 90.0F));
+	                                   ^
+  symbol:   variable YP
+  location: class Vector3f
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\renderers\VenusScorpionSpitRenderer.java:34: error: cannot 
+find symbol
+	      
+pMatrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(pPartialTicks, 
+pEntity.xRotO, pEntity.getXRot())));
+	                                   ^
+  symbol:   variable ZP
+  location: class Vector3f
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+entity\projectiles\renderers\VenusScorpionSpitRenderer.java:37: error: no 
+suitable method found for 
+renderToBuffer(PoseStack,VertexConsumer,int,int,float,float,float,float)
+	      this.model.renderToBuffer(pMatrixStack, vertexconsumer, pPackedLight, 
+OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+	                ^
+    method Model.renderToBuffer(PoseStack,VertexConsumer,int,int) is not 
+applicable
+      (actual and formal argument lists differ in length)
+    method 
+HierarchicalModel.renderToBuffer(PoseStack,VertexConsumer,int,int,int) is not 
+applicable
+      (actual and formal argument lists differ in length)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+fluids\NorthstarFluids.java:44: error: cannot find symbol
+			.tag(AllTags.forgeFluidTag("oxygen"))
+			            ^
+  symbol:   method forgeFluidTag(String)
+  location: class AllTags
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+fluids\NorthstarFluids.java:48: error: cannot find symbol
+			.tag(AllTags.forgeFluidTag("hydrogen"))
+			            ^
+  symbol:   method forgeFluidTag(String)
+  location: class AllTags
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+fluids\NorthstarFluids.java:52: error: cannot find symbol
+			.tag(AllTags.forgeFluidTag("chocolate_ice_cream"))
+			            ^
+  symbol:   method forgeFluidTag(String)
+  location: class AllTags
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+fluids\NorthstarFluids.java:56: error: cannot find symbol
+			.tag(AllTags.forgeFluidTag("vanilla_ice_cream"))
+			            ^
+  symbol:   method forgeFluidTag(String)
+  location: class AllTags
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+fluids\NorthstarFluids.java:60: error: cannot find symbol
+			.tag(AllTags.forgeFluidTag("strawberry_ice_cream"))
+			            ^
+  symbol:   method forgeFluidTag(String)
+  location: class AllTags
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+fluids\NorthstarFluids.java:68: error: cannot access FluidType
+				.properties(b -> b.viscosity(2000)
+				^
+  class file for net.minecraftforge.fluids.FluidType not found
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+fluids\NorthstarFluids.java:160: warning: [removal] 
+initializeClient(Consumer<IClientFluidTypeExtensions>) in FluidType has been 
+deprecated and marked for removal
+		public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
+		            ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\GlowstoneTorchItem.java:53: warning: [removal] 
+removeFromBlockToItemMap(Map<Block,Item>,Item) in BlockItem has been 
+deprecated and marked for removal
+	   public void removeFromBlockToItemMap(Map<Block, Item> blockToItemMap, Item 
+itemIn) {
+	               ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\GlowstoneTorchItem.java:54: warning: [removal] 
+removeFromBlockToItemMap(Map<Block,Item>,Item) in BlockItem has been 
+deprecated and marked for removal
+	      super.removeFromBlockToItemMap(blockToItemMap, itemIn);
+	           ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\NorthstarItems.java:57: error: constructor StandingAndWallBlockItem in 
+class StandingAndWallBlockItem cannot be applied to given types;
+	public static final Supplier<StandingAndWallBlockItem> EXTINGUISHED_TORCH = 
+ITEMS.register("extinguished_torch", () -> new 
+StandingAndWallBlockItem(NorthstarTechBlocks.EXTINGUISHED_TORCH.get(), 
+NorthstarTechBlocks.EXTINGUISHED_TORCH_WALL.get(), new Item.Properties()));
+	                                                                              
+                                         ^
+  required: Block,Block,Properties,Direction
+  found:    ExtinguishedTorchBlock,ExtinguishedTorchWallBlock,Properties
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\NorthstarItems.java:58: error: constructor StandingAndWallBlockItem in 
+class StandingAndWallBlockItem cannot be applied to given types;
+	public static final Supplier<StandingAndWallBlockItem> GLOWSTONE_TORCH = 
+ITEMS.register("glowstone_torch", () -> new 
+StandingAndWallBlockItem(NorthstarTechBlocks.GLOWSTONE_TORCH.get(), 
+NorthstarTechBlocks.GLOWSTONE_TORCH_WALL.get(), new Item.Properties()));
+	                                                                              
+                                   ^
+  required: Block,Block,Properties,Direction
+  found:    GlowstoneTorchBlock,GlowstoneTorchWallBlock,Properties
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\NorthstarItems.java:178: error: cannot find symbol
+			.properties(p -> p.defaultDurability(512))
+			                  ^
+  symbol:   method defaultDurability(int)
+  location: variable p of type Properties
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:19: error: cannot find symbol
+		if(this.allowedIn(pGroup)) {
+		       ^
+  symbol: method allowedIn(CreativeModeTab)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:21: error: cannot find symbol
+			earth.setHoverName(Component.translatable("item.northstar.star_map" + "_" + 
+"earth").setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false))
+);
+			     ^
+  symbol:   method setHoverName(MutableComponent)
+  location: variable earth of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:22: error: cannot find symbol
+	        CompoundTag earthTag = earth.getOrCreateTagElement("Planet");
+	                                    ^
+  symbol:   method getOrCreateTagElement(String)
+  location: variable earth of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:26: error: cannot find symbol
+			moon.setHoverName(Component.translatable("item.northstar.star_map" + "_" + "
+moon").setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false)));
+			    ^
+  symbol:   method setHoverName(MutableComponent)
+  location: variable moon of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:27: error: cannot find symbol
+	        CompoundTag moonTag = moon.getOrCreateTagElement("Planet");
+	                                  ^
+  symbol:   method getOrCreateTagElement(String)
+  location: variable moon of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:31: error: cannot find symbol
+			mars.setHoverName(Component.translatable("item.northstar.star_map" + "_" + "
+mars").setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false)));
+			    ^
+  symbol:   method setHoverName(MutableComponent)
+  location: variable mars of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:32: error: cannot find symbol
+	        CompoundTag marsTag = mars.getOrCreateTagElement("Planet");
+	                                  ^
+  symbol:   method getOrCreateTagElement(String)
+  location: variable mars of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:36: error: cannot find symbol
+			mercury.setHoverName(Component.translatable("item.northstar.star_map" + "_" 
++ "mercury").setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(fal
+se)));
+			       ^
+  symbol:   method setHoverName(MutableComponent)
+  location: variable mercury of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:37: error: cannot find symbol
+	        CompoundTag mercuryTag = mercury.getOrCreateTagElement("Planet");
+	                                        ^
+  symbol:   method getOrCreateTagElement(String)
+  location: variable mercury of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:41: error: cannot find symbol
+			venus.setHoverName(Component.translatable("item.northstar.star_map" + "_" + 
+"venus").setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withItalic(false))
+);
+			     ^
+  symbol:   method setHoverName(MutableComponent)
+  location: variable venus of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+item\StarMapItem.java:42: error: cannot find symbol
+	        CompoundTag venusTag = venus.getOrCreateTagElement("Planet");
+	                                    ^
+  symbol:   method getOrCreateTagElement(String)
+  location: variable venus of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\blockstuff\FluidStateMixin.java:60: error: no suitable method found for 
+explode(<null>,int,int,int,float,boolean,BlockInteraction)
+    	level.explode(null, pos.getX(), pos.getY(), pos.getZ(), 2.5F, true, 
+Explosion.BlockInteraction.DESTROY);
+    	     ^
+    method 
+Level.explode(Entity,double,double,double,float,boolean,ExplosionInteraction) 
+is not applicable
+      (argument mismatch; BlockInteraction cannot be converted to 
+ExplosionInteraction)
+    method Level.explode(Entity,DamageSource,ExplosionDamageCalculator,Vec3,flo
+at,boolean,ExplosionInteraction) is not applicable
+      (argument mismatch; int cannot be converted to DamageSource)
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:73: error: cannot find symbol
+		if(item.getFluid() == null)
+		       ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:75: error: cannot find symbol
+		int boilingpoint = 
+TemperatureStuff.getBoilingPoint(item.getFluid().defaultFluidState());
+		                                                        ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:76: error: cannot find symbol
+		int freezingpoint = 
+TemperatureStuff.getFreezingPoint(item.getFluid().defaultFluidState());
+		                                                          ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:78: error: cannot find symbol
+		if (!(item.getFluid() instanceof FlowingFluid)) {
+		          ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:82: error: cannot find symbol
+				if (!pLevel.setBlock(pPos, 
+item.getFluid().defaultFluidState().createLegacyBlock(), 11) && 
+!blockstate.getFluidState().isSource()) {
+				                               ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:85: error: cannot find symbol
+					this.playEmptySound(pPlayer, pLevel, pPos, item.getFluid());
+					                                               ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:88: error: method canPlaceLiquid in interface 
+LiquidBlockContainer cannot be applied to given types;
+			}else if(block instanceof LiquidBlockContainer && 
+((LiquidBlockContainer)block).canPlaceLiquid(pLevel,pPos,blockstate,content)) {
+			                                                                            
+   ^
+  required: Player,BlockGetter,BlockPos,BlockState,Fluid
+  found:    Level,BlockPos,BlockState,Fluid
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:90: error: cannot find symbol
+	            this.playEmptySound(pPlayer, pLevel, pPos, item.getFluid());
+	                                                           ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:93: error: cannot find symbol
+		} else if (temp < freezingpoint && item.getFluid().is(FluidTags.WATER) && 
+pLevel.getBlockState(pPos).is(Blocks.AIR)) {
+		                                       ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\BucketItemMixin.java:97: error: cannot find symbol
+				this.playEmptySound(pPlayer, pLevel, pPos, item.getFluid());
+				                                               ^
+  symbol:   method getFluid()
+  location: variable item of type BucketItem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:53: error: cannot find symbol
+				addLodestoneTags(level.dimension(), blockpos, itemstack.getOrCreateTag());
+				                                                       ^
+  symbol:   method getOrCreateTag()
+  location: variable itemstack of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:56: error: cannot find symbol
+				CompoundTag compoundtag = itemstack.hasTag() ? itemstack.getTag().copy() : 
+new CompoundTag();
+				                                   ^
+  symbol:   method hasTag()
+  location: variable itemstack of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:56: error: cannot find symbol
+				CompoundTag compoundtag = itemstack.hasTag() ? itemstack.getTag().copy() : 
+new CompoundTag();
+				                                                        ^
+  symbol:   method getTag()
+  location: variable itemstack of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:57: error: cannot find symbol
+				itemstack1.setTag(compoundtag);
+				          ^
+  symbol:   method setTag(CompoundTag)
+  location: variable itemstack1 of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:76: error: cannot find symbol
+				CompoundTag compoundtag = pStack.getOrCreateTag();
+				                                ^
+  symbol:   method getOrCreateTag()
+  location: variable pStack of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:83: error: method readBlockPos in class NbtUtils 
+cannot be applied to given types;
+					BlockPos blockpos = 
+NbtUtils.readBlockPos(compoundtag.getCompound("LodestonePos"));
+					                            ^
+  required: CompoundTag,String
+  found:    CompoundTag
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:98: error: method readBlockPos in class NbtUtils 
+cannot be applied to given types;
+	        	 BlockPos blockpos = 
+NbtUtils.readBlockPos(p_220022_.getCompound("LodestonePos"));
+	        	                             ^
+  required: CompoundTag,String
+  found:    CompoundTag
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\CompassMixin.java:109: error: cannot find symbol
+		CompoundTag compoundtag = pStack.getTag();
+		                                ^
+  symbol:   method getTag()
+  location: variable pStack of type ItemStack
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\DimensionSpecialEffectsMixin.java:26: error: cannot find 
+symbol
+		if (Minecraft.getInstance().level() == null) return;
+		                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\DimensionSpecialEffectsMixin.java:27: error: cannot find 
+symbol
+		ResourceKey<Level> player_dim = Minecraft.getInstance().level().dimension();
+		                                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:47: error: cannot find symbol
+		if (Minecraft.getInstance().level() == null || 
+Minecraft.getInstance().player == null) return;
+		                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:48: error: cannot find symbol
+		ResourceKey<Level> player_dim = Minecraft.getInstance().level().dimension();
+		                                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:54: error: cannot find symbol
+	    	      Vector3f fogColor = 
+net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, 
+pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, 
+fogGreen, fogBlue);
+	    	                                                       ^
+  symbol:   class ForgeHooksClient
+  location: package net.neoforged.neoforge.client
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:65: error: cannot find symbol
+	  	      Vector3f fogColor = 
+net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, 
+pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, 
+fogGreen, fogBlue);
+	  	                                                       ^
+  symbol:   class ForgeHooksClient
+  location: package net.neoforged.neoforge.client
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:79: error: cannot find symbol
+			 	  ClientLevel level = Minecraft.getInstance().level();
+			 	                                             ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:81: error: cannot find symbol
+	    	      Vector3f fogColor = 
+net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, 
+pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, 
+fogGreen, fogBlue);
+	    	                                                       ^
+  symbol:   class ForgeHooksClient
+  location: package net.neoforged.neoforge.client
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:94: error: cannot find symbol
+			 	  ClientLevel level = Minecraft.getInstance().level();
+			 	                                             ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:111: error: cannot find symbol
+		 	  ClientLevel level = Minecraft.getInstance().level();
+		 	                                             ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:131: error: cannot find symbol
+		if (Minecraft.getInstance().level() == null || 
+Minecraft.getInstance().player == null) return;
+		                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:135: error: cannot find symbol
+		ResourceKey<Level> player_dim = Minecraft.getInstance().level().dimension();
+		                                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:138: error: cannot find symbol
+    	ClientLevel level = Minecraft.getInstance().level();
+    	                                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:139: error: cannot find symbol
+ 		float rain_det = 
+Minecraft.getInstance().level().getRainLevel(pPartialTicks);
+ 		                                        ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:156: error: cannot find symbol
+	 		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG
+_TERRAIN, FogType.WATER, pCamera, pPartialTicks, 
+Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, 
+FogShape.SPHERE);
+	 		                                  ^
+  symbol:   class ForgeHooksClient
+  location: package net.neoforged.neoforge.client
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:199: error: cannot find symbol
+            Vec3 fogColor = Minecraft.getInstance().level().getSkyColor(Minecra
+ft.getInstance().gameRenderer.getMainCamera().getPosition(), 3);
+                                                   ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:201: error: cannot find symbol
+  	        if (!(rain_det <= 0.0F) &&  biome.getPrecipitation() == 
+Biome.Precipitation.NONE)
+  	                                         ^
+  symbol:   method getPrecipitation()
+  location: variable biome of type Biome
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:210: error: cannot find symbol
+		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_T
+ERRAIN, FogType.NONE, pCamera, pPartialTicks, 
+Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, 
+FogShape.CYLINDER);
+		                                  ^
+  symbol:   class ForgeHooksClient
+  location: package net.neoforged.neoforge.client
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:215: error: cannot find symbol
+    	ClientLevel level = Minecraft.getInstance().level();
+    	                                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:256: error: cannot find symbol
+            Vec3 fogColor = Minecraft.getInstance().level().getSkyColor(Minecra
+ft.getInstance().gameRenderer.getMainCamera().getPosition(), 3);
+                                                   ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:264: error: cannot find symbol
+ 		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_
+TERRAIN, FogType.NONE, pCamera, pPartialTicks, 
+Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, 
+FogShape.CYLINDER);
+ 		                                  ^
+  symbol:   class ForgeHooksClient
+  location: package net.neoforged.neoforge.client
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:271: error: cannot find symbol
+    	ClientLevel level = Minecraft.getInstance().level();
+    	                                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:272: error: cannot find symbol
+ 		float rain_det = 
+Minecraft.getInstance().level().getRainLevel(pPartialTicks);
+ 		                                        ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:318: error: cannot find symbol
+            Vec3 fogColor = Minecraft.getInstance().level().getSkyColor(Minecra
+ft.getInstance().gameRenderer.getMainCamera().getPosition(), 3);
+                                                   ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:323: error: cannot find symbol
+            net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.
+FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, 
+Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, 
+FogShape.CYLINDER);
+                                         ^
+  symbol:   class ForgeHooksClient
+  location: package net.neoforged.neoforge.client
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:338: error: cannot find symbol
+		if (Minecraft.getInstance().level() == null) return;
+		                           ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\FogRendererMixin.java:341: error: cannot find symbol
+			ResourceKey<Level> player_dim = Minecraft.getInstance().level().dimension();
+			                                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:81: error: method 
+fromNamespaceAndPath in class ResourceLocation cannot be applied to given 
+types;
+	private static final ResourceLocation MOON_LOC = 
+ResourceLocation.fromNamespaceAndPath("textures/environment/moon_phases.png");
+	                                                                 ^
+  required: String,String
+  found:    String
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:84: error: method 
+fromNamespaceAndPath in class ResourceLocation cannot be applied to given 
+types;
+	private static final ResourceLocation CLOUDS_LOCATION = 
+ResourceLocation.fromNamespaceAndPath("textures/environment/clouds.png");
+	                                                                        ^
+  required: String,String
+  found:    String
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:86: error: method 
+fromNamespaceAndPath in class ResourceLocation cannot be applied to given 
+types;
+	private static final ResourceLocation SNOW_LOCATION = 
+ResourceLocation.fromNamespaceAndPath("textures/environment/snow.png");
+	                                                                      ^
+  required: String,String
+  found:    String
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:143: error: cannot find symbol
+		if(this.minecraft == null || this.minecraft.player == null || 
+this.minecraft.level() == null) return;
+		                                                                            ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:144: error: cannot find symbol
+		if(this.minecraft != null && this.minecraft.player != null && 
+this.minecraft.level() != null) {
+		                                                                            ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:151: error: cannot find symbol
+		ResourceKey<Level> player_dim = Minecraft.getInstance().level().dimension();	
+	
+		                                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:154: error: cannot find symbol
+	 		float rain_det = this.minecraft.level().getRainLevel(pPartialTick);
+	 		                               ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:158: error: cannot find symbol
+	 		 	 RenderSystem.disableTexture();
+	 		 	             ^
+  symbol:   method disableTexture()
+  location: class RenderSystem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:168: error: cannot find symbol
+	 		     FogRenderer.setupColor(pCamera, pPartialTick, this.minecraft.level(), 
+this.minecraft.options.getEffectiveRenderDistance(), 
+gRenderer.getDarkenWorldAmount(pPartialTick));
+	 		                                                                 ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:170: error: cannot find symbol
+	 		 	 boolean flag2 = 
+this.minecraft.level().effects().isFoggyAt(Mth.floor(fog_x), Mth.floor(fog_y)) 
+|| this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
+	 		 	                               ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:178: error: cannot find symbol
+	 	         Level level = this.minecraft.level();
+	 	                                     ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:183: error: cannot find symbol
+	 	         BufferBuilder bufferbuilder = tesselator.getBuilder();
+	 	                                                 ^
+  symbol:   method getBuilder()
+  location: variable tesselator of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:208: error: cannot find symbol
+	 	               if (biome.getPrecipitation() == Biome.Precipitation.NONE) {
+	 	                        ^
+  symbol:   method getPrecipitation()
+  location: variable biome of type Biome
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:230: error: cannot find symbol
+	 	                              tesselator.end();
+	 	                                        ^
+  symbol:   method end()
+  location: variable tesselator of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:235: error: cannot find symbol
+	 	                           bufferbuilder.begin(VertexFormat.Mode.QUADS, 
+DefaultVertexFormat.PARTICLE);
+	 	                                        ^
+  symbol:   method begin(Mode,VertexFormat)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:250: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 
+-10.5D, (double)k2 - pCamY, (double)j1 - pCamZ - d1 + 10.5D).uv(0.0F + f2, 
+0).color(1.0F, 1.0F, 1.0F, 0.2f).uv2(j3).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:251: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 
+10.5D, (double)k2 - pCamY, (double)j1 - pCamZ + d1 + -10.5D).uv(1.0F + f2, 
+(float) (0 + dust_bounce / 2)).color(1.0F, 1.0F, 1.0F, 
+0.2f).uv2(j3).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:252: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 
+10.5D, (double)j2 - pCamY, (double)j1 - pCamZ + d1 + -10.5D).uv(1.0F + f2, 
+(float) (1 + dust_bounce / 2)).color(1.0F, 1.0F, 1.0F, 
+0.2f).uv2(j3).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:253: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 
+-10.5D, (double)j2 - pCamY, (double)j1 - pCamZ - d1 + 10.5D).uv(0.0F + f2, 
+1).color(1.0F, 1.0F, 1.0F, 0.2f).uv2(j3).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:257: error: cannot find symbol
+	 	                              tesselator.end();
+	 	                                        ^
+  symbol:   method end()
+  location: variable tesselator of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:262: error: cannot find symbol
+	 	                           bufferbuilder.begin(VertexFormat.Mode.QUADS, 
+DefaultVertexFormat.PARTICLE);
+	 	                                        ^
+  symbol:   method begin(Mode,VertexFormat)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:277: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 
+0.5D, (double)k2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F + f6, 
+(float)j2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, 
+j4).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:278: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 
+0.5D, (double)k2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F + f6, 
+(float)j2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, 
+j4).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:279: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 
+0.5D, (double)j2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F + f6, 
+(float)k2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, 
+j4).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:280: error: cannot find symbol
+	 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 
+0.5D, (double)j2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F + f6, 
+(float)k2 * 0.25F + f5 + f7).color(1.0F, 1.0F, 1.0F, f9).uv2(k4, 
+j4).endVertex();
+	 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:289: error: cannot find symbol
+	 	            tesselator.end();
+	 	                      ^
+  symbol:   method end()
+  location: variable tesselator of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:302: error: cannot find symbol
+ 		float rain_det = this.minecraft.level().getRainLevel(pPartialTick);
+ 		                               ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:305: error: cannot find symbol
+ 	         Level level = this.minecraft.level();
+ 	                                     ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:310: error: cannot find symbol
+ 	         BufferBuilder bufferbuilder = tesselator.getBuilder();
+ 	                                                 ^
+  symbol:   method getBuilder()
+  location: variable tesselator of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:333: error: cannot find symbol
+ 	               if (biome.getPrecipitation() == Biome.Precipitation.NONE) {
+ 	                        ^
+  symbol:   method getPrecipitation()
+  location: variable biome of type Biome
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:356: error: cannot find symbol
+ 	                              tesselator.end();
+ 	                                        ^
+  symbol:   method end()
+  location: variable tesselator of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:361: error: cannot find symbol
+ 	                           bufferbuilder.begin(VertexFormat.Mode.QUADS, 
+DefaultVertexFormat.PARTICLE);
+ 	                                        ^
+  symbol:   method begin(Mode,VertexFormat)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:372: error: cannot find symbol
+ 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 0.5D, 
+(double)k2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F, (float)j2 * 0.25F 
++ f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
+ 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:373: error: cannot find symbol
+ 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 0.5D, 
+(double)k2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F, (float)j2 * 0.25F 
++ f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
+ 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:374: error: cannot find symbol
+ 	                        bufferbuilder.vertex((double)k1 - pCamX + d0 + 0.5D, 
+(double)j2 - pCamY, (double)j1 - pCamZ + d1 + 0.5D).uv(1.0F, (float)k2 * 0.25F 
++ f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
+ 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:375: error: cannot find symbol
+ 	                        bufferbuilder.vertex((double)k1 - pCamX - d0 + 0.5D, 
+(double)j2 - pCamY, (double)j1 - pCamZ - d1 + 0.5D).uv(0.0F, (float)k2 * 0.25F 
++ f2).color(1.0F, 1.0F, 1.0F, f4).uv2(j3).endVertex();
+ 	                                     ^
+  symbol:   method vertex(double,double,double)
+  location: variable bufferbuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:383: error: cannot find symbol
+ 	            tesselator.end();
+ 	                      ^
+  symbol:   method end()
+  location: variable tesselator of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:396: error: cannot find symbol
+		if(this.minecraft == null || this.minecraft.player == null || 
+this.minecraft.level() == null) return;
+		                                                                            ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:404: error: cannot find symbol
+		ResourceKey<Level> player_dim = Minecraft.getInstance().level().dimension();	
+	
+		                                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:407: error: cannot find symbol
+	 		float rain_det = this.minecraft.level().getRainLevel(3);
+	 		                               ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:418: error: cannot find symbol
+	      float f = this.minecraft.level().getRainLevel(1.0F) / 
+(Minecraft.useFancyGraphics() ? 1.0F : 2.0F);
+	                              ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:421: error: cannot find symbol
+	         LevelReader levelreader = this.minecraft.level();
+	                                                 ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:422: error: incompatible types: 
+Vec3 cannot be converted to Vec3i
+	         BlockPos blockpos = new BlockPos(pCamera.getPosition());
+	                                                             ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:431: error: cannot find symbol
+	            if (blockpos2.getY() > levelreader.getMinBuildHeight() && 
+blockpos2.getY() <= blockpos.getY() + 10 && blockpos2.getY() >= 
+blockpos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.NONE 
+&& biome.warmEnoughToRain(blockpos2)) {
+	                                                                              
+                                                                               
+      ^
+  symbol:   method getPrecipitation()
+  location: variable biome of type Biome
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:446: error: cannot find symbol
+	               this.minecraft.level().addParticle(particleoptions, 
+(double)blockpos1.getX() + d0, (double)blockpos1.getY() + d4 + 
+level.random.nextInt(4), (double)blockpos1.getZ() + d1, 0.0D, 0.0D, 0.0D);}
+	                             ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:452: error: cannot find symbol
+	               this.minecraft.level().playLocalSound(blockpos1, 
+NorthstarSounds.MARTIAN_DUST_STORM_ABOVE.get(), SoundSource.WEATHER, 0.1F, 
+0.5F, false);
+	                             ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:454: error: cannot find symbol
+	               this.minecraft.level().playLocalSound(blockpos1, 
+NorthstarSounds.MARTIAN_DUST_STORM.get(), SoundSource.WEATHER, 0.5F, 1.0F, 
+false);
+	                             ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:462: error: cannot find symbol
+ 		float rain_det = this.minecraft.level().getRainLevel(3);
+ 		                               ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:466: error: cannot find symbol
+      float f = this.minecraft.level().getRainLevel(1.0F) / 
+(Minecraft.useFancyGraphics() ? 1.0F : 2.0F);
+                              ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:469: error: cannot find symbol
+         LevelReader levelreader = this.minecraft.level();
+                                                 ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:470: error: incompatible types: 
+Vec3 cannot be converted to Vec3i
+         BlockPos blockpos = new BlockPos(pCamera.getPosition());
+                                                             ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:479: error: cannot find symbol
+            if (blockpos2.getY() > levelreader.getMinBuildHeight() && 
+blockpos2.getY() <= blockpos.getY() + 10 && blockpos2.getY() >= 
+blockpos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.NONE 
+&& biome.warmEnoughToRain(blockpos2)) {
+                                                                               
+                                                                               
+     ^
+  symbol:   method getPrecipitation()
+  location: variable biome of type Biome
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:493: error: cannot find symbol
+               this.minecraft.level().addParticle(particleoptions, 
+(double)blockpos1.getX() + d0, (double)blockpos1.getY() + d4, 
+(double)blockpos1.getZ() + d1, 0.0D, 0.0D, 0.0D);
+                             ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:499: error: cannot find symbol
+               this.minecraft.level().playLocalSound(blockpos1, 
+SoundEvents.WEATHER_RAIN_ABOVE, SoundSource.WEATHER, 0.1F, 0.5F, false);
+                             ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:501: error: cannot find symbol
+               this.minecraft.level().playLocalSound(blockpos1, 
+SoundEvents.WEATHER_RAIN, SoundSource.WEATHER, 0.2F, 1.0F, false);
+                             ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:513: error: cannot find symbol
+			BufferBuilder bufferbuilder2 = tesselator2.getBuilder();
+			                                          ^
+  symbol:   method getBuilder()
+  location: variable tesselator2 of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:519: error: constructor 
+VertexBuffer in class VertexBuffer cannot be applied to given types;
+			this.starBuffer2 = new VertexBuffer();
+			                   ^
+  required: Usage
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:528: error: cannot find symbol
+			BufferBuilder bufferbuilder3 = tesselator3.getBuilder();
+			                                          ^
+  symbol:   method getBuilder()
+  location: variable tesselator3 of type Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:534: error: constructor 
+VertexBuffer in class VertexBuffer cannot be applied to given types;
+			this.starBuffer3 = new VertexBuffer();
+			                   ^
+  required: Usage
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:544: error: cannot find symbol
+		pBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+		        ^
+  symbol:   method begin(Mode,VertexFormat)
+  location: variable pBuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:579: error: cannot find symbol
+					pBuilder.vertex(d5 + d25, d6 + d23, d7 + d26).endVertex();
+					        ^
+  symbol:   method vertex(double,double,double)
+  location: variable pBuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:588: error: cannot find symbol
+		pBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+		        ^
+  symbol:   method begin(Mode,VertexFormat)
+  location: variable pBuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:622: error: cannot find symbol
+					pBuilder.vertex(d5 + d25, d6 + d23, d7 + d26).endVertex();
+					        ^
+  symbol:   method vertex(double,double,double)
+  location: variable pBuilder of type BufferBuilder
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:633: error: cannot find symbol
+		if(this.minecraft == null || this.minecraft.player == null || 
+this.minecraft.level() == null) return;
+		                                                                            ^
+  symbol:   method level()
+  location: variable minecraft of type Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:634: error: cannot find symbol
+		ResourceKey<Level> player_dim = Minecraft.getInstance().level().dimension();
+		                                                       ^
+  symbol:   method level()
+  location: class Minecraft
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:640: error: cannot find symbol
+        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
+                                                              ^
+  symbol:   method getBuilder()
+  location: class Tesselator
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:641: error: cannot find symbol
+        RenderSystem.disableTexture();
+                    ^
+  symbol:   method disableTexture()
+  location: class RenderSystem
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:642: error: cannot find symbol
+        Vec3 vec3 = this.level().getSkyColor(this.minecraft.gameRenderer.getMai
+nCamera().getPosition(), pPartialTick);    
+                        ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:677: error: cannot find symbol
+        float[] afloat = this.level().effects().getSunriseColor(this.level().ge
+tTimeOfDay(pPartialTick), pPartialTick);
+                             ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+mixin\dimensionstuff\LevelRendererMixin.java:677: error: cannot find symbol
+        float[] afloat = this.level().effects().getSunriseColor(this.level().ge
+tTimeOfDay(pPartialTick), pPartialTick);
+                                                                    ^
+  symbol: method level()
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+NorthstarClient.java:28: warning: [removal] bus() in EventBusSubscriber has 
+been deprecated and marked for removal
+	@EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+	                                         ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+NorthstarClient.java:28: warning: [removal] Bus in EventBusSubscriber has been 
+deprecated and marked for removal
+	@EventBusSubscriber(value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+	                                                                 ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+NorthstarRenderers.java:28: warning: [removal] bus() in EventBusSubscriber has 
+been deprecated and marked for removal
+@EventBusSubscriber(modid = Northstar.MOD_ID, bus = 
+EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+                                              ^
+C:\Users\ryan2\Downloads\Space\northstar\src\main\java\com\lightning\northstar\
+NorthstarRenderers.java:28: warning: [removal] Bus in EventBusSubscriber has 
+been deprecated and marked for removal
+@EventBusSubscriber(modid = Northstar.MOD_ID, bus = 
+EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+                                                                      ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to 
+get full output
+500 errors
+19 warnings
+only showing the first 500 errors, of 1066 total; use -Xmaxerrs if you would 
+like to see more
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+
+BUILD FAILED in 17s
+27 actionable tasks: 1 executed, 26 up-to-date
+

@@ -15,20 +15,23 @@ import com.lightning.northstar.sound.NorthstarSounds;
 import com.mojang.serialization.Dynamic;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.GameEventTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -59,27 +62,25 @@ import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEvent.Context;
 import net.minecraft.world.level.gameevent.GameEventListener;
-import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimationTickable, VibrationListener.VibrationListenerConfig {
+public class MarsWormEntity extends Monster implements GeoAnimatable, VibrationSystem {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-	private static final UUID SPEED_MODIFIER_ATTACKING_UUID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.2D, AttributeModifier.Operation.ADDITION);
+	private static final AttributeModifier SPEED_MODIFIER_ATTACKING = new AttributeModifier(ResourceLocation.fromNamespaceAndPath("northstar", "attacking_speed_boost"), 0.2D, AttributeModifier.Operation.ADD_VALUE);
 	private static final EntityDataAccessor<Integer> CLIENT_ANGER_LEVEL = SynchedEntityData.defineId(MarsWormEntity.class, EntityDataSerializers.INT);
-	private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener;
+	private final VibrationSystem.Data vibrationData = new VibrationSystem.Data();
+	private final VibrationSystem.User vibrationUser;
+	private final DynamicGameEventListener<VibrationSystem.Listener> dynamicGameEventListener;
 	private boolean aggro;
 	private int angerTimer = 0;
 	public int eggTimer = 0;
@@ -91,8 +92,18 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	
 	public MarsWormEntity(EntityType<? extends MarsWormEntity> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
-	    this.maxUpStep = 1.0F;
-	    this.dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0.0F, 0));
+		this.vibrationUser = new MarsWormVibrationUser();
+		this.dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
+	}
+
+	@Override
+	public VibrationSystem.Data getVibrationData() {
+		return this.vibrationData;
+	}
+
+	@Override
+	public VibrationSystem.User getVibrationUser() {
+		return this.vibrationUser;
 	}
 	
 	public static AttributeSupplier.Builder createAttributes() {
@@ -102,22 +113,22 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
 		if(this.attackTick > 0) {
 			this.attackTick--;
-			event.getController().setAnimation(new RawAnimation().addAnimation("bite", EDefaultLoopTypes.PLAY_ONCE));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenPlay("bite"));
+			event.getController().setAnimationSpeed(1);
 		}
 		else if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F) ) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = event.getLimbSwingAmount();
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
+			event.getController().setAnimationSpeed(event.getLimbSwingAmount());
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
+			event.getController().setAnimationSpeed(1);
 		}
 		return PlayState.CONTINUE;
 	}
 	
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<MarsWormEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<MarsWormEntity>(this, "controller", 2, this::predicate));
 		
 	}
 	
@@ -146,16 +157,17 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 			return false;
 	}
 	
-	protected void defineSynchedData() {
-		super.defineSynchedData();
-		this.entityData.define(CLIENT_ANGER_LEVEL, 0);
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(CLIENT_ANGER_LEVEL, 0);
 	}
 
 	public int getClientAngerLevel() {
 		return this.entityData.get(CLIENT_ANGER_LEVEL);
 	}
+
 	public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> pListenerConsumer) {
-		Level level = this.level;
+		Level level = this.level();
 		if (level instanceof ServerLevel serverlevel) {
 			pListenerConsumer.accept(this.dynamicGameEventListener, serverlevel);
 		}
@@ -173,7 +185,7 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	
 	@Override
 	public void tick() {		
-	      Level level = this.level;
+	      Level level = this.level();
 	      
 	      if(eggTimer > 0) {eggTimer--;}
 	      
@@ -183,7 +195,7 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	    		  notTargetUUID = null;
 	    	  }
 	    	  
-	         this.dynamicGameEventListener.getListener().tick(serverlevel);
+	    	  VibrationSystem.Ticker.tick(serverlevel, this.vibrationData, this.vibrationUser);
 	         
 	         if(getTarget() != null) {
 		         if(angerTimer > 0 && this.getTarget().distanceTo(this) > this.getAttributeValue(Attributes.FOLLOW_RANGE)) {
@@ -265,7 +277,7 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	
 	public boolean hurt(DamageSource pSource, float pAmount) {
 		boolean flag = super.hurt(pSource, pAmount);
-		if (!this.level.isClientSide && !this.isNoAi()) {
+		if (!this.level().isClientSide && !this.isNoAi()) {
 			Entity entity = pSource.getEntity();
 			if(entity instanceof LivingEntity living) {
 				if(canTargetEntity(entity) && this.notTarget == null) {
@@ -282,12 +294,12 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	protected void customServerAiStep() {
 	      AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
 	      if (this.getTarget() != null) {
-	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
+	         if (!attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
 	            attributeinstance.addTransientModifier(SPEED_MODIFIER_ATTACKING);
 	         }
 
-	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING)) {
-	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING);
+	      } else if (attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING.id())) {
+	         attributeinstance.removeModifier(SPEED_MODIFIER_ATTACKING.id());
 	      }
 
 	      
@@ -320,7 +332,7 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	@Override
 	public boolean doHurtTarget(Entity pEntity) {
 		boolean flag = super.doHurtTarget(pEntity);
-		this.level.broadcastEntityEvent(this, (byte)4);
+		this.level().broadcastEntityEvent(this, (byte)4);
 		this.playSound(NorthstarSounds.MARS_WORM_ATTACK.get(), 1.0F, 1.0F);
 		if(pEntity instanceof LivingEntity liv) {
 			if(liv.getHealth() <= 0) {
@@ -334,19 +346,19 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 	
 	@Contract("null->false")
 	public boolean canTargetEntity(@Nullable Entity ent) {
 		if (ent instanceof LivingEntity livingentity) {
-			if (this.level == ent.level && (ent instanceof Player || ent instanceof ZombifiedPiglin || ent instanceof MarsToadEntity)) {
+			if (this.level() == ent.level() && (ent instanceof Player || ent instanceof ZombifiedPiglin || ent instanceof MarsToadEntity)) {
 				if(ent instanceof Player player) {
 					if(player.isCreative()) {
 						return false;
@@ -364,40 +376,60 @@ public class MarsWormEntity extends Monster implements GeoAnimatable, IAnimation
 	    return false;
 	}
 
-	@Override
-	public boolean shouldListen(ServerLevel pLevel, GameEventListener pListener, BlockPos pPos, GameEvent pGameEvent,
-			Context pContext) {
-	      if (!this.isNoAi() && !this.isDeadOrDying() && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN) && pLevel.getWorldBorder().isWithinBounds(pPos) && !this.isRemoved() && this.level == pLevel) {
-	          Entity entity = pContext.sourceEntity();
-	          if (entity instanceof LivingEntity livingentity) {
-	             if (!this.canTargetEntity(livingentity)) {
-	                return false;
-	             }
-	          }
+	/** VibrationSystem.User implementation for Mars Worm vibration detection */
+	private class MarsWormVibrationUser implements VibrationSystem.User {
+		private final PositionSource positionSource = new EntityPositionSource(MarsWormEntity.this, MarsWormEntity.this.getEyeHeight());
 
-	          return true;
-	       } else {
-	          return false;
-	       }
-	    }
-	@Override
-	public void onSignalReceive(ServerLevel pLevel, GameEventListener pListener, BlockPos pSourcePos, GameEvent pGameEvent, @Nullable Entity pSourceEntity, @Nullable Entity pProjectileOwner, float pDistance) {
-//		System.out.println("Big Bazinga 24");   
-		if (!this.isDeadOrDying()) {
-			this.brain.setMemoryWithExpiry(MemoryModuleType.VIBRATION_COOLDOWN, Unit.INSTANCE, 40L);
-			pLevel.broadcastEntityEvent(this, (byte)61);
-			if(!this.aggro)
-			{this.playSound(NorthstarSounds.MARS_WORM_CLICK_NOTICE.get(), 5.0F, this.getVoicePitch());}
-			BlockPos blockpos = pSourcePos;
-			MarsWormAi.setDisturbanceLocation(this, blockpos);
-			if(this.notTarget != null && !aggro && (this.notTarget == pSourceEntity || this.notTarget == pProjectileOwner)) {
-				aggro = true;
+		@Override
+		public int getListenerRadius() {
+			return 16;
+		}
+
+		@Override
+		public PositionSource getPositionSource() {
+			return this.positionSource;
+		}
+
+		@Override
+		public boolean canReceiveVibration(ServerLevel pLevel, BlockPos pPos, Holder<GameEvent> pGameEvent, GameEvent.Context pContext) {
+			if (!MarsWormEntity.this.isNoAi()
+					&& !MarsWormEntity.this.isDeadOrDying()
+					&& !MarsWormEntity.this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN)
+					&& pLevel.getWorldBorder().isWithinBounds(pPos)
+					&& !MarsWormEntity.this.isRemoved()
+					&& MarsWormEntity.this.level() == pLevel) {
+				Entity entity = pContext.sourceEntity();
+				if (entity instanceof LivingEntity livingentity) {
+					if (!MarsWormEntity.this.canTargetEntity(livingentity)) {
+						return false;
+					}
+				}
+				return true;
+			} else {
+				return false;
 			}
-		         
+		}
 
+		@Override
+		public void onReceiveVibration(ServerLevel pLevel, BlockPos pPos, Holder<GameEvent> pGameEvent,
+				@Nullable Entity pSourceEntity, @Nullable Entity pProjectileOwner, float pDistance) {
+			if (!MarsWormEntity.this.isDeadOrDying()) {
+				MarsWormEntity.this.getBrain().setMemoryWithExpiry(MemoryModuleType.VIBRATION_COOLDOWN, Unit.INSTANCE, 40L);
+				pLevel.broadcastEntityEvent(MarsWormEntity.this, (byte)61);
+				if (!MarsWormEntity.this.aggro) {
+					MarsWormEntity.this.playSound(NorthstarSounds.MARS_WORM_CLICK_NOTICE.get(), 5.0F, MarsWormEntity.this.getVoicePitch());
+				}
+				MarsWormAi.setDisturbanceLocation(MarsWormEntity.this, pPos);
+				if (MarsWormEntity.this.notTarget != null && !MarsWormEntity.this.aggro
+						&& (MarsWormEntity.this.notTarget == pSourceEntity || MarsWormEntity.this.notTarget == pProjectileOwner)) {
+					MarsWormEntity.this.aggro = true;
+				}
+			}
+		}
+
+		@Override
+		public TagKey<GameEvent> getListenableEvents() {
+			return GameEventTags.VIBRATIONS;
 		}
 	}
-
-
-
 }

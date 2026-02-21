@@ -6,12 +6,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.jozufozu.flywheel.core.PartialModel;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import com.lightning.northstar.Northstar;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
-import net.createmod.catnip.utility.Couple;
-import net.createmod.catnip.utility.Iterate;
-import net.createmod.catnip.utility.lang.Lang;
+import net.createmod.catnip.data.Couple;
+import net.createmod.catnip.data.Iterate;
+import com.lightning.northstar.util.Lang;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -44,7 +44,8 @@ public class NorthstarPartialModels {
 	CPU5 = block("computer_rack/tier1/cpu5"),
 	CPU6 = block("computer_rack/tier1/cpu6"),
 	CONTROL_LEVER = block("rocket_controls/stick"),
-	CONTROL_LEVER_BLOCK = block("rocket_controls/stick_2");
+	CONTROL_LEVER_BLOCK = block("rocket_controls/stick_2"),
+	IRON_COGWHEEL = block("iron_cogwheel");
 
 	
 	public static final Map<FluidTransportBehaviour.AttachmentTypes.ComponentPartials, Map<Direction, PartialModel>> PIPE_ATTACHMENTS =
@@ -67,11 +68,11 @@ public class NorthstarPartialModels {
 
 
 		private static PartialModel block(String path) {
-			return new PartialModel(Northstar.asResource("block/" + path));
+			return PartialModel.of(Northstar.asResource("block/" + path));
 		}
 		
 		private static PartialModel armor(String path) {
-			return new PartialModel(Northstar.asResource("entities/armor/" + path));
+			return PartialModel.of(Northstar.asResource("entities/armor/" + path));
 		}
 
 		public static void init() {

@@ -27,13 +27,14 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 public class TallFungusBlock extends TallFlowerBlock {
 	protected static final BooleanProperty IS_ON_CEILING = BooleanProperty.create("is_on_ceiling");
-	private final Supplier<Holder<? extends ConfiguredFeature<?, ?>>> featureSupplier;
-	private final Supplier<Holder<? extends ConfiguredFeature<?, ?>>> ceilingFeatureSupplier;
+	private final Supplier<Holder<ConfiguredFeature<?, ?>>> featureSupplier;
+	private final Supplier<Holder<ConfiguredFeature<?, ?>>> ceilingFeatureSupplier;
 
-	public TallFungusBlock(Properties pProperties, Supplier<Holder<? extends ConfiguredFeature<?, ?>>> feature,Supplier<Holder<? extends ConfiguredFeature<?, ?>>> ceilingfeature) {
+	@SuppressWarnings("unchecked")
+	public TallFungusBlock(Properties pProperties, Supplier<? extends Holder<? extends ConfiguredFeature<?, ?>>> feature, Supplier<? extends Holder<? extends ConfiguredFeature<?, ?>>> ceilingfeature) {
 		super(pProperties);
-		featureSupplier = feature;
-		ceilingFeatureSupplier = ceilingfeature;
+		featureSupplier = (Supplier<Holder<ConfiguredFeature<?, ?>>>) (Supplier<?>) feature;
+		ceilingFeatureSupplier = (Supplier<Holder<ConfiguredFeature<?, ?>>>) (Supplier<?>) ceilingfeature;
 	    this.registerDefaultState(this.defaultBlockState().setValue(IS_ON_CEILING, false).setValue(HALF, DoubleBlockHalf.LOWER));
 	}
 	
@@ -87,7 +88,6 @@ public class TallFungusBlock extends TallFlowerBlock {
 	@Nullable
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext pContext) {
-		System.out.println(pContext.getClickedFace());
 		boolean ceiling_flag = pContext.getClickedFace() == Direction.DOWN;  
 		BlockPos blockpos = pContext.getClickedPos();
 		Level level = pContext.getLevel();
@@ -128,7 +128,7 @@ public class TallFungusBlock extends TallFlowerBlock {
 	}
 	
 	@Override
-	public boolean isValidBonemealTarget(BlockGetter pLevel, BlockPos pPos, BlockState pState, boolean pIsClient) {
+	public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader pLevel, BlockPos pPos, BlockState pState) {
 		return true;
 	}
 	@Override
@@ -150,11 +150,11 @@ public class TallFungusBlock extends TallFlowerBlock {
 		pLevel.setBlock(pPos, Blocks.AIR.defaultBlockState(), 0);
 		pLevel.setBlock(placePos, Blocks.AIR.defaultBlockState(), 0);
 		
-		net.neoforged.neoforge.event.level.SaplingGrowTreeEvent event;
-		event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, placePos, this.featureSupplier.get());
+		net.neoforged.neoforge.event.level.BlockGrowFeatureEvent event;
+		event = net.neoforged.neoforge.event.EventHooks.fireBlockGrowFeature(pLevel, pRandom, placePos, this.featureSupplier.get());
 		if(pState.getValue(IS_ON_CEILING)) 
-		{event = net.neoforged.neoforge.event.ForgeEventFactory.blockGrowFeature(pLevel, pRandom, placePos, this.ceilingFeatureSupplier.get());}
-		if (event.getResult().equals(net.neoforged.bus.api.Event.Result.DENY)) return false;
+		{event = net.neoforged.neoforge.event.EventHooks.fireBlockGrowFeature(pLevel, pRandom, placePos, this.ceilingFeatureSupplier.get());}
+		if (event.isCanceled()) return false;
 
 		if (event.getFeature().value().place(pLevel, pLevel.getChunkSource().getGenerator(), pRandom, placePos)) {
 			return true;

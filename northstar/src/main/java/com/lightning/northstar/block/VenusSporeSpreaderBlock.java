@@ -8,6 +8,7 @@ import com.lightning.northstar.particle.SulfurPoofParticleData;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,6 +17,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class VenusSporeSpreaderBlock extends BaseEntityBlock {
+
+	public static final MapCodec<VenusSporeSpreaderBlock> CODEC = simpleCodec(VenusSporeSpreaderBlock::new);
+
+	@Override
+	protected MapCodec<? extends VenusSporeSpreaderBlock> codec() {
+		return CODEC;
+	}
 
 	public VenusSporeSpreaderBlock(Properties pProperties) {
 		super(pProperties);

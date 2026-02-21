@@ -61,8 +61,8 @@ public class MercuryShelfFungusBlock extends Block implements SimpleWaterloggedB
 	}
 	@SuppressWarnings("deprecation")
 	@Override
-	public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
-		return pType == PathComputationType.AIR && !this.hasCollision ? true : super.isPathfindable(pState, pLevel, pPos, pType);
+	public boolean isPathfindable(BlockState pState, PathComputationType pType) {
+		return pType == PathComputationType.AIR && !this.hasCollision ? true : super.isPathfindable(pState, pType);
 	}
 
 	
@@ -80,7 +80,6 @@ public class MercuryShelfFungusBlock extends Block implements SimpleWaterloggedB
 	public BlockState getStateForPlacement(BlockPlaceContext pContext) {
 		BlockState blockstate = this.defaultBlockState();
 		BlockState clickedState = pContext.getLevel().getBlockState(pContext.getClickedPos());
-		System.out.println(clickedState.getBlock());
 		if (clickedState.is(blockstate.getBlock())) {
 			return clickedState.setValue(SHELVES, Integer.valueOf(Math.min(MAX_SHELVES, clickedState.getValue(SHELVES) + 1)));
 		}

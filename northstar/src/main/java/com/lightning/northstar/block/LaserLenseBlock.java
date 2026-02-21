@@ -6,10 +6,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.AbstractGlassBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class LaserLenseBlock extends AbstractGlassBlock{
+public class LaserLenseBlock extends TransparentBlock{
 
 	protected LaserLenseBlock(Properties pProperties) {
 		super(pProperties);

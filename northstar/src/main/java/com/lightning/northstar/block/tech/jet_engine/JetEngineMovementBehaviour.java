@@ -7,9 +7,9 @@ import com.lightning.northstar.particle.RocketFlameLandingParticleData;
 import com.lightning.northstar.particle.RocketFlameParticleData;
 import com.lightning.northstar.particle.RocketSmokeLandingParticleData;
 import com.lightning.northstar.particle.RocketSmokeParticleData;
-import com.simibubi.create.content.contraptions.behaviour.MovementBehaviour;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import net.createmod.catnip.utility.VecHelper;
+import net.createmod.catnip.math.VecHelper;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
 public class JetEngineMovementBehaviour implements MovementBehaviour {
 
 	@Override
-	public boolean renderAsNormalBlockEntity() {
-		return false;
+	public boolean disableBlockEntityRendering() {
+		return true;
 	}
 	
 	@Override
@@ -45,7 +45,7 @@ public class JetEngineMovementBehaviour implements MovementBehaviour {
 		}
 		else {context.world.addParticle(new ColdAirParticleData(), v.x, v.y, v.z, 0, 0, 0);}
 		return;}
-		if((context.contraption instanceof RocketContraption) && ((RocketContraptionEntity)context.contraption.entity).lift_vel < 0 && context.contraption.entity.getY() < context.contraption.entity.level.getMaxBuildHeight() + 200) 
+		if((context.contraption instanceof RocketContraption) && ((RocketContraptionEntity)context.contraption.entity).lift_vel < 0 && context.contraption.entity.getY() < context.contraption.entity.level().getMaxBuildHeight() + 200) 
 		{RandomSource r = context.world.getRandom();
 		Vec3 c = context.position;
 		Vec3 v = c.add(VecHelper.offsetRandomly(Vec3.ZERO, r, .125f).multiply(1, 0, 1));

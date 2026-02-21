@@ -1,7 +1,7 @@
 {
   "type": "create:sequenced_assembly",
   "ingredient": {
-    "tag": "forge:plates/iron"
+    "tag": "c:plates/iron"
   },
   "loops": 5,
   "results": [

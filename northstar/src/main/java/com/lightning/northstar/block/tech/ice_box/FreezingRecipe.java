@@ -7,7 +7,8 @@ import java.util.List;
 
 import com.lightning.northstar.item.NorthstarRecipeTypes;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams;
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
+import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
@@ -15,12 +16,13 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.item.SmartInventory;
 import com.simibubi.create.foundation.recipe.DummyCraftingContainer;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
-import net.createmod.catnip.utility.Iterate;
+import net.createmod.catnip.data.Iterate;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -28,7 +30,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 
 @SuppressWarnings("removal")
-public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
+public class FreezingRecipe extends StandardProcessingRecipe<RecipeInput>  {
 	
 	//im gonna cry I just want this to work
 	public static boolean match(IceBoxBlockEntity iceBox, Recipe<?> recipe) {
@@ -36,7 +38,7 @@ public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
 		if (filter == null)
 			return false;
 
-		boolean filterTest = filter.test(recipe.getResultItem());
+		boolean filterTest = filter.test(recipe.getResultItem(iceBox.getLevel().registryAccess()));
 		if (recipe instanceof FreezingRecipe) {
 			FreezingRecipe FreezingRecipe = (FreezingRecipe) recipe;
 			if (FreezingRecipe.getRollableResults()
@@ -59,8 +61,8 @@ public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
 
 	private static boolean apply(IceBoxBlockEntity icebox, Recipe<?> recipe, boolean test) {
 		boolean isFreezingRecipe = recipe instanceof FreezingRecipe;
-		IItemHandler availableItems = icebox.getCapability(Capabilities.ItemHandler.BLOCK, null);
-		IFluidHandler availableFluids = icebox.getCapability(Capabilities.FluidHandler.BLOCK, null);
+		IItemHandler availableItems = icebox.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, icebox.getBlockPos(), null);
+		IFluidHandler availableFluids = icebox.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, icebox.getBlockPos(), null);
 
 		if (availableItems == null || availableFluids == null)
 			return false;
@@ -136,14 +138,15 @@ public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
 
 			if (simulate) {
 				if (recipe instanceof FreezingRecipe FreezingRecipe) {
-					recipeOutputItems.addAll(FreezingRecipe.rollResults());
+					recipeOutputItems.addAll(FreezingRecipe.rollResults(icebox.getLevel().random));
 					recipeOutputFluids.addAll(FreezingRecipe.getFluidResults());
-					recipeOutputItems.addAll(FreezingRecipe.getRemainingItems(icebox.getInputInventory()));
+					// TODO: getRemainingItems now requires RecipeInput in 1.21.1; SmartInventory doesn't implement it
+					// recipeOutputItems.addAll(FreezingRecipe.getRemainingItems(icebox.getInputInventory()));
 				} else {
-					recipeOutputItems.add(recipe.getResultItem());
+					recipeOutputItems.add(recipe.getResultItem(icebox.getLevel().registryAccess()));
 
 					if (recipe instanceof CraftingRecipe craftingRecipe) {
-						recipeOutputItems.addAll(craftingRecipe.getRemainingItems(new DummyCraftingContainer(availableItems, extractedItemsFromSlot)));
+						recipeOutputItems.addAll(craftingRecipe.getRemainingItems(new DummyCraftingContainer(availableItems, extractedItemsFromSlot).asCraftInput()));
 					}
 				}
 			}
@@ -189,9 +192,8 @@ public class FreezingRecipe extends ProcessingRecipe<SmartInventory>  {
 	}
 
 	@Override
-	public boolean matches(SmartInventory pContainer, Level pLevel) {
-		// TODO Auto-generated method stub
-		return false;
+	public boolean matches(RecipeInput pContainer, Level pLevel) {
+		return true;
 	}
 
 }

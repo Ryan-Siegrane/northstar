@@ -9,6 +9,7 @@ import com.lightning.northstar.block.tech.astronomy_table.AstronomyTableBlockEnt
 import com.lightning.northstar.block.tech.circuit_engraver.CircuitEngraverBlockEntity;
 import com.lightning.northstar.block.tech.circuit_engraver.CircuitEngraverRenderer;
 import com.lightning.northstar.block.tech.circuit_engraver.EngraverInstance;
+import com.lightning.northstar.block.tech.cogs.IronCogwheelVisual;
 import com.lightning.northstar.block.tech.combustion_engine.CombustionEngineBlockEntity;
 import com.lightning.northstar.block.tech.combustion_engine.CombustionEngineInstance;
 import com.lightning.northstar.block.tech.combustion_engine.CombustionEngineRenderer;
@@ -39,12 +40,10 @@ import com.lightning.northstar.block.tech.telescope.TelescopeBlockEntity;
 import com.lightning.northstar.block.tech.temperature_regulator.TemperatureRegulatorBlockEntity;
 import com.lightning.northstar.block.tech.temperature_regulator.TemperatureRegulatorInstance;
 import com.lightning.northstar.block.tech.temperature_regulator.TemperatureRegulatorRenderer;
-import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorRenderer;
-import com.simibubi.create.content.kinetics.base.ShaftInstance;
+import com.simibubi.create.content.kinetics.base.ShaftVisual;
 import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockEntity;
-import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockEntityInstance;
 import com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockEntityRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 
@@ -58,9 +57,6 @@ public class NorthstarBlockEntityTypes {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Northstar.MOD_ID);
     
-//    public static final BlockEntityEntry<RocketStationBlockEntity> ROCKET_STATION = BLOCK_ENTITIES.register("rocket_station",
-//    		() -> BlockEntityType.Builder.of(RocketStationBlockEntity::new, NorthstarBlocks.ROCKET_STATION.get()).build(null));
-    
     public static final Supplier<BlockEntityType<TelescopeBlockEntity>> TELESCOPE = BLOCK_ENTITIES.register("telescope",
     		() -> BlockEntityType.Builder.of(TelescopeBlockEntity::new, NorthstarBlocks.TELESCOPE.get()).build(null));
     
@@ -72,27 +68,27 @@ public class NorthstarBlockEntityTypes {
     
     public static final BlockEntityEntry<TemperatureRegulatorBlockEntity> TEMPERATURE_REGULATOR_BLOCK_ENTITY = REGISTRATE
  			.blockEntity("temperature_regulator", TemperatureRegulatorBlockEntity::new)
- 			.instance(() -> TemperatureRegulatorInstance::new, false)
+ 			.visual(() -> TemperatureRegulatorInstance::new, false)
  			.validBlocks(NorthstarTechBlocks.TEMPERATURE_REGULATOR)
  			.renderer(() -> TemperatureRegulatorRenderer::new)
  			.register();
     public static final BlockEntityEntry<OxygenGeneratorBlockEntity> OXYGEN_GENERATOR = REGISTRATE
  			.blockEntity("oxygen_generator", OxygenGeneratorBlockEntity::new)
- 			.instance(() -> OxygenGeneratorInstance::new, false)
+ 			.visual(() -> OxygenGeneratorInstance::new, false)
  			.validBlocks(NorthstarTechBlocks.OXYGEN_GENERATOR)
  			.renderer(() -> OxygenGeneratorRenderer::new)
  			.register();
     
    public static final BlockEntityEntry<SolarPanelBlockEntity> SOLAR_PANEL = REGISTRATE
 			.blockEntity("solar_panel", SolarPanelBlockEntity::new)
-			.instance(() -> ShaftInstance::new, false)
+			.visual(() -> ShaftVisual::new, false)
 			.validBlocks(NorthstarTechBlocks.SOLAR_PANEL)
  			.renderer(() -> SolarPanelRenderer::new)
 			.register();
    
    public static final BlockEntityEntry<CombustionEngineBlockEntity> COMBUSTION_ENGINE = REGISTRATE
 			.blockEntity("combustion_engine", CombustionEngineBlockEntity::new)
-			.instance(() -> CombustionEngineInstance::new, false)
+			.visual(() -> CombustionEngineInstance::new, false)
 			.validBlocks(NorthstarTechBlocks.COMBUSTION_ENGINE)
  			.renderer(() -> CombustionEngineRenderer::new)
 			.register();
@@ -107,13 +103,13 @@ public class NorthstarBlockEntityTypes {
 			.register();
    public static final BlockEntityEntry<CircuitEngraverBlockEntity> CIRCUIT_ENGRAVER = REGISTRATE
 			.blockEntity("circuit_engraver", CircuitEngraverBlockEntity::new)
-			.instance(() -> EngraverInstance::new, false)
+			.visual(() -> EngraverInstance::new, false)
 			.validBlocks(NorthstarTechBlocks.CIRCUIT_ENGRAVER)
 			.renderer(() -> CircuitEngraverRenderer::new)
 			.register();
    public static final BlockEntityEntry<OxygenConcentratorBlockEntity> OXYGEN_CONCENTRATOR = REGISTRATE
 			.blockEntity("oxygen_concentrator", OxygenConcentratorBlockEntity::new)
-			.instance(() -> OxygenConcentratorInstance::new, false)
+			.visual(() -> OxygenConcentratorInstance::new, false)
 			.validBlocks(NorthstarTechBlocks.OXYGEN_CONCENTRATOR)
 			.renderer(() -> OxygenConcentratorRenderer::new)
 			.register();
@@ -124,7 +120,7 @@ public class NorthstarBlockEntityTypes {
 			.register();
    public static final BlockEntityEntry<ElectrolysisMachineBlockEntity> ELECTROLYSIS_MACHINE = REGISTRATE
 			.blockEntity("electrolysis_machine", ElectrolysisMachineBlockEntity::new)
- 			.instance(() -> ElectrolysisMachineInstance::new, false)
+ 			.visual(() -> ElectrolysisMachineInstance::new, false)
 			.validBlocks(NorthstarTechBlocks.ELECTROLYSIS_MACHINE)
 			.renderer(() -> ElectrolysisMachineRenderer::new)
 			.register();
@@ -173,13 +169,10 @@ public class NorthstarBlockEntityTypes {
 
 	public static final BlockEntityEntry<BracketedKineticBlockEntity> BRACKETED_KINETIC = REGISTRATE
 			.blockEntity("simple_kinetic", BracketedKineticBlockEntity::new)
-			.instance(() -> BracketedKineticBlockEntityInstance::new, false)
+			.visual(() -> IronCogwheelVisual::create)
 			.validBlocks(NorthstarTechBlocks.IRON_COGWHEEL)
 			.renderer(() -> BracketedKineticBlockEntityRenderer::new)
 			.register();
-
-//   public static final Supplier<BlockEntityType<JetEngineBlockEntity>> JET_ENGINE = BLOCK_ENTITIES.register("jet_engine",
-//   		() -> BlockEntityType.Builder.of(JetEngineBlockEntity::new, NorthstarBlocks.JET_ENGINE.get()).build(null));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

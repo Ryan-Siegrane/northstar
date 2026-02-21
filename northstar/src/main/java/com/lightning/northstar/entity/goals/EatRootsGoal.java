@@ -24,7 +24,7 @@ public class EatRootsGoal extends Goal {
 
 	   public EatRootsGoal(Mob pMob) {
 	      this.mob = pMob;
-	      this.level = pMob.level;
+	      this.level = pMob.level();
 	      this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
 	   }
 
@@ -80,7 +80,7 @@ public class EatRootsGoal extends Goal {
 	      if (this.eatAnimationTick == this.adjustedTickDelay(4)) {
 	         BlockPos blockpos = this.mob.blockPosition();
 	         if (IS_EDIBLE.test(this.level.getBlockState(blockpos))) {
-	            if (net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(this.level, this.mob)) {
+	            if (net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.level, this.mob)) {
 	               this.level.destroyBlock(blockpos, false);
 	            }
 

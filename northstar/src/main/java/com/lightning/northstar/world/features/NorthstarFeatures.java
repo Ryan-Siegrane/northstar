@@ -11,7 +11,7 @@ import com.lightning.northstar.world.features.configuration.SphereConfig;
 import com.lightning.northstar.world.features.configuration.StoneClusterConfiguration;
 import com.lightning.northstar.world.features.configuration.StoneColumnConfiguration;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FossilFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 public abstract class NorthstarFeatures<FC extends FeatureConfiguration> {
 		public static final DeferredRegister<Feature<?>> FEATURES =
-            DeferredRegister.create(Registry.FEATURE_REGISTRY, Northstar.MOD_ID);
+            DeferredRegister.create(Registries.FEATURE, Northstar.MOD_ID);
 	
 //	    public static final Feature<MarsRootsConfig> MARS_ROOTS = register("mars_roots", new MarsRoots(MarsRootsConfig.CODEC));
 		public static final Supplier<Feature<?>> NATURAL_ARGYRE = FEATURES.register("natural_argyre", () -> new ArgyreFeature(AlienTreeConfig.CODEC));

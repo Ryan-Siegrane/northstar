@@ -9,24 +9,23 @@ import org.apache.commons.lang3.mutable.MutableInt;
 
 import com.lightning.northstar.block.tech.ice_box.FreezingRecipe;
 import com.lightning.northstar.compat.jei.animations.AnimatedIceBox;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.item.ItemHelper;
-import net.createmod.catnip.utility.Pair;
+import net.createmod.catnip.data.Pair;
 
-import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 @ParametersAreNonnullByDefault
 public class FreezingCategory extends CreateRecipeCategory<FreezingRecipe>  {
@@ -59,12 +58,8 @@ public class FreezingCategory extends CreateRecipeCategory<FreezingRecipe>  {
 					.addItemStacks(stacks);
 			i++;
 		}
-		for (SizedFluidIngredient SizedFluidIngredient : recipe.getFluidIngredients()) {
-			builder
-					.addSlot(RecipeIngredientRole.INPUT, 17 + xOffset + (i % 3) * 19, 51 - (i / 3) * 19)
-					.setBackground(getRenderedSlot(), -1, -1)
-					.addIngredients(ForgeTypes.FLUID_STACK, withImprovedVisibility(SizedFluidIngredient.getFluids()))
-					.addTooltipCallback(addFluidTooltip(SizedFluidIngredient.amount()));
+		for (SizedFluidIngredient fluidIngredient : recipe.getFluidIngredients()) {
+			addFluidSlot(builder, 17 + xOffset + (i % 3) * 19, 51 - (i / 3) * 19, fluidIngredient);
 			i++;
 		}
 
@@ -79,7 +74,7 @@ public class FreezingCategory extends CreateRecipeCategory<FreezingRecipe>  {
 					.addSlot(RecipeIngredientRole.OUTPUT, xPosition, yPosition)
 					.setBackground(getRenderedSlot(result), -1, -1)
 					.addItemStack(result.getStack())
-					.addTooltipCallback(addStochasticTooltip(result));
+					.addRichTooltipCallback(addStochasticTooltip(result));
 			i++;
 		}
 
@@ -87,22 +82,17 @@ public class FreezingCategory extends CreateRecipeCategory<FreezingRecipe>  {
 			int xPosition = 142 - (size % 2 != 0 && i == size - 1 ? 0 : i % 2 == 0 ? 10 : -9);
 			int yPosition = -19 * (i / 2) + 51;
 
-			builder
-					.addSlot(RecipeIngredientRole.OUTPUT, xPosition, yPosition)
-					.setBackground(getRenderedSlot(), -1, -1)
-					.addIngredient(ForgeTypes.FLUID_STACK, withImprovedVisibility(fluidResult))
-					.addTooltipCallback(addFluidTooltip(fluidResult.getAmount()));
+			addFluidSlot(builder, xPosition, yPosition, fluidResult);
 			i++;
 		}
 	}
 
 	@Override
-	public void draw(FreezingRecipe recipe, IRecipeSlotsView iRecipeSlotsView, PoseStack matrixStack,  double mouseX, double mouseY) {
-		AllGuiTextures.JEI_SHADOW.render(matrixStack, 61, 41);
-		AllGuiTextures.JEI_LONG_ARROW.render(matrixStack, 52, 54);
-		
+	public void draw(FreezingRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+		AllGuiTextures.JEI_SHADOW.render(guiGraphics, 61, 41);
+		AllGuiTextures.JEI_LONG_ARROW.render(guiGraphics, 52, 54);
 
-		iceBox.draw(matrixStack, getBackground().getWidth() / 2 - 17, 22);
+		iceBox.draw(guiGraphics, getBackground().getWidth() / 2 - 17, 22);
 
 		int vRows = (1 + recipe.getFluidResults().size() + recipe.getRollableResults().size()) / 2;
 
@@ -110,10 +100,10 @@ public class FreezingCategory extends CreateRecipeCategory<FreezingRecipe>  {
 		Minecraft minecraft = Minecraft.getInstance();
 		Font fontRenderer = minecraft.font;
 		int stringCenter = fontRenderer.width(text) / 2;
-		fontRenderer.drawShadow(matrixStack, text, (getBackground().getWidth() / 2) + 2 - stringCenter, 62, 0xFFFFFF);
-		
+		guiGraphics.drawString(fontRenderer, text, (getBackground().getWidth() / 2) + 2 - stringCenter, 62, 0xFFFFFF, true);
+
 		if (vRows <= 2)
-			AllGuiTextures.JEI_DOWN_ARROW.render(matrixStack, 136, -19 * (vRows - 1) + 32);
+			AllGuiTextures.JEI_DOWN_ARROW.render(guiGraphics, 136, -19 * (vRows - 1) + 32);
 	}
 
 }

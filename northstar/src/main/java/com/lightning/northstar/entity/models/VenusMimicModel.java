@@ -4,9 +4,9 @@ import com.lightning.northstar.client.NorthstarEntityResources;
 import com.lightning.northstar.entity.VenusMimicEntity;
 
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.AnimatedTickingGeoModel;
+import software.bernie.geckolib.model.GeoModel;
 
-public class VenusMimicModel extends AnimatedTickingGeoModel<VenusMimicEntity> {
+public class VenusMimicModel extends GeoModel<VenusMimicEntity> {
 	@Override
 	public ResourceLocation getAnimationResource(VenusMimicEntity entity) {
 		return NorthstarEntityResources.MIMIC_ANIMATIONS;

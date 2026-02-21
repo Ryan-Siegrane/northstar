@@ -65,7 +65,7 @@ public class CircuitEngraverBlock extends HorizontalKineticBlock implements IBE<
 	}
 	
 	@Override
-	public boolean isPathfindable(BlockState state, BlockGetter reader, BlockPos pos, PathComputationType type) {
+	public boolean isPathfindable(BlockState state, PathComputationType type) {
 		return false;
 	}
 	@Override

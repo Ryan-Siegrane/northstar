@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Ravager;
@@ -30,8 +29,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.mojang.serialization.MapCodec;
+
 @SuppressWarnings("deprecation")
 public class MartianStrawberryBushBlock extends BushBlock implements BonemealableBlock {
+	public static final MapCodec<MartianStrawberryBushBlock> CODEC = simpleCodec(MartianStrawberryBushBlock::new);
+	@Override
+	protected MapCodec<? extends MartianStrawberryBushBlock> codec() { return CODEC; }
 	   public static final int MAX_AGE = 5;
 	   public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
 	   private static final VoxelShape SAPLING_SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 8.0D, 13.0D);
@@ -89,9 +93,9 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	         int i = this.getAge(pState);
 	         if (i < this.getMaxAge()) {
 	            float f = getGrowthSpeed(this, pLevel, pPos);
-	            if (net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPre(pLevel, pPos, pState, pRandom.nextInt((int)(25.0F / f) + 1) == 0)) {
+	            if (net.neoforged.neoforge.common.CommonHooks.canCropGrow(pLevel, pPos, pState, pRandom.nextInt((int)(25.0F / f) + 1) == 0)) {
 	               pLevel.setBlock(pPos, this.getStateForAge(i + 1), 2);
-	               net.neoforged.neoforge.common.ForgeHooks.onCropsGrowPost(pLevel, pPos, pState);
+	               net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(pLevel, pPos, pState);
 	            }
 	         }
 	      }
@@ -99,10 +103,10 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	   }
 	   
 	   @Override
-	   public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+	   protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
 		   int i = pState.getValue(AGE);
 		   boolean flag = i == 5;
-		   if (!flag && pPlayer.getItemInHand(pHand).is(Items.BONE_MEAL)) {
+		   if (!flag && pPlayer.getMainHandItem().is(Items.BONE_MEAL)) {
 			   return InteractionResult.PASS;
 		   }	
 		   
@@ -136,7 +140,7 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	         for(int j = -1; j <= 1; ++j) {
 	            float f1 = 0.0F;
 	            BlockState blockstate = pLevel.getBlockState(blockpos.offset(i, 0, j));
-	            if (blockstate.canSustainPlant(pLevel, blockpos.offset(i, 0, j), net.minecraft.core.Direction.UP, (net.neoforged.neoforge.common.IPlantable) pBlock)) {
+	            if (blockstate.is(NorthstarBlocks.MARS_FARMLAND.get())) {
 	               f1 = 1.0F;
 	               if (blockstate.isFertile(pLevel, pPos.offset(i, 0, j))) {
 	                  f1 = 3.0F;
@@ -174,7 +178,7 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	   }
 
 	   public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
-	      if (pEntity instanceof Ravager && net.neoforged.neoforge.event.ForgeEventFactory.getMobGriefingEvent(pLevel, pEntity)) {
+	      if (pEntity instanceof Ravager && net.neoforged.neoforge.event.EventHooks.canEntityGrief(pLevel, pEntity)) {
 	         pLevel.destroyBlock(pPos, true, pEntity);
 	      }
 
@@ -192,7 +196,7 @@ public class MartianStrawberryBushBlock extends BushBlock implements Bonemealabl
 	   /**
 	    * @return whether bonemeal can be used on this block
 	    */
-	   public boolean isValidBonemealTarget(BlockGetter pLevel, BlockPos pPos, BlockState pState, boolean pIsClient) {
+	   public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader pLevel, BlockPos pPos, BlockState pState) {
 	      return !this.isMaxAge(pState);
 	   }
 

@@ -3,6 +3,7 @@ package com.lightning.northstar.block.tech.rocket_controls;
 import java.lang.ref.WeakReference;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Vector;
 
 import org.jetbrains.annotations.Nullable;
@@ -12,7 +13,7 @@ import com.lightning.northstar.NorthstarPackets;
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.foundation.utility.ControlsUtil;
-import net.createmod.catnip.utility.lang.Lang;
+import com.lightning.northstar.util.Lang;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -23,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.LevelAccessor;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class RocketControlsHandler {
 
@@ -60,7 +62,7 @@ public class RocketControlsHandler {
 		RocketContraptionEntity contrapEntity = entityRef.get();
 
 		if (!currentlyPressed.isEmpty() && contrapEntity != null)
-			NorthstarPackets.getChannel().sendToServer(new RocketControlsInputPacket(currentlyPressed, false,
+			PacketDistributor.sendToServer(new RocketControlsInputPacket(currentlyPressed, false,
 				contrapEntity.getId(), controlsPos, true));
 
 		packetCooldown = 0;
@@ -88,11 +90,11 @@ public class RocketControlsHandler {
 		if(launchtime % 20 == 0 && player != null && entity != null && launchtime != -20) {
 			player.displayClientMessage(
 			Component.literal(String.valueOf(launchtime / 20)).withStyle(ChatFormatting.AQUA), true);
-			player.level.playSound(player, player.blockPosition(), SoundEvents.NOTE_BLOCK_PLING, SoundSource.BLOCKS, 10, launchtime / 20 == 0 ? 10 : 1);
+			player.level().playSound(player, player.blockPosition(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.BLOCKS, 10f, launchtime / 20 == 0 ? 10f : 1f);
 		}
 		
 		if(player != null && entity != null) {
-			if(entity.landing && entity.getY() < entity.level.getMaxBuildHeight() + 500) 
+			if(entity.landing && entity.getY() < entity.level().getMaxBuildHeight() + 500) 
 			{if(!entity.getControllingPlayer().isEmpty()) {
 				if(entity.getControllingPlayer().get() == player.getUUID())
 					{player.displayClientMessage(
@@ -114,12 +116,11 @@ public class RocketControlsHandler {
 			.getWindow(), GLFW.GLFW_KEY_ESCAPE)) {
 			BlockPos pos = controlsPos;
 			stopControlling();
-			NorthstarPackets.getChannel()
-				.sendToServer(new RocketControlsInputPacket(currentlyPressed, false, entity.getId(), pos, true));
+			PacketDistributor.sendToServer(new RocketControlsInputPacket(currentlyPressed, false, entity.getId(), pos, true));
 			return;
 		}
 
-		Vector<KeyMapping> controls = ControlsUtil.getControls();
+		List<KeyMapping> controls = ControlsUtil.getControls();
 		Collection<Integer> pressedKeys = new HashSet<>();
 		for (int i = 0; i < controls.size(); i++) {
 			if (ControlsUtil.isActuallyPressed(controls.get(i)))
@@ -138,23 +139,21 @@ public class RocketControlsHandler {
 
 		// Released Keys
 		if (!releasedKeys.isEmpty()) {
-			NorthstarPackets.getChannel()
-				.sendToServer(new RocketControlsInputPacket(releasedKeys, false, entity.getId(), controlsPos, false));
-//			AllSoundEvents.CONTROLLER_CLICK.playAt(player.level, player.blockPosition(), 1f, .5f, true);
+			PacketDistributor.sendToServer(new RocketControlsInputPacket(releasedKeys, false, entity.getId(), controlsPos, false));
+//			AllSoundEvents.CONTROLLER_CLICK.playAt(player.level(), player.blockPosition(), 1f, .5f, true);
 		}
 
 		// Newly Pressed Keys
 		if (!newKeys.isEmpty()) {
-			NorthstarPackets.getChannel().sendToServer(new RocketControlsInputPacket(newKeys, true, entity.getId(), controlsPos, false));
+			PacketDistributor.sendToServer(new RocketControlsInputPacket(newKeys, true, entity.getId(), controlsPos, false));
 			packetCooldown = PACKET_RATE;
-//			AllSoundEvents.CONTROLLER_CLICK.playAt(player.level, player.blockPosition(), 1f, .75f, true);
+//			AllSoundEvents.CONTROLLER_CLICK.playAt(player.level(), player.blockPosition(), 1f, .75f, true);
 		}
 
 		// Keepalive Pressed Keys
 		if (packetCooldown == 0) {
 //			if (!pressedKeys.isEmpty()) {
-			NorthstarPackets.getChannel()
-					.sendToServer(new RocketControlsInputPacket(pressedKeys, true, entity.getId(), controlsPos, false));
+			PacketDistributor.sendToServer(new RocketControlsInputPacket(pressedKeys, true, entity.getId(), controlsPos, false));
 				packetCooldown = PACKET_RATE;
 //			}
 		}

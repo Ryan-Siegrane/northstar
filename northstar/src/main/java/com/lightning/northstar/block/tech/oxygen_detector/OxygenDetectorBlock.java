@@ -1,5 +1,6 @@
 package com.lightning.northstar.block.tech.oxygen_detector;
 
+import com.mojang.serialization.MapCodec;
 import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.lightning.northstar.block.tech.oxygen_concentrator.OxygenConcentratorBlockEntity;
 import com.simibubi.create.foundation.block.IBE;
@@ -22,6 +23,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 public class OxygenDetectorBlock extends DirectionalBlock implements IBE<OxygenDetectorBlockEntity> {
+	public static final MapCodec<OxygenDetectorBlock> CODEC = simpleCodec(OxygenDetectorBlock::new);
+	@Override
+	protected MapCodec<? extends DirectionalBlock> codec() { return CODEC; }
+
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
 	public OxygenDetectorBlock(BlockBehaviour.Properties pProperties) {

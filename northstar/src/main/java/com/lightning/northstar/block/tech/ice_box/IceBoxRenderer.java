@@ -1,19 +1,19 @@
 package com.lightning.northstar.block.tech.ice_box;
 
-import com.jozufozu.flywheel.util.transform.TransformStack;
+import dev.engine_room.flywheel.lib.transform.TransformStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
-import com.simibubi.create.foundation.fluid.FluidRenderer;
-import net.createmod.catnip.utility.math.AngleHelper;
-import net.createmod.catnip.utility.AnimationTickHolder;
-import net.createmod.catnip.utility.IntAttached;
-import net.createmod.catnip.utility.VecHelper;
+import net.createmod.catnip.render.FluidRenderHelper;
+import net.createmod.catnip.math.AngleHelper;
+import net.createmod.catnip.animation.AnimationTickHolder;
+import net.createmod.catnip.data.IntAttached;
+import net.createmod.catnip.math.VecHelper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.ItemTransforms.TransformType;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,7 +48,7 @@ public class IceBoxRenderer extends SmartBlockEntityRenderer<IceBoxBlockEntity> 
 		RandomSource r = RandomSource.create(pos.hashCode());
 		Vec3 baseVector = new Vec3(.125, level, 0);
 
-		IItemHandlerModifiable inv = iceBox.itemCapability.orElse(new ItemStackHandler());
+		IItemHandlerModifiable inv = iceBox.itemCapability;
 		int itemCount = 0;
 		for (int slot = 0; slot < inv.getSlots(); slot++)
 			if (!inv.getStackInSlot(slot)
@@ -69,16 +69,16 @@ public class IceBoxRenderer extends SmartBlockEntityRenderer<IceBoxBlockEntity> 
 			if (fluidLevel > 0) {
 				ms.translate(0,
 					(Mth.sin(
-						AnimationTickHolder.getRenderTime(iceBox.getLevel()) / 12f + anglePartition * itemCount) + 1.5f)
+						AnimationTickHolder.getRenderTime() / 12f + anglePartition * itemCount) + 1.5f)
 						* 1 / 32f,
 					0);
 			}
 
 			Vec3 itemPosition = VecHelper.rotate(baseVector, anglePartition * itemCount, Axis.Y);
 			ms.translate(itemPosition.x, itemPosition.y, itemPosition.z);
-            TransformStack.cast(ms)
-				.rotateY(anglePartition * itemCount + 35)
-				.rotateX(65);
+            TransformStack.of(ms)
+				.rotateYDegrees(anglePartition * itemCount + 35)
+				.rotateXDegrees(65);
 
 			for (int i = 0; i <= stack.getCount() / 8; i++) {
 				ms.pushPose();
@@ -118,12 +118,12 @@ public class IceBoxRenderer extends SmartBlockEntityRenderer<IceBoxBlockEntity> 
 				continue;
 
 			ms.pushPose();
-            TransformStack.cast(ms)
+            TransformStack.of(ms)
 				.translate(outVec)
 				.translate(new Vec3(0, Math.max(-.55f, -(progress * progress * 2)), 0))
 				.translate(directionVec.scale(progress * .5f))
-				.rotateY(AngleHelper.horizontalAngle(direction))
-				.rotateX(progress * 180);
+				.rotateYDegrees(AngleHelper.horizontalAngle(direction))
+				.rotateXDegrees(progress * 180);
 			renderItem(ms, buffer, light, overlay, intAttached.getValue());
 			ms.popPose();
 		}
@@ -162,8 +162,8 @@ public class IceBoxRenderer extends SmartBlockEntityRenderer<IceBoxBlockEntity> 
 
 					float partial = Mth.clamp(units / totalUnits, 0, 1);
 					xMax += partial * 12 / 16f;
-					FluidRenderer.renderFluidBox(renderedFluid, xMin, yMin, zMin, xMax, yMax, zMax, buffer, ms, light,
-						false);
+					new FluidRenderHelper<>().renderFluidBox(renderedFluid.getFluid().defaultFluidState(), xMin, yMin, zMin, xMax, yMax, zMax, buffer, ms, light,
+						false, false);
 
 					xMin = xMax;
 				}
@@ -177,7 +177,7 @@ public class IceBoxRenderer extends SmartBlockEntityRenderer<IceBoxBlockEntity> 
 	protected void renderItem(PoseStack ms, MultiBufferSource buffer, int light, int overlay, ItemStack stack) {
 		Minecraft.getInstance()
 			.getItemRenderer()
-			.renderStatic(stack, TransformType.GROUND, light, overlay, ms, buffer, 0);
+			.renderStatic(stack, ItemDisplayContext.GROUND, light, overlay, ms, buffer, null, 0);
 	}
 
 

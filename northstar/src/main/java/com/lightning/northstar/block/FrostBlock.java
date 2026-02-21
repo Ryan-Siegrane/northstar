@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.serialization.MapCodec;
 
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -49,8 +50,11 @@ public class FrostBlock extends MultifaceBlock {
 	public final MultifaceSpreader spreader = new MultifaceSpreader(this);
 	
 	private final Map<BlockState, VoxelShape> shapesCache;
-	
-	
+
+	public static final MapCodec<FrostBlock> CODEC = simpleCodec(FrostBlock::new);
+	@Override
+	protected MapCodec<? extends FrostBlock> codec() { return CODEC; }
+
 	public FrostBlock(Properties pProperties) {
 		super(pProperties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(false)).setValue(DOWN, Boolean.valueOf(false)).setValue(NORTH, Boolean.valueOf(false))

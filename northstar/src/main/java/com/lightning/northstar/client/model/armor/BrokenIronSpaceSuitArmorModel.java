@@ -4,9 +4,9 @@ import com.lightning.northstar.client.NorthstarEntityResources;
 import com.lightning.northstar.item.armor.BrokenIronSpaceSuitArmorItem;
 
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.AnimatedGeoModel;
+import software.bernie.geckolib.model.GeoModel;
 
-public class BrokenIronSpaceSuitArmorModel extends AnimatedGeoModel<BrokenIronSpaceSuitArmorItem>{
+public class BrokenIronSpaceSuitArmorModel extends GeoModel<BrokenIronSpaceSuitArmorItem>{
 	@Override
 	public ResourceLocation getAnimationResource(BrokenIronSpaceSuitArmorItem animatable) {
 		return NorthstarEntityResources.IRONSPACESUITARMOR_ANIMATIONS;

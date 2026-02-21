@@ -4,9 +4,9 @@ import com.lightning.northstar.client.NorthstarEntityResources;
 import com.lightning.northstar.entity.MoonEelEntity;
 
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.AnimatedTickingGeoModel;
+import software.bernie.geckolib.model.GeoModel;
 
-public class MoonEelModel extends AnimatedTickingGeoModel<MoonEelEntity> {
+public class MoonEelModel extends GeoModel<MoonEelEntity> {
 	@Override
 	public ResourceLocation getAnimationResource(MoonEelEntity entity) {
 		return NorthstarEntityResources.EEL_ANIMATIONS;

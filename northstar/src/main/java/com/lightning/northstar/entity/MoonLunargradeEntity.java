@@ -27,19 +27,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
-// REMOVED: IAnimationTickable removed in GeckoLib 4
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-// REMOVED: EDefaultLoopTypes removed in GeckoLib 4 - use RawAnimation.begin().thenLoop()/thenPlay()
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-// REMOVED: AnimatableManager.ControllerRegistrar removed in GeckoLib 4 - use AnimatableManager.ControllerRegistrar
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.util.GeckoLibUtil;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class MoonLunargradeEntity extends Monster implements GeoAnimatable, IAnimationTickable, RangedAttackMob{
+public class MoonLunargradeEntity extends Monster implements GeoAnimatable, RangedAttackMob {
 	AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
 	boolean didSpit;
@@ -47,7 +43,7 @@ public class MoonLunargradeEntity extends Monster implements GeoAnimatable, IAni
 
 	protected MoonLunargradeEntity(EntityType<? extends Monster> pEntityType, Level pLevel) {
 		super(pEntityType, pLevel);
-		this.maxUpStep = 1;
+		this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(1);
 	}
 
 	protected void registerGoals() {
@@ -93,20 +89,20 @@ public class MoonLunargradeEntity extends Monster implements GeoAnimatable, IAni
 	}
 	
 	private void spit(LivingEntity pTarget) {
-		LunargradeSpit lunargradespit = new LunargradeSpit(this.level, this);
+		LunargradeSpit lunargradespit = new LunargradeSpit(this.level(), this);
 		double d0 = pTarget.getX() - this.getX();
 		double d1 = pTarget.getY(0.3333333333333333D) - lunargradespit.getY();
 		double d2 = pTarget.getZ() - this.getZ();
 		double d3 = Math.sqrt(d0 * d0 + d2 * d2) * (double)0.2F;
 		lunargradespit.shoot(d0, d1 + d3, d2, 1.5F, 10.0F);
 		if (!this.isSilent()) {
-			this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.LLAMA_SPIT, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+			this.level().playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.LLAMA_SPIT, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
 		}
 
-		this.level.addFreshEntity(lunargradespit);
+		this.level().addFreshEntity(lunargradespit);
 		this.didSpit = true;
 		this.spitTimer = 10;
-		this.level.broadcastEntityEvent(this, (byte)4);
+		this.level().broadcastEntityEvent(this, (byte)4);
 	}
 	
 	@Override
@@ -136,8 +132,8 @@ public class MoonLunargradeEntity extends Monster implements GeoAnimatable, IAni
 	}
 
 	@Override
-	public int tickTimer() {
-		return tickCount;
+	public double getTick(Object object) {
+		return this.tickCount;
 	}
 	
 	@Override
@@ -150,7 +146,7 @@ public class MoonLunargradeEntity extends Monster implements GeoAnimatable, IAni
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.addAnimationController(new AnimationController<MoonLunargradeEntity>(this, "controller", 2, this::predicate));
+		data.add(new AnimationController<MoonLunargradeEntity>(this, "controller", 2, this::predicate));
 	}
 	
 	@Override
@@ -163,21 +159,21 @@ public class MoonLunargradeEntity extends Monster implements GeoAnimatable, IAni
 	
 	private <P extends GeoAnimatable> PlayState predicate(AnimationState<P> event) {
 		if (!(event.getLimbSwingAmount() > -0.15F && event.getLimbSwingAmount() < 0.15F) && spitTimer == 0 ) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("walk", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = event.getLimbSwingAmount();
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("walk"));
+			event.getController().setAnimationSpeed(event.getLimbSwingAmount());
 		} else if (spitTimer > 0) {
-			event.getController().setAnimation(new RawAnimation().addAnimation("spit", EDefaultLoopTypes.PLAY_ONCE));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenPlay("spit"));
+			event.getController().setAnimationSpeed(1);
 		} else {
-			event.getController().setAnimation(new RawAnimation().addAnimation("idle", EDefaultLoopTypes.LOOP));
-			event.getController().animationSpeed = 1;
+			event.getController().setAnimation(RawAnimation.begin().thenLoop("idle"));
+			event.getController().setAnimationSpeed(1);
 		}
 
 		return PlayState.CONTINUE;
 	}
 
 	@Override
-	public AnimatableInstanceCache getFactory() {
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return factory;
 	}
 }

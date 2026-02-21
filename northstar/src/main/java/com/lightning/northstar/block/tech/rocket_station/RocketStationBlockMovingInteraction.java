@@ -4,7 +4,7 @@ import com.lightning.northstar.contraptions.RocketContraption;
 import com.lightning.northstar.contraptions.RocketContraptionEntity;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.behaviour.MovingInteractionBehaviour;
+import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -18,13 +18,13 @@ public class RocketStationBlockMovingInteraction extends MovingInteractionBehavi
 		AbstractContraptionEntity contraptionEntity) {
 		if (!(contraptionEntity.getContraption() instanceof RocketContraption)) {return false;}
 		if (!(contraptionEntity instanceof RocketContraptionEntity)) {return false;}
-		if (!contraptionEntity.level.isInWorldBounds(localPos)) {
+		if (!contraptionEntity.level().isInWorldBounds(localPos)) {
 			return false;
 			
 		}
-		AllSoundEvents.CONTROLLER_CLICK.play(player.level, null,
-			new BlockPos(contraptionEntity.toGlobalVector(Vec3.atCenterOf(localPos), 1)), 1, 1.2f);
-		if(!contraptionEntity.level.isClientSide && contraptionEntity.level.isInWorldBounds(contraptionEntity.blockPosition()) && !((RocketContraptionEntity)contraptionEntity).landing)
+		AllSoundEvents.CONTROLLER_CLICK.play(player.level(), null,
+			BlockPos.containing(contraptionEntity.toGlobalVector(Vec3.atCenterOf(localPos), 1)), 1, 1.2f);
+		if(!contraptionEntity.level().isClientSide && contraptionEntity.level().isInWorldBounds(contraptionEntity.blockPosition()) && !((RocketContraptionEntity)contraptionEntity).landing)
 		contraptionEntity.disassemble();
 
 		return true;

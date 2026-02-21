@@ -1,15 +1,13 @@
 {
   "temperature": 0.8,
   "downfall": 0.4,
-  "precipitation": "none",
+  "has_precipitation": false,
   "temperature_modifier": "frozen",
   "effects": {
     "sky_color": 15857065,
     "fog_color": 14538752,
     "water_color": 4159204,
-    "water_fog_color": 329011,
-    "particle": {
-    }
+    "water_fog_color": 329011
   },
   "spawners": {},
   "spawn_costs": {},

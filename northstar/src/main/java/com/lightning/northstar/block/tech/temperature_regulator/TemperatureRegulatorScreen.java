@@ -9,19 +9,19 @@ import com.lightning.northstar.NorthstarPackets;
 import com.lightning.northstar.world.TemperatureStuff;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.foundation.gui.AbstractSimiScreen;
+import net.minecraft.client.gui.GuiGraphics;
+import net.createmod.catnip.gui.AbstractSimiScreen;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.simibubi.create.foundation.gui.widget.Label;
 import com.simibubi.create.foundation.gui.widget.ScrollInput;
 import com.simibubi.create.foundation.gui.widget.SelectionScrollInput;
-import net.createmod.catnip.utility.lang.Components;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class TemperatureRegulatorScreen extends AbstractSimiScreen {
     private final ResourceLocation TEMPERATURE_REGULATOR = ResourceLocation.fromNamespaceAndPath(Northstar.MOD_ID, "textures/gui/temperature_regulator.png");
@@ -49,14 +49,14 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 	offsetZ = block.offsetZ;
 	temp = block.temp;}
 
-    public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
-    	super.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
+    public void render(GuiGraphics guiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    	super.render(guiGraphics, pMouseX, pMouseY, pPartialTick);
     	temp = Mth.clamp(temp, -273, 1000);
     	RenderSystem.disableBlend();
-    	this.renderVariables(pPoseStack, pMouseX, pMouseY, pPartialTick);
-    	this.renderButtons(pPoseStack, pMouseX, pMouseY, pPartialTick);
+    	this.renderVariables(guiGraphics, pMouseX, pMouseY, pPartialTick);
+    	this.renderButtons(guiGraphics, pMouseX, pMouseY, pPartialTick);
 
-//    	this.renderTooltip(pPoseStack, pMouseX, pMouseY);
+//    	this.renderTooltip(guiGraphics, pMouseX, pMouseY);
     }  
     
 	@Override
@@ -73,17 +73,17 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
     	envOptions.add(Component.translatable("northstar.gui.temperature_regulator.env_fill"));
     	this.initScrollStuff();
 	}
-    protected void renderButtons(PoseStack pPoseStack, int mouseX, int mouseY, float delta) {
+    protected void renderButtons(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
     }
     
-    protected void renderVariables(PoseStack pPoseStack, int mouseX, int mouseY, float delta) {
+    protected void renderVariables(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
         int x = (width - (imageWidth + (imageWidth / 2))) / 2;
         int y = (height - (imageHeight + (imageHeight / 2))) / 2;
-//    	this.font.draw(pPoseStack, Component.literal("Temperature: " + blockEntity.temp).withStyle(ChatFormatting.AQUA), x, y, 6944);
-  //  	this.font.draw(pPoseStack, Component.literal("Offset: " + blockEntity.offsetX + ", " + blockEntity.offsetY + ", " + blockEntity.offsetZ).withStyle(ChatFormatting.AQUA), x, y + 20, 6944);
-   //  	this.font.draw(pPoseStack, Component.literal("Size: " + blockEntity.sizeX + ", " + blockEntity.sizeY + ", " + blockEntity.sizeZ).withStyle(ChatFormatting.AQUA), x, y + 40, 6944);   	
-    	this.font.draw(pPoseStack, Component.literal("C°").withStyle(ChatFormatting.WHITE), x + 213, y + 110, 6944);
-//    	this.font.draw(pPoseStack, Component.literal("Fill Mode").withStyle(ChatFormatting.GRAY), x + 180, y + 85, 6944);
+//    	guiGraphics.drawString(this.font, Component.literal("Temperature: " + blockEntity.temp).withStyle(ChatFormatting.AQUA), x, y, 6944);
+  //  	guiGraphics.drawString(this.font, Component.literal("Offset: " + blockEntity.offsetX + ", " + blockEntity.offsetY + ", " + blockEntity.offsetZ).withStyle(ChatFormatting.AQUA), x, y + 20, 6944);
+   //  	guiGraphics.drawString(this.font, Component.literal("Size: " + blockEntity.sizeX + ", " + blockEntity.sizeY + ", " + blockEntity.sizeZ).withStyle(ChatFormatting.AQUA), x, y + 40, 6944);   	
+    	guiGraphics.drawString(this.font, Component.literal("C°").withStyle(ChatFormatting.WHITE), x + 213, y + 110, 6944);
+//    	guiGraphics.drawString(this.font, Component.literal("Fill Mode").withStyle(ChatFormatting.GRAY), x + 180, y + 85, 6944);
     }
     
     protected void initScrollStuff() {
@@ -101,7 +101,7 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
     	   confirm_change.withCallback(() -> {removed(); onClose();});
     	   addRenderableWidget(confirm_change);
         
-			Label labelX = new Label(x + 65 + 20, y + 97, Components.literal(Integer.toString(5))).withShadow();
+			Label labelX = new Label(x + 65 + 20, y + 97, Component.literal(Integer.toString(5))).withShadow();
 			ScrollInput inputX = new ScrollInput(x + 56 + 20, y + 97, 18, 18)
 				.withRange(1, TemperatureStuff.maxSize)
 				.writingTo(labelX)
@@ -112,13 +112,13 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 			    	while(blockEntity.offsetX > blockEntity.sizeX / 2) {blockEntity.offsetX--;}
 			    	while(blockEntity.offsetY > blockEntity.sizeY / 2) {blockEntity.offsetY--;}
 			    	while(blockEntity.offsetZ > blockEntity.sizeZ / 2) {blockEntity.offsetZ--;}
-					labelX.x = x + 65 + 20 - font.width(labelX.text) / 2;});
+					labelX.setX(x + 65 + 20 - font.width(labelX.text) / 2);});
 			inputX.setState(blockEntity.sizeX);
 			inputX.onChanged();
 			inputs.add(inputX);
 			labels.add(labelX);
 			
-			Label labelY = new Label(x + 65 + 44, y + 97, Components.immutableEmpty()).withShadow();
+			Label labelY = new Label(x + 65 + 44, y + 97, Component.empty()).withShadow();
 			ScrollInput inputY = new ScrollInput(x + 56 + 43, y + 97, 18, 18)
 				.withRange(1, TemperatureStuff.maxSize)
 				.writingTo(labelY)
@@ -129,13 +129,13 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 			    	while(blockEntity.offsetX > blockEntity.sizeX / 2) {blockEntity.offsetX--;}
 			    	while(blockEntity.offsetY > blockEntity.sizeY / 2) {blockEntity.offsetY--;}
 			    	while(blockEntity.offsetZ > blockEntity.sizeZ / 2) {blockEntity.offsetZ--;}
-					labelY.x = x + 65 + 43 - font.width(labelY.text) / 2;});
+					labelY.setX(x + 65 + 43 - font.width(labelY.text) / 2);});
 			inputY.setState(blockEntity.sizeY);
 			inputY.onChanged();
 			inputs.add(inputY);
 			labels.add(labelY);
 			
-			Label labelZ = new Label(x + 65 + 67, y + 97, Components.immutableEmpty()).withShadow();
+			Label labelZ = new Label(x + 65 + 67, y + 97, Component.empty()).withShadow();
 			ScrollInput inputZ = new ScrollInput(x + 56 + 67, y + 97, 18, 18)
 				.withRange(1, TemperatureStuff.maxSize)
 				.writingTo(labelZ)
@@ -146,7 +146,7 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 			    	while(blockEntity.offsetX > blockEntity.sizeX / 2) {blockEntity.offsetX--;}
 			    	while(blockEntity.offsetY > blockEntity.sizeY / 2) {blockEntity.offsetY--;}
 			    	while(blockEntity.offsetZ > blockEntity.sizeZ / 2) {blockEntity.offsetZ--;}
-					labelZ.x = x + 65 + 67 - font.width(labelZ.text) / 2;});
+					labelZ.setX(x + 65 + 67 - font.width(labelZ.text) / 2);});
 			inputZ.setState(blockEntity.sizeZ);
 			inputZ.onChanged();
 			inputs.add(inputZ);
@@ -158,7 +158,7 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 		Vector<Label> offsetlabels = new Vector<>(3);
 		Vector<ScrollInput> offsetinputs = new Vector<>(3);
         
-		Label offsetlabelX = new Label(x + 65 + 20, y + 123, Components.immutableEmpty()).withShadow();
+		Label offsetlabelX = new Label(x + 65 + 20, y + 123, Component.empty()).withShadow();
 		ScrollInput offsetinputX = new ScrollInput(x + 56 + 20, y + 123, 18, 18)
 			.withRange(-blockEntity.sizeX / 2, blockEntity.sizeX / 2)
 			.writingTo(offsetlabelX)
@@ -169,13 +169,13 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 		    	while(blockEntity.offsetX > blockEntity.sizeX / 2) {blockEntity.offsetX--;}
 		    	while(blockEntity.offsetY > blockEntity.sizeY / 2) {blockEntity.offsetY--;}
 		    	while(blockEntity.offsetZ > blockEntity.sizeZ / 2) {blockEntity.offsetZ--;}
-				offsetlabelX.x = x + 65 + 20 - font.width(offsetlabelX.text) / 2;});
+				offsetlabelX.setX(x + 65 + 20 - font.width(offsetlabelX.text) / 2);});
 		offsetinputX.setState(blockEntity.offsetX);
 		offsetinputX.onChanged();
 		offsetlabels.add(offsetlabelX);
 		offsetinputs.add(offsetinputX);
 		
-		Label offsetlabelY = new Label(x + 65 + 44, y + 123, Components.immutableEmpty()).withShadow();
+		Label offsetlabelY = new Label(x + 65 + 44, y + 123, Component.empty()).withShadow();
 		ScrollInput offsetinputY = new ScrollInput(x + 56 + 44, y + 123, 18, 18)
 			.withRange(-blockEntity.sizeY / 2, blockEntity.sizeX / 2)
 			.writingTo(offsetlabelY)
@@ -186,13 +186,13 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 		    	while(blockEntity.offsetX > blockEntity.sizeX / 2) {blockEntity.offsetX--;}
 		    	while(blockEntity.offsetY > blockEntity.sizeY / 2) {blockEntity.offsetY--;}
 		    	while(blockEntity.offsetZ > blockEntity.sizeZ / 2) {blockEntity.offsetZ--;}
-				offsetlabelY.x = x + 65 + 44 - font.width(offsetlabelY.text) / 2;});
+				offsetlabelY.setX(x + 65 + 44 - font.width(offsetlabelY.text) / 2);});
 		offsetinputY.setState(blockEntity.offsetY);
 		offsetinputY.onChanged();
 		offsetlabels.add(offsetlabelY);
 		offsetinputs.add(offsetinputY);
 		
-		Label offsetlabelZ = new Label(x + 65 + 68, y + 123, Components.immutableEmpty()).withShadow();
+		Label offsetlabelZ = new Label(x + 65 + 68, y + 123, Component.empty()).withShadow();
 		ScrollInput offsetinputZ = new ScrollInput(x + 56 + 68, y + 123, 18, 18)
 			.withRange(-blockEntity.sizeZ / 2, blockEntity.sizeZ / 2)
 			.writingTo(offsetlabelZ)
@@ -203,13 +203,13 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 		    	while(blockEntity.offsetX > blockEntity.sizeX / 2) {blockEntity.offsetX--;}
 		    	while(blockEntity.offsetY > blockEntity.sizeY / 2) {blockEntity.offsetY--;}
 		    	while(blockEntity.offsetZ > blockEntity.sizeZ / 2) {blockEntity.offsetZ--;}
-				offsetlabelZ.x = x + 65 + 68 - font.width(offsetlabelZ.text) / 2;});
+				offsetlabelZ.setX(x + 65 + 68 - font.width(offsetlabelZ.text) / 2);});
 		offsetinputZ.setState(blockEntity.offsetZ);
 		offsetinputZ.onChanged();
 		offsetlabels.add(offsetlabelZ);
 		offsetinputs.add(offsetinputZ);
 		
-		Label templabel = new Label(x + 200, y + 110, Components.immutableEmpty()).withShadow();
+		Label templabel = new Label(x + 200, y + 110, Component.empty()).withShadow();
 		ScrollInput tempinput = new ScrollInput(x + 186, y + 110, 24, 18)
 			.withRange(-273, 1000)
 			.writingTo(templabel)
@@ -217,13 +217,13 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 			.calling(state -> {
 				blockEntity.temp = state;
 				temp = state;
-				templabel.x = x + 200  - font.width(templabel.text) / 2;});
+				templabel.setX(x + 200  - font.width(templabel.text) / 2);});
 		tempinput.setState(blockEntity.temp);
 		tempinput.onChanged();
 		offsetlabels.add(templabel);
 		offsetinputs.add(tempinput);
 		
-		Label envLabel = new Label(x + 200, y + 90, Components.immutableEmpty()).withShadow();
+		Label envLabel = new Label(x + 200, y + 90, Component.empty()).withShadow();
 		ScrollInput envInput = new SelectionScrollInput(x + 186, y + 90, 24, 18)
 			.forOptions(envOptions)
 			.writingTo(envLabel)
@@ -231,7 +231,7 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 			.calling(state -> {
 				blockEntity.envFill = state == 1;
 				envFill = state == 1;
-				envLabel.x = x + 200  - font.width(envLabel.text) / 2;});
+				envLabel.setX(x + 200  - font.width(envLabel.text) / 2);});
 		envInput.setState(blockEntity.envFill ? 1 : 0);
 		envInput.onChanged();
 		offsetlabels.add(envLabel);
@@ -249,7 +249,7 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 	@Override
 	public void removed() {
 		TemperatureRegulatorEditPacket packet = getConfigurationPacket();
-		NorthstarPackets.getChannel().sendToServer(packet);
+		PacketDistributor.sendToServer(packet);
 	}
 	
 	protected TemperatureRegulatorEditPacket getConfigurationPacket() {
@@ -257,13 +257,11 @@ public class TemperatureRegulatorScreen extends AbstractSimiScreen {
 	}
 
 	@Override
-	protected void renderWindow(PoseStack ms, int mouseX, int mouseY, float partialTicks) {
-    	RenderSystem.setShader(GameRenderer::getPositionTexShader);
+	protected void renderWindow(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
     	RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-    	RenderSystem.setShaderTexture(0, this.TEMPERATURE_REGULATOR);
     	int i = (this.width - this.imageWidth) / 2;
     	int j = (this.height - this.imageHeight) / 2;
-    	this.blit(ms, i, j, 0, 0, this.imageWidth, this.imageHeight);
+    	guiGraphics.blit(this.TEMPERATURE_REGULATOR, i, j, 0, 0, this.imageWidth, this.imageHeight);
 	}
     
     

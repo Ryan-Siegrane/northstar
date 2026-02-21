@@ -6,19 +6,19 @@ import com.lightning.northstar.block.entity.NorthstarBlockEntityTypes;
 import com.lightning.northstar.world.dimension.NorthstarPlanets;
 import org.joml.Vector3f;
 import com.simibubi.create.foundation.block.IBE;
-import net.createmod.catnip.utility.lang.Lang;
+import com.lightning.northstar.util.Lang;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -32,9 +32,16 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.NetworkHooks;
+
 
 public class TelescopeBlock extends BaseEntityBlock implements IBE<TelescopeBlockEntity>{
+	public static final MapCodec<TelescopeBlock> CODEC = simpleCodec(TelescopeBlock::new);
+
+	@Override
+	protected MapCodec<? extends TelescopeBlock> codec() {
+		return CODEC;
+	}
+
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 	   protected static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 24.0D, 12.0D);
 
@@ -64,13 +71,13 @@ public class TelescopeBlock extends BaseEntityBlock implements IBE<TelescopeBloc
 	
 	 @SuppressWarnings("resource")
 	@Override
-	  public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+	  public InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos,Player pPlayer, BlockHitResult pHit) {
 	        if (!pLevel.isClientSide()) {
 	            BlockEntity entity = pLevel.getBlockEntity(pPos);
 	            if(entity instanceof TelescopeBlockEntity && canSeeSky(pPos.above(), pLevel, pState.getValue(FACING)) && 
 	            		(pLevel.isNight() || NorthstarPlanets.canSeeSkyAtDay(pLevel.dimension())) && (!pLevel.isRaining() || !NorthstarPlanets.hasWeather(pLevel.dimension()) )
 	            		&& NorthstarPlanets.planetHasSky(pLevel.dimension())) {
-	                NetworkHooks.openScreen(((ServerPlayer)pPlayer), (TelescopeBlockEntity)entity, pPos);
+	                ((ServerPlayer)pPlayer).openMenu((TelescopeBlockEntity)entity, pPos);
 
 	            } else {
 	            	pPlayer.displayClientMessage(
@@ -78,7 +85,7 @@ public class TelescopeBlock extends BaseEntityBlock implements IBE<TelescopeBloc
 	            }
 	        }
 
-	        return InteractionResult.sidedSuccess(pLevel.isClientSide());
+	        return InteractionResult.SUCCESS;
 	    }
 	 
 		public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
@@ -91,7 +98,7 @@ public class TelescopeBlock extends BaseEntityBlock implements IBE<TelescopeBloc
 		for(int x = 0; x <= 3; x++) {
 			Vector3f vec = dir.step();
 			vec.mul(x);
-			if(level.canSeeSky(pos.offset(new Vec3i(vec.x(), vec.y(), vec.z())))) {
+			if(level.canSeeSky(pos.offset((int)vec.x(), (int)vec.y(), (int)vec.z()))) {
 				clearSpots++;
 				if(clearSpots >= 2)
 				{flag = true;}

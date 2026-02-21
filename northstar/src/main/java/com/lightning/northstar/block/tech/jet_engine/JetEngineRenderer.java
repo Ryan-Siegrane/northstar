@@ -2,20 +2,20 @@ package com.lightning.northstar.block.tech.jet_engine;
 
 import javax.annotation.Nullable;
 
-import com.jozufozu.flywheel.core.virtual.VirtualRenderWorld;
+import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.simibubi.create.foundation.block.render.SpriteShiftEntry;
+import net.createmod.catnip.render.SpriteShiftEntry;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
-import com.simibubi.create.foundation.render.CachedBufferer;
-import com.simibubi.create.foundation.render.SuperByteBuffer;
-import com.simibubi.create.foundation.utility.AngleHelper;
-import com.simibubi.create.foundation.utility.AnimationTickHolder;
-import com.simibubi.create.foundation.utility.animation.LerpedFloat;
+import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
+import net.createmod.catnip.math.AngleHelper;
+import net.createmod.catnip.animation.AnimationTickHolder;
+import net.createmod.catnip.animation.LerpedFloat;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -41,7 +41,7 @@ public class JetEngineRenderer extends SafeBlockEntityRenderer<JetEngineBlockEnt
 				return;
 
 			Level level = context.world;
-			float horizontalAngle = AngleHelper.rad(headAngle.getValue(AnimationTickHolder.getPartialTicks(level)));
+			float horizontalAngle = AngleHelper.rad(headAngle.getValue(AnimationTickHolder.getPartialTicks()));
 			int hashCode = context.hashCode();
 
 			renderShared(matrices.getViewProjection(), matrices.getModel(), bufferSource,
@@ -50,7 +50,7 @@ public class JetEngineRenderer extends SafeBlockEntityRenderer<JetEngineBlockEnt
 	private static void renderShared(PoseStack ms, @Nullable PoseStack modelTransform, MultiBufferSource bufferSource,
 			Level level, BlockState blockState, Boolean doJetTrail, float animation, float horizontalAngle, int hashCode) {
 		ms.pushPose();
-		float time = AnimationTickHolder.getRenderTime(level);
+		float time = AnimationTickHolder.getRenderTime();
 		VertexConsumer cutout = bufferSource.getBuffer(RenderType.cutoutMipped());
 		
 		SpriteShiftEntry spriteShift = AllSpriteShifts.SUPER_BURNER_FLAME;
@@ -75,7 +75,7 @@ public class JetEngineRenderer extends SafeBlockEntityRenderer<JetEngineBlockEnt
 			uScroll = uScroll - Math.floor(uScroll);
 			uScroll = uScroll * spriteWidth / 2;
 		
-		SuperByteBuffer flameBuffer = CachedBufferer.partial(AllPartialModels.BLAZE_BURNER_FLAME, blockState);
+		SuperByteBuffer flameBuffer = CachedBuffers.partial(AllPartialModels.BLAZE_BURNER_FLAME, blockState);
 		if (modelTransform != null)
 			flameBuffer.transform(modelTransform);
 		flameBuffer.shiftUVScrolling(spriteShift, (float) uScroll, (float) vScroll);
@@ -85,7 +85,7 @@ public class JetEngineRenderer extends SafeBlockEntityRenderer<JetEngineBlockEnt
 	}
 	
 	private static void draw(SuperByteBuffer buffer, float horizontalAngle, PoseStack ms, VertexConsumer vc) {
-		buffer.rotateCentered(Direction.UP, horizontalAngle)
+		buffer.rotateCentered(horizontalAngle, Direction.Axis.Y)
 			.light(LightTexture.FULL_BRIGHT)
 			.renderInto(ms, vc);
 	}

@@ -51,22 +51,20 @@ public abstract class FogRendererMixin {
 			if (player_dim == NorthstarDimensions.MARS_DIM_KEY)
 			{float playerEyeLevel = (float) Minecraft.getInstance().player.getEyePosition(3).y;
 			if (playerEyeLevel > 400) {info.cancel();
-	    	      Vector3f fogColor = net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
-	    	      
-	              fogRed = (float) (fogColor.x() - ((playerEyeLevel - 400) / 300));
-	              fogGreen = (float) (fogColor.y() - ((playerEyeLevel - 400) / 300));
-	              fogBlue = (float) (fogColor.z() - ((playerEyeLevel - 400) / 300));
+	    	      Vec3 skyCol = pLevel.getSkyColor(Minecraft.getInstance().player.getEyePosition(pPartialTicks), pPartialTicks);
+	              fogRed = (float) (skyCol.x() - ((playerEyeLevel - 400) / 300));
+	              fogGreen = (float) (skyCol.y() - ((playerEyeLevel - 400) / 300));
+	              fogBlue = (float) (skyCol.z() - ((playerEyeLevel - 400) / 300));
 	              if (fogRed<0) {fogRed=0;}
 	              if (fogGreen<0) {fogGreen=0;}
 	              if (fogBlue<0) {fogBlue=0;}
 	
 	    	      RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);}else {
 	    	  info.cancel();
-	  	      Vector3f fogColor = net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
-	  	      
-	            fogRed = (float) fogColor.x();
-	            fogGreen = (float) fogColor.y();
-	            fogBlue = (float) fogColor.z();
+	  	      Vec3 skyCol = pLevel.getSkyColor(Minecraft.getInstance().player.getEyePosition(pPartialTicks), pPartialTicks);
+	            fogRed = (float) skyCol.x();
+	            fogGreen = (float) skyCol.y();
+	            fogBlue = (float) skyCol.z();
 	            if (fogRed<0) {fogRed=0;}
 	            if (fogGreen<0) {fogGreen=0;}
 	            if (fogBlue<0) {fogBlue=0;}
@@ -78,7 +76,6 @@ public abstract class FogRendererMixin {
 	    		if (playerEyeLevel > 450) {info.cancel();
 			 	  ClientLevel level = Minecraft.getInstance().level;
 			 	  Vec3 toad = level.getSkyColor(Minecraft.getInstance().player.getEyePosition(3), pPartialTicks);
-	    	      Vector3f fogColor = net.neoforged.neoforge.client.ForgeHooksClient.getFogColor(pActiveRenderInfo, pPartialTicks, pLevel, pRenderDistanceChunks, pBossColorModifier, fogRed, fogGreen, fogBlue);
 	    	      
 	              fogRed = (float) (toad.x() - ((playerEyeLevel - 500) / 250));
 	              fogGreen = (float) (toad.y() - ((playerEyeLevel - 500) / 250));
@@ -153,7 +150,6 @@ public abstract class FogRendererMixin {
 	 		 	 RenderSystem.setShaderFogStart(-8.0F);
 	 		     RenderSystem.setShaderFogEnd(fog_dist);
 	 		     RenderSystem.setShaderFogShape(FogShape.SPHERE);
-	 		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.WATER, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.SPHERE);
 	      }
 
     		Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
@@ -198,7 +194,7 @@ public abstract class FogRendererMixin {
             
             Vec3 fogColor = Minecraft.getInstance().level.getSkyColor(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), 3);
             Biome biome = level.getBiome(pCamera.getBlockPosition()).value();
-  	        if (!(rain_det <= 0.0F) &&  biome.getPrecipitation() == Biome.Precipitation.NONE)
+  	        if (!(rain_det <= 0.0F) &&  !biome.hasPrecipitation())
   	        {fogRed = (float) fogColor.x() * 1.35f;
             fogGreen = (float) fogColor.y() * 1.15f;
             fogBlue = (float) fogColor.z() * 1f;}
@@ -206,8 +202,6 @@ public abstract class FogRendererMixin {
             {fogRed = (float) fogColor.x();
             fogGreen = (float) fogColor.y();
             fogBlue = (float) fogColor.z();}
-  	        
-		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
 
             RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);}
     	if (player_dim == Level.OVERWORLD)
@@ -261,7 +255,6 @@ public abstract class FogRendererMixin {
             
 		 	 RenderSystem.setShaderFogStart(-8.0F);
  		     RenderSystem.setShaderFogShape(FogShape.CYLINDER);
- 		     net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
             
             
 
@@ -319,8 +312,6 @@ public abstract class FogRendererMixin {
             fogRed = (float) fogColor.x();
             fogGreen = (float) fogColor.y();
             fogBlue = (float) fogColor.z();
-            
-            net.neoforged.neoforge.client.ForgeHooksClient.onFogRender(FogMode.FOG_TERRAIN, FogType.NONE, pCamera, pPartialTicks, Minecraft.getInstance().options.getEffectiveRenderDistance(), -8, 96, FogShape.CYLINDER);
 
             if(fogtype == FogType.NONE && fluidInCam == Fluids.EMPTY) {
             RenderSystem.setShaderFogStart(-8.0F);

@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -27,6 +29,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class VerticalSlabBlock extends DirectionalBlock implements SimpleWaterloggedBlock{
+	   public static final MapCodec<VerticalSlabBlock> CODEC = simpleCodec(VerticalSlabBlock::new);
+
+	   @Override
+	   protected MapCodec<? extends VerticalSlabBlock> codec() {
+		   return CODEC;
+	   }
+
 	   public static final EnumProperty<VerticalSlabTypes> TYPE = EnumProperty.create("type", VerticalSlabTypes.class);
 	   public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	   protected static final VoxelShape NORTH_SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
@@ -125,8 +134,8 @@ public class VerticalSlabBlock extends DirectionalBlock implements SimpleWaterlo
 		      return pState.getValue(TYPE) != VerticalSlabTypes.DOUBLE ? SimpleWaterloggedBlock.super.placeLiquid(pLevel, pPos, pState, pFluidState) : false;
 		   }
 
-		   public boolean canPlaceLiquid(BlockGetter pLevel, BlockPos pPos, BlockState pState, Fluid pFluid) {
-		      return pState.getValue(TYPE) != VerticalSlabTypes.DOUBLE ? SimpleWaterloggedBlock.super.canPlaceLiquid(pLevel, pPos, pState, pFluid) : false;
+		   public boolean canPlaceLiquid(@Nullable Player player, BlockGetter pLevel, BlockPos pPos, BlockState pState, Fluid pFluid) {
+		      return pState.getValue(TYPE) != VerticalSlabTypes.DOUBLE ? SimpleWaterloggedBlock.super.canPlaceLiquid(player, pLevel, pPos, pState, pFluid) : false;
 		   }
 		   
 		   
@@ -150,12 +159,12 @@ public class VerticalSlabBlock extends DirectionalBlock implements SimpleWaterlo
 		 public BlockState mirror(BlockState blockState, net.minecraft.world.level.block.Mirror mirror) 
 		 { return blockState.rotate(mirror.getRotation(VerticalSlabTypes.toDir(blockState.getValue(TYPE)))); }
 
-		 public boolean isPathfindable(BlockState pState, BlockGetter pLevel, BlockPos pPos, PathComputationType pType) {
+		 public boolean isPathfindable(BlockState pState, PathComputationType pType) {
 			      switch (pType) {
 			   case LAND:
 			            return false;
 			   case WATER:
-			            return pLevel.getFluidState(pPos).is(FluidTags.WATER);
+			            return pState.getFluidState().is(FluidTags.WATER);
 			   case AIR:
 			            return false;
 			   default:

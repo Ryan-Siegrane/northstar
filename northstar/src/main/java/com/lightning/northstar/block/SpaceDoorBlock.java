@@ -6,11 +6,12 @@ import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 
 public class SpaceDoorBlock extends SlidingDoorBlock implements IBE<SlidingDoorBlockEntity> {
 
 	public SpaceDoorBlock(Properties pProperties, boolean folds) {
-		super(pProperties, folds);
+		super(pProperties, BlockSetType.IRON, folds);
 	}
 	
 	@Override

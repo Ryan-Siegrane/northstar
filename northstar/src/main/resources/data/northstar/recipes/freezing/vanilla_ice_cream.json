@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "amount": 200,
-      "fluidTag": "forge:milk"
+      "fluidTag": "c:milk"
     },
     {
       "item": "minecraft:sugar"
@@ -13,8 +13,7 @@
   "results": [
     {
       "amount": 200,
-      "fluid": "northstar:vanilla_ice_cream",
-      "nbt": {}
+      "fluid": "northstar:vanilla_ice_cream"
     }
   ]
 }

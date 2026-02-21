@@ -1,78 +1,82 @@
 package com.lightning.northstar.block.tech.temperature_regulator;
 
-import com.jozufozu.flywheel.api.Instancer;
-import com.jozufozu.flywheel.api.MaterialManager;
-import com.jozufozu.flywheel.api.instance.DynamicInstance;
+import java.util.function.Consumer;
+
 import com.lightning.northstar.block.tech.NorthstarPartialModels;
 import com.lightning.northstar.world.dimension.NorthstarPlanets;
-import com.simibubi.create.content.kinetics.base.SingleRotatingInstance;
-import com.simibubi.create.content.kinetics.base.flwdata.RotatingData;
-import com.simibubi.create.foundation.render.AllMaterialSpecs;
+import com.simibubi.create.content.kinetics.base.RotatingInstance;
+import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
+import com.simibubi.create.foundation.render.AllInstanceTypes;
 
+import dev.engine_room.flywheel.api.instance.Instance;
+import dev.engine_room.flywheel.api.visual.DynamicVisual;
+import dev.engine_room.flywheel.api.visualization.VisualizationContext;
+import dev.engine_room.flywheel.lib.model.Models;
+import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
 import net.minecraft.core.Direction;
 
-public class TemperatureRegulatorInstance extends SingleRotatingInstance<TemperatureRegulatorBlockEntity> implements DynamicInstance{
+public class TemperatureRegulatorInstance extends SingleAxisRotatingVisual<TemperatureRegulatorBlockEntity> implements SimpleDynamicVisual {
 	
-	private final RotatingData warmSpinny;
-	private final RotatingData coldSpinny;
+	private final RotatingInstance warmSpinny;
+	private final RotatingInstance coldSpinny;
 	private final TemperatureRegulatorBlockEntity regulator;
 
-	public TemperatureRegulatorInstance(MaterialManager materialManager, TemperatureRegulatorBlockEntity blockEntity) {
-		super(materialManager, blockEntity);
+	public TemperatureRegulatorInstance(VisualizationContext context, TemperatureRegulatorBlockEntity blockEntity, float partialTick) {
+		super(context, blockEntity, partialTick, Models.partial(NorthstarPartialModels.HALF_SHAFT));
 		this.regulator = blockEntity;
-		warmSpinny = materialManager.defaultCutout()
-				.material(AllMaterialSpecs.ROTATING)
-				.getModel(NorthstarPartialModels.WARM_SPINNY, blockState)
-				.createInstance();	
-		warmSpinny.setRotationAxis(Direction.Axis.Y);
-		coldSpinny = materialManager.defaultCutout()
-				.material(AllMaterialSpecs.ROTATING)
-				.getModel(NorthstarPartialModels.COLD_SPINNY, blockState)
-				.createInstance();	
-		coldSpinny.setRotationAxis(Direction.Axis.Y);
-	}
-	@Override
-	protected Instancer<RotatingData> getModel() {
-		return getRotatingMaterial().getModel(NorthstarPartialModels.HALF_SHAFT);
+		warmSpinny = instancerProvider().instancer(AllInstanceTypes.ROTATING, Models.partial(NorthstarPartialModels.WARM_SPINNY))
+				.createInstance();
+		warmSpinny.setRotationAxis(Direction.Axis.Y)
+				.setPosition(getVisualPosition());
+		warmSpinny.setChanged();
+		coldSpinny = instancerProvider().instancer(AllInstanceTypes.ROTATING, Models.partial(NorthstarPartialModels.COLD_SPINNY))
+				.createInstance();
+		coldSpinny.setRotationAxis(Direction.Axis.Y)
+				.setPosition(getVisualPosition());
+		coldSpinny.setChanged();
 	}
 
 	@Override
-	public void beginFrame() {
-		transformModels();
+	public void beginFrame(DynamicVisual.Context ctx) {
 		transformSpinnys();
-	}
-	
-	private void transformModels() {
 	}
 	
 	private void transformSpinnys() {
 		float speed = regulator.getSpeed();
-		if(regulator.temp >= NorthstarPlanets.getPlanetTemp(world.dimension())) {
-			warmSpinny.setPosition(getInstancePosition())
-			.setRotationalSpeed(speed / 2);
-			coldSpinny.setPosition(getInstancePosition().offset(0, -1500, 0))
-			.setRotationalSpeed(speed / 2);
+		if(regulator.temp >= NorthstarPlanets.getPlanetTemp(level.dimension())) {
+			warmSpinny.setPosition(getVisualPosition())
+					.setRotationalSpeed(speed / 2);
+			coldSpinny.setPosition(getVisualPosition()).nudge(0, -1500, 0)
+					.setRotationalSpeed(speed / 2);
 		}
-		if(regulator.temp < NorthstarPlanets.getPlanetTemp(world.dimension())) {
-			warmSpinny.setPosition(getInstancePosition().offset(0, -1500, 0))
-			.setRotationalSpeed(speed / 2);
-			coldSpinny.setPosition(getInstancePosition())
-			.setRotationalSpeed(speed / 2);
+		if(regulator.temp < NorthstarPlanets.getPlanetTemp(level.dimension())) {
+			warmSpinny.setPosition(getVisualPosition()).nudge(0, -1500, 0)
+					.setRotationalSpeed(speed / 2);
+			coldSpinny.setPosition(getVisualPosition())
+					.setRotationalSpeed(speed / 2);
 		}
+		warmSpinny.setChanged();
+		coldSpinny.setChanged();
 	}
 	
 	@Override
-	public void updateLight() {
-		super.updateLight();
-		relight(pos, warmSpinny);
-		relight(pos, coldSpinny);
+	public void updateLight(float partialTick) {
+		super.updateLight(partialTick);
+		relight(warmSpinny);
+		relight(coldSpinny);
 	}
 	
 	@Override
-	public void remove() {
-		super.remove();
+	protected void _delete() {
+		super._delete();
 		warmSpinny.delete();
 		coldSpinny.delete();
 	}
 
+	@Override
+	public void collectCrumblingInstances(Consumer<Instance> consumer) {
+		super.collectCrumblingInstances(consumer);
+		consumer.accept(warmSpinny);
+		consumer.accept(coldSpinny);
+	}
 }
